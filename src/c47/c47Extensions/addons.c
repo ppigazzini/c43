@@ -266,6 +266,7 @@ static void _editReplay(const char *tempBuffer, uint8_t opParam, uint8_t base) {
   uint16_t iMax = strlen(tempBuffer);
   bool decimalflag = false;
   lastIntegerBase = base;
+  hexDigits = 0;
   for(i = 0; i < iMax; i++) {
     //printf("**[DL]** fnEdit tempBuffer[%2d] %02x aimBuffer %s\n", i, tempBuffer[i]&0xff, aimBuffer);
     //fflush(stdout);
@@ -2079,7 +2080,7 @@ TO_QSPI static const char ITSIprefixes[22] = "K  M  G  T  P  E  Z  ";
 
 
 void fnDisplayFormatCycle (uint16_t unusedButMandatoryParameter) {
-  if(DM_Cycling == 0 && softmenu[softmenuStack[0].softmenuId].menuItem == -MNU_PREFIX) {
+  if(DM_Cycling == 0 && displayFormat != DF_UN && softmenu[softmenuStack[0].softmenuId].menuItem == -MNU_PREFIX) {
     fnDisplayFormatUnit(displayFormatDigits);
   }
   else if(displayFormat == DF_UN) {

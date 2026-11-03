@@ -1,0 +1,23 @@
+% Four-mesh resistive ladder. Each arrow is one clockwise mesh current.
+\begin{circuitikz}[european resistors]
+  \draw (0,3) to[battery, l_=$V$] (0,0);
+  \draw (0,3) to[R, l=$R_1$] (3,3)
+              to[R, l=$R_3$] (6,3)
+              to[R, l=$R_5$] (9,3)
+              to[R, l=$R_7$] (12,3)
+              to[R, l_=$R_8$] (12,0)
+              to[short] (0,0);
+  \draw (3,3) to[R, l_=$R_2$] (3,0);
+  \draw (6,3) to[R, l_=$R_4$] (6,0);
+  \draw (9,3) to[R, l_=$R_6$] (9,0);
+  \node[circ] at (3,3) {};
+  \node[circ] at (6,3) {};
+  \node[circ] at (9,3) {};
+  \node[circ] at (3,0) {};
+  \node[circ] at (6,0) {};
+  \node[circ] at (9,0) {};
+  \foreach \x/\name in {1.5/I_1, 4.5/I_2, 7.5/I_3, 10.5/I_4} {
+    \draw[->] (\x,1.5) ++(140:0.62) arc[start angle=140, end angle=-160, radius=0.62];
+    \node at (\x,1.5) {$\name$};
+  }
+\end{circuitikz}

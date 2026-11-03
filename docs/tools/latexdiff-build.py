@@ -100,11 +100,11 @@ from pathlib import Path
 # its row.
 TABLE_ENVS = ("tabularx", "tabular", "longtable")
 PICTURE_ENV = (
-    r"(?:picture|tikzpicture|DIFnomarkup|rpncode|example|ntable|ftable)"
+    r"(?:picture|tikzpicture|circuitikz|DIFnomarkup|rpncode|example|ntable|ftable)"
     r"[\w\d*@]*"
 )
 PICTURE_ENV_TABLES = (
-    r"(?:picture|tikzpicture|DIFnomarkup|tabularx|tabular|longtable|rpncode|example"
+    r"(?:picture|tikzpicture|circuitikz|DIFnomarkup|tabularx|tabular|longtable|rpncode|example"
     r"|ntable|ftable)"
     r"[\w\d*@]*"
 )
@@ -587,6 +587,33 @@ NOTE_FIXUPS = (
     (r"\\hd\{\\DIFadd\{([^{}]*)\}\}", r"\\hd{\1}"),
 )
 
+
+
+def _unmark_hd(body: str) -> str:
+    """A table head cell with no marks inside: the new text only.
+
+    \\hd goes through \\lsc to \\MakeUppercase, and a mark inside its
+    argument runs the case change past the end of the cell. The rule in
+    NOTE_FIXUPS covers a head that is wholly new; a changed word inside
+    one, \\hd{UNIT 4} becoming \\hd{EPFX 4}, stopped AN0017 with "File
+    ended while scanning use of \\__text_expand_loop:w". The rows below
+    the head show the marks."""
+    out, i = [], 0
+    while (j := body.find(r"\hd{", i)) >= 0:
+        k, depth = j + 4, 1
+        while k < len(body) and depth:
+            depth += {"{": 1, "}": -1}.get(body[k], 0)
+            k += 1
+        arg = body[j + 4:k - 1]
+        if r"\DIF" in arg:
+            arg = re.sub(r"\\DIFdelbegin.*?\\DIFdelend\s?", "", arg, flags=re.S)
+            arg = re.sub(r"\\DIF(?:add|del)(?:begin|end)(?:FL)?\s?", "", arg)
+            arg = re.sub(r"\\DIFdel(?:FL)?\{[^{}]*\}", "", arg)
+            arg = re.sub(r"\\DIFadd(?:FL)?\{([^{}]*)\}", r"\1", arg)
+        out.append(body[i:j] + r"\hd{" + arg + "}")
+        i = k
+    out.append(body[i:])
+    return "".join(out)
 
 
 def run(cmd: list[str], cwd: Path | None = None, quiet: bool = True,
@@ -1078,7 +1105,10 @@ def main(argv: list[str] | None = None) -> int:
         # --type: the diff colours the glyphs and the preamble then paints
         # bands behind them; the redline sets its own colour, so it takes
         # latexdiff's plain markup and the red-only preamble decides.
-        cmd = ["latexdiff", "--flatten", "--math-markup=off",
+        # --math-markup=whole marks a changed display equation as a whole,
+        # the old one deleted and the new one added. With off, a new
+        # equation came through unmarked and a deleted one vanished.
+        cmd = ["latexdiff", "--flatten", "--math-markup=whole",
                *(["--type=CFONT"] if args.mode == "diff"
                  # --preamble replaces latexdiff's own markup definitions.
                  # Appended to the document instead, the file's
@@ -1130,6 +1160,8 @@ def main(argv: list[str] | None = None) -> int:
         # TEXINPUTS, so a build beside the old styles meets new text with
         # an old preamble. The figures and tex/programs go the same way.
         target = new / doc.with_name(f"{name}{doc.suffix}")
+        if note:
+            body = _unmark_hd(body)
         if args.mode == "redline":
             # The red-only rules went to latexdiff above; this adds only
             # what both modes need.

@@ -835,11 +835,14 @@ def glyph_shorthands(sty: Path, fonts: Path) -> dict[str, str]:
     The text goes through the same export spelling as the \\kl macros, so
     `\\squared`, U+2162 in the calculator font, is the ² refdb47 exports."""
     export: dict[str, str] = {}
+    subscript: dict[str, str] = {}
     if fonts.exists():
         with fonts.open(encoding="utf-8", newline="") as f:
             for row in csv.DictReader(
                     (ln for ln in f if not ln.startswith("#")), delimiter="\t"):
                 hx, glyph = row["bytes_hex"], row["rejig_canonical"] or row["utf8"]
+                if row["macro"].startswith("STD_SUB_") and glyph:
+                    subscript[row["macro"][8:]] = glyph
                 if len(hx) == 4 and glyph:
                     raw = chr(((int(hx[:2], 16) & 0x7F) << 8) | int(hx[2:], 16))
                     if raw != glyph:
@@ -852,6 +855,10 @@ def glyph_shorthands(sty: Path, fonts: Path) -> dict[str, str]:
             text = re.fullmatch(r"\\unicodeOrMath\{([^{}]*)\}\{.*\}", body) \
                 or re.fullmatch(r"\\regs\{([^{}]*)\}", body)
             body = text.group(1) if text else body
+            # \lsub{n} is the calculator's subscript glyph, so \sumn,
+            # ∑\lsub{n}, is the ∑⒩ refdb47 exports.
+            body = re.sub(r"\\lsub\{([^{}])\}",
+                          lambda s: subscript.get(s.group(1), s.group(0)), body)
             if body and "\\" not in body and "{" not in body and "#" not in body:
                 out[m.group(1)] = "".join(export.get(c, c) for c in body)
     return out
@@ -924,12 +931,15 @@ def comment_from(line: str) -> int:
     return len(line)
 
 
-def extract_cmds(tex_file: Path) -> list[tuple[str, bool, str, int, bool]]:
-    """Return ``[(macro, starred, arg, line_number, commented), ...]``.
+def extract_cmds(tex_file: Path) -> list[tuple[str, bool, str, int, bool, bool]]:
+    """Return ``[(macro, starred, arg, line_number, commented, keyed), ...]``.
+
+    ``keyed`` is true for an `i` or `s` form, whose first group names the
+    index entry, so the printed name need not tell the command apart.
 
     ``macro`` is the bare LaTeX macro name (``cmd`` or ``cmdmenu``).
     """
-    out: list[tuple[str, bool, str, int, bool]] = []
+    out: list[tuple[str, bool, str, int, bool, bool]] = []
     # A note's revision list names commands as they were, SIG0 or
     # ENDWHILE among them, so a name there is reported as a comment is,
     # never failed on.
@@ -944,9 +954,9 @@ def extract_cmds(tex_file: Path) -> list[tuple[str, bool, str, int, bool]]:
     return out
 
 
-def _scan(line: str, lineno: int, cut: int) -> list[tuple[str, bool, str, int, bool]]:
+def _scan(line: str, lineno: int, cut: int) -> list[tuple[str, bool, str, int, bool, bool]]:
     """Every naming-macro call in one line."""
-    out: list[tuple[str, bool, str, int, bool]] = []
+    out: list[tuple[str, bool, str, int, bool, bool]] = []
     pos = 0
     while (m := _CMD_OPEN_RE.search(line, pos)) is not None:
         braced = _read_braced(line, m.end() - 1)
@@ -957,7 +967,8 @@ def _scan(line: str, lineno: int, cut: int) -> list[tuple[str, bool, str, int, b
             continue
         arg, after = braced
         macro = m.group(1)
-        if macro in _INDEX_KEY_MACROS:
+        keyed = macro in _INDEX_KEY_MACROS
+        if keyed:
             # First group was the index key; the name follows.
             second = _read_braced(line, after) if after < len(line) \
                 and line[after] == "{" else None
@@ -967,7 +978,7 @@ def _scan(line: str, lineno: int, cut: int) -> list[tuple[str, bool, str, int, b
             arg, after = second
             macro = _INDEX_KEY_MACROS[macro]
         out.append(
-            (macro, bool(m.group(2)), arg, lineno, m.start() >= cut)
+            (macro, bool(m.group(2)), arg, lineno, m.start() >= cut, keyed)
         )
         optional = m.group(3)
         if optional:
@@ -976,11 +987,35 @@ def _scan(line: str, lineno: int, cut: int) -> list[tuple[str, bool, str, int, b
             # group on its way to the brace. Scanning it here is
             # what keeps such a name from going unchecked.
             out.extend(
-                (mac, star, a, lineno, m.start() >= cut)
-                for mac, star, a, _, _ in _scan(optional[1:-1], lineno, 0)
+                (mac, star, a, lineno, m.start() >= cut, k)
+                for mac, star, a, _, _, k in _scan(optional[1:-1], lineno, 0)
             )
         pos = after
     return out
+
+
+def load_shared_labels(items_tsv: Path) -> dict[str, list[str]]:
+    """Softkey label -> the catalog names of the commands that share it.
+
+    A label is ambiguous when it is no command's catalog name and more
+    than one command shows it on a softkey: NEW is EQ.NEW and M.NEW,
+    COM, is ICOM, FCOM, and RCOM,. A bare `\\mcmd{NEW}` cannot tell which,
+    and its index entry would mix them. The `i` form names the command,
+    `\\mcmdi{EQ.NEW}{NEW}`, and a label meant for the whole family is
+    `\\mkey{NEW}`, which files nothing. A name that is also a catalog
+    name, EDIT or SOLVE, names that command and is not listed.
+    """
+    rows = list(csv.DictReader(without_banner(items_tsv.open(encoding="utf-8")),
+                               delimiter="\t"))
+    catalog = {r["catalog_name"] for r in rows if r["catalog_name"]}
+    owners: dict[str, set[str]] = {}
+    for r in rows:
+        if r["softmenu_name"]:
+            owners.setdefault(r["softmenu_name"], set()).add(
+                r["catalog_name"] or r["softmenu_name"])
+    return {label: sorted(o for o in names if o != label)
+            for label, names in owners.items()
+            if len(names) > 1 and label not in catalog}
 
 
 def load_flag_names(items_tsv: Path, flags_tsv: Path | None) -> set[str]:
@@ -1426,6 +1461,8 @@ def main(argv: list[str] | None = None) -> int:
     # The strict set: a name no command also uses, so `\cmd{}` on it is
     # an error rather than a choice. See load_known's docstring.
     rvar_names = rvar_all - known_short
+    shared_labels = load_shared_labels(items_path)
+    ambiguous: list[dict] = []
     ignore = load_ignore(Path(args.ignore))
     softmenus_path = Path(args.softmenus)
     if not softmenus_path.exists():
@@ -1474,7 +1511,7 @@ def main(argv: list[str] | None = None) -> int:
         if not path.exists():
             print(f"ERROR: tex file not found: {path}", file=sys.stderr)
             return 2
-        for macro, starred, arg, lineno, commented in extract_cmds(path):
+        for macro, starred, arg, lineno, commented, keyed in extract_cmds(path):
             if commented:
                 # Commented-out source: reported at the end, never a
                 # failure, and kept out of every count that measures the
@@ -1484,6 +1521,14 @@ def main(argv: list[str] | None = None) -> int:
                     "macro": macro, "arg": arg,
                 })
                 continue
+            if not keyed and macro not in _FLAG_MACROS \
+                    and macro not in _MENU_MACROS and macro != "vr":
+                owners = shared_labels.get(canonicalise(arg)[0])
+                if owners:
+                    ambiguous.append({
+                        "file": str(path), "line": lineno,
+                        "macro": macro, "arg": arg, "owners": owners,
+                    })
             if macro == "vr":
                 # \vr{} names a variable, and a variable is not always
                 # the firmware's. A chapter invents `tmp`, `ctr` and
@@ -1820,6 +1865,16 @@ def main(argv: list[str] | None = None) -> int:
                 hint = "" if m["resolved"] else \
                     "  (unresolved LaTeX — extend _LATEX_MAP)"
                 print(f"MENU-UNKNOWN  {head}{sug}{hint}")
+        if ambiguous:
+            print(f"\n# AMBIGUOUS — a softkey label several commands share; "
+                  f"name the one meant ({len(ambiguous)}):")
+            for m in ambiguous:
+                forms = " or ".join(
+                    f"\\{m['macro']}i{{{o.replace('_', chr(92) + '_')}}}{{{m['arg']}}}"
+                    for o in m["owners"])
+                print(f"  {m['file']}:{m['line']}  \\{m['macro']}{{{m['arg']}}}: "
+                      f"{', '.join(m['owners'])}; write {forms}, "
+                      f"or \\mkey{{{m['arg']}}} for the whole family")
         if flag_bad:
             print(f"\n# FLAG-UNKNOWN — names no flag and no setting ({len(flag_bad)}):")
             for m in flag_bad:
@@ -1866,6 +1921,7 @@ def main(argv: list[str] | None = None) -> int:
             f"{len(candidates)} candidate, "
             f"{len(arg_forms)} arg-form, "
             f"{len(unknowns)} unknown, "
+            f"{len(ambiguous)} ambiguous, "
             f"{len(commented_hits)} commented, "
             f"{len(rvar_hits)} reserved variable, "
             f"{len(withdrawn_hits)} withdrawn name, "
@@ -1907,7 +1963,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # Exit non-zero only on real failures; candidates are informational.
     return 1 if (unknowns or rvar_hits or withdrawn_hits or menu_bad or flag_bad
-                 or vr_near or vr_command) else 0
+                 or vr_near or vr_command or ambiguous) else 0
 
 
 if __name__ == "__main__":

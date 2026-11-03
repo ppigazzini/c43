@@ -184,7 +184,7 @@ docname = $(if $(filter pdf,$@),$(DOC),$(SAMPLE))
 .PHONY: pdf watch clean distclean help refdb47-data refdb47-data-clean sampleC47font stdcrop
 
 pdf sampleC47font:
-	$(LATEXMK) $(LMKFLAGS) $(if $(SUFFIX),-jobname=$(docname)$(SUFFIX) -usepretex='$(PRETEX)') $(TEXDIR)/$(docname).tex
+	$(LATEXMK) $(LMKFLAGS) $(if $(SUFFIX),-jobname=$(docname)$(SUFFIX) -pretex='$(PRETEX)') $(TEXDIR)/$(docname).tex
 ifeq ($(VARIANT),115)
 	$(call magnify,$(docname)$(SUFFIX))
 else ifeq ($(VARIANT),crop)
@@ -253,10 +253,22 @@ refdb47-stage-menu:
 	cp $(REFDB47_DIR)/output/tsv/menu_images/$(IMG).$(PAGE).png tex/figures/menus/
 	@echo "Staged tex/figures/menus/$(IMG).$(PAGE).png — git add and commit"
 
+# One index entry for an item the manual names by its catalog name and by
+# its softkey label: tex/index-pairs.tex, read by the index hooks of
+# C47_R47_calc.tex. Rerun after a chapter starts using a new pair, and
+# commit the file; the build itself needs no refdb47.
+.PHONY: refdb47-index-pairs
+refdb47-index-pairs:
+	@python3 $(REFDB47_TOOLS)/refdb47-index-pairs.py \
+	  --items $(REFDB47_OUT)/items.utf8.tsv \
+	  --fonts $(REFDB47_OUT)/fonts.utf8.tsv \
+	  --tex $(wildcard $(TEXDIR)/*.tex) \
+	  --out $(TEXDIR)/index-pairs.tex
+
 # Cross-check \cmd{NAME} usages in a chapter against refdb47's
 # items.utf8.tsv. Surfaces typos, renames, and notation drift.
-# Default scope is tex/30-fnref.tex (the function-catalog excerpt).
-# Override CHAPTER=path or call the script directly to scan others.
+# Default scope is every chapter, tex/*.tex. CHAPTER=path limits it
+# to one file.
 #
 # The same pass also checks \menu{NAME} / \menuat{NAME}{SLOT} against
 # the names menus are *displayed* under. softmenus.utf8.tsv carries
@@ -267,7 +279,7 @@ refdb47-stage-menu:
 # "that is the array identifier; it displays as X" -- 35 of the 140
 # arrays display under a different name (PARTS shows as REAL, IO as
 # I/O, CONST as CNST).
-CHAPTER ?= tex/30-fnref.tex
+CHAPTER ?= $(wildcard tex/*.tex)
 
 .PHONY: refdb47-check-commands
 
@@ -564,7 +576,7 @@ help:
 	@echo '                          (e.g. make refdb47-stage-menu IMG=ADV)'
 	@echo '  appnote-list            regenerate tex/appnotes-list.tex from c43 filenames'
 	@echo '  check-appnote-list      report whether that generated table is stale'
-	@echo '  refdb47-check-commands  validate \cmd{} args in CHAPTER (default: tex/30-fnref.tex)'
+	@echo '  refdb47-check-commands  validate \cmd{} args in CHAPTER (default: all chapters)'
 	@echo '  refdb47-check-keys      validate \key/\fkey/\gkey legends against R47 keyboard data'
 	@echo '  refdb47-check-errors    validate \msg{} args against the error message table'
 	@echo '  refdb47-check-glyphs    refuse a substitute for a glyph only the C47 font paints'

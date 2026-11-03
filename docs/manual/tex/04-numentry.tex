@@ -230,9 +230,9 @@ date                   & YMD    & YMD     & DMY    & DMY     & YMD    & DMY/MDY 
 \cmd{IPGRP1}           & 0      & 0       & 0      & 3       & 0      & 0/0           \\
 \cmd{IPGRP1x}          & 0      & 0       & 0      & 0       & 0      & 0/9           \\
 \cmd{FPGRP}            & 3      & 4       & 3      & 2       & 3      & 3             \\
-\cmd{IPART}            & \mcmd{SPC} & \mcmd{COM,} & \mcmd{SPC} & \mcmd{COM,} & \mcmd{SPC} & \mcmd{SPC}/\mcmd{COM,} \\
-\cmd{FPART}            & \mcmd{SPC} & \mcmd{COM,} & \mcmd{SPC} & \mcmd{COM,} & \mcmd{SPC} & \mcmd{SPC}/\mcmd{NONE} \\
-\cmd{RADIX}            & \mcmd{PER.} & \mcmd{PER.} & \mcmd{COM,} & \mcmd{PER.} & \mcmd{PER.} & \mcmd{PER.} \\
+\cmd{IPART}            & \mcmd{SPC} & \mcmdi{ICOM,}{COM,} & \mcmd{SPC} & \mcmdi{ICOM,}{COM,} & \mcmd{SPC} & \mcmd{SPC}/\mcmdi{ICOM,}{COM,} \\
+\cmd{FPART}            & \mcmd{SPC} & \mcmdi{FCOM,}{COM,} & \mcmd{SPC} & \mcmdi{FCOM,}{COM,} & \mcmd{SPC} & \mcmd{SPC}/\mcmdi{FNONE}{NONE} \\
+\cmd{RADIX}            & \mcmdi{RPER.}{PER.} & \mcmdi{RPER.}{PER.} & \mcmdi{RCOM,}{COM,} & \mcmdi{RPER.}{PER.} & \mcmdi{RPER.}{PER.} & \mcmdi{RPER.}{PER.} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -251,13 +251,13 @@ settings.
 
 \begin{tip}
 For the typical Indian number system \enquote{\,12,34,567} set
-\cmdi{IPGRP\tamsub}{IPGRP\tamsub[2]} \cmdi{IPGRP1\tamsub}{IPGRP1\tamsub[3]} (the \cmd{S.IND} preset does this).
+\scmd[2]{IPGRP} \scmd[3]{IPGRP1} (the \mcmd{INDIA} preset does this).
 
-\cmd{IPGRP1x\tamsub} keeps a lone leading digit in the first group:
+\scmd{IPGRP1x} keeps a lone leading digit in the first group:
 when the integer part has one digit more than that group and the digit is
-\tamsub\ or smaller, no separator is set, so \shows{1\,234} displays as
-\shows{1234}. With \cmd{IPGRP1x\tamsub[9]}, which the \cmd{S.USA} preset sets, every
-four-digit number is unbroken, and \cmd{IPGRP1x\tamsub[0]}, the default, turns it off.
+\tamval\ or smaller, no separator is set, so \shows{1\,234} displays as
+\shows{1234}. With \scmd[9]{IPGRP1x}, which the \mcmd{USA} preset sets, every
+four-digit number is unbroken, and \scmd[0]{IPGRP1x}, the default, turns it off.
 \end{tip}
 
 \subsection{Separator settings}\label{sec:sep-settings}
@@ -266,20 +266,20 @@ four-digit number is unbroken, and \cmd{IPGRP1x\tamsub[0]}, the default, turns i
 \toprule
 \textbf{Soft menu} & \textbf{Glyph} & \textbf{Soft menu} & \textbf{Glyph} \\
 \midrule
-\mcmd{PER.}     & period \texttt{.}      & \mcmd{COM,}   & comma \texttt{,} \\
-\mcmd{DOT$\cdot$} & midline dot $\cdot$  & \mcmd{WPER}   & wide period \\
+\mkey{PER.}     & period \texttt{.}      & \mkey{COM,}   & comma \texttt{,} \\
+\mkey{DOT$\cdot$} & midline dot $\cdot$  & \mcmd{WPER}   & wide period \\
 \mcmd{WCOM}     & wide comma             & \mcmd{WDOT}   & wide midline dot \\
 \mcmd{TICK'}    & narrow tick \,'\,      & \mcmd{WTICK}  & wide tick \\
 \mcmd{SPC}      & punctuation space      & \mcmd{WSPC}   & wide space \\
-\mcmd{NSPC}     & narrow space           & \mcmd{UNDR\_} & underscore \\
-\mcmd{NONE}     & no separator           & & \\
+\mcmd{NSPC}     & narrow space           & \mkey{UNDR\_} & underscore \\
+\mkey{NONE}     & no separator           & & \\
 \bottomrule
 \end{tabular}
 
 The same glyphs are available for the integer part (via the
 \cmd{IPART} sub-menu of \menu{DISP}) and the fractional part
-(\cmd{FPART}). The radix is restricted to \mcmd{PER.}, \mcmd{COM,},
-\mcmd{DOT$\cdot$}, \mcmd{WPER}, \mcmd{WCOM}, \mcmd{WDOT}.
+(\cmd{FPART}). The radix is restricted to \mcmdi{RPER.}{PER.}, \mcmdi{RCOM,}{COM,},
+\mcmdi{RDOT·}{DOT$\cdot$}, \mcmd{WPER}, \mcmd{WCOM}, \mcmd{WDOT}.
 
 \section{Angles, dates, and times: a first look}
 
@@ -360,7 +360,7 @@ For the gory details, see \refan{0014}.
 
 \section{The \cmd{DSP} setting and the digit count}
 
-\cmd{DSP\tamsub} sets the number of digits shown:
+\scmd{DSP} sets the number of digits shown:
 
 \begin{itemize}[leftmargin=*,nosep]
 \item For \cmd{FIX}: $n$ digits after the radix (\texttt{FIX\,3} shows

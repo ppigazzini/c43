@@ -113,7 +113,7 @@ financial, save/load, C47, and R47 sets.
 (\cmd{COMPLEX}, \cmd{$\to$RECT}, \cmd{$\to$POLAR}, $\Re$, $\Im$,
 \cmd{CONJ}).
 \item[\cmd{M.ENG}] Engineering shortcuts: the \menu{CPX} and
-\menu{MATX} menus, \cmd{$\pi$}, \cmd{ⅈ} (the i/j-shift key), and the
+\menu{MATX} menus, \cmd{$\pi$}, \cmdi{op\_ⅈ}{ⅈ} (the i/j-shift key), and the
 \menu{TRG} menu. The exact set is chosen automatically by keyboard
 layout (C47 vs.\ R47).
 \item[\cmd{M.FIN}] Time-value-of-money keys.
@@ -130,7 +130,7 @@ analogous functions for the R47 layout.
 \cmd{DMCP}, \cmd{ActUSB}, \cmd{WRITEP}, \cmd{READP}, \cmd{SAVEST},
 \cmd{LOADST}.
 \item[\cmd{M.C47+}] A second C47 ribbon page: \cmd{DRG}, \cmd{DSP},
-\cmd{dℤ.0}, \cmd{FF}, \cmd{R$\uparrow$}, \cmd{x!}.
+\cmd{dℤ.0}, \cmd{FF}, \cmd{R$\uparrow$}, \cmdi{x"!}{x!}.
 \item[\cmd{M.R47+}] A second R47 ribbon page: \cmd{STOPW}, \cmd{DSP},
 \cmd{dℤ.0}, \cmd{FF}, and the \menu{LOOP} and \menu{TEST} menus.
 \end{description}
@@ -170,7 +170,7 @@ pick the menu, confirm. Pre-defined menus are write-protected.
 \paragraph{Note on label discrepancies.} When you assign an item from
 a pre-existing menu to your custom menu, the menu label and the
 underlying function name may differ. For example, the \menu{DISP}
-sub-menu \mmenu{RADIX} contains an item labelled \mcmd{PER.} that, when
+sub-menu \mmenu{RADIX} contains an item labelled \mcmdi{RPER.}{PER.} that, when
 pressed, shows \cmd{RPER.} in the top-left of the screen: that is
 the actual function name in the catalog. Labels are constrained by
 softkey width; full names are in \cmd{CAT.FCNS}.
@@ -289,7 +289,7 @@ exponent up and down by 3.
 \begin{quote}\ttfamily
 KEYS RESETS KEYS.R           ; wipe the per-key assignments \\
 ASN USER 'TESTMNU'           ; create empty user menu \\
-f CAT UMENUS T TESTMNU        ; open it \\
+f CAT f UMENUS T TESTMNU      ; open it \\
 ASN f CAT PROGS $\to$UNIT EXIT F1 \\
 ASN f CAT PROGS $\uparrow$UNIT EXIT F5 \\
 ASN f CAT PROGS $\downarrow$UNIT EXIT F6
@@ -298,7 +298,7 @@ TESTMNU now holds the three programs in its primary row.
 
 \textbf{Step 4: long-press shortcut to the menu.}
 \begin{quote}\ttfamily
-ASN f CAT UMENUS T TESTMNU long\_press\_on\_Orange\_Shift
+ASN f CAT f UMENUS T TESTMNU long\_press\_on\_Orange\_Shift
 \end{quote}
 (The \enquote{destination key} for the assignment is the long-press
 gesture, captured by performing the long press during the
@@ -323,7 +323,7 @@ The default statistics-add function remains reachable from
 \mmenuat{STAT}{F1}.
 
 For a custom menu shortcut, the same idea: in USER mode assign
-\texttt{TESTMNU} to \key{$\Sigma+$} with \cmd{ASN f CAT MENUS T  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
+\texttt{TESTMNU} to \key{$\Sigma+$} with \texttt{ASN f CAT f UMENUS T  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
 TESTMNU $\Sigma$+}, then transfer the assignment to normal mode with
 \menu{KEYS} $>$ \mmenu{▢Σ+KEY} $>$ \cmd{U$\to$N}. To restore
 the default, \menu{KEYS} $>$ \mmenu{RESETS} $>$ \cmd{KEYS.R}, or
@@ -332,8 +332,8 @@ the default, \menu{KEYS} $>$ \mmenu{RESETS} $>$ \cmd{KEYS.R}, or
 On the R47, the analogous customisation targets the \emph{Blank
 key}: whichever of the two physical shift keys has been demoted
 from f/g duty to a programmable primary key. Configure shift-key
-roles in \menu{KEYS}: pick a row from \cmd{f g} / \cmd{\_f\^g~▢}
-/ \cmd{▢~\_f\^g} to designate one shift as the dual-shift
+roles in \menu{KEYS}: pick a row from \cmd{f g} / \cmd{\(_\mathrm{f}^\mathrm{g}\)~▢}
+/ \cmd{▢~\(_\mathrm{f}^\mathrm{g}\)} to designate one shift as the dual-shift
 (combined f/g via single/double press) and the other as the Blank.
 Then assign with \cmd{▢ KEY} similarly to the \mmenu{▢Σ+KEY}
 flow above.

@@ -50,4 +50,5 @@
   #endif // OPTION_DRG_CFG
   void    closeAim                 (void);
   void    nimBufferToDisplayBuffer (const char *buffer, char *displayBuffer);
+  bool_t  checkShortIntegerDigits  (char *buffer);
 #endif // !BUFFERIZE_H

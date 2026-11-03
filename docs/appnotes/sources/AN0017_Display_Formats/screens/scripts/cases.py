@@ -16,8 +16,9 @@ CASES.append(('m-disp2', 'menu', DISP + '; press "@k 17"', None))
 
 # Table 1, the examples of the Word draft.
 for fmt in ('fix', 'sci', 'eng', 'unit'):
-  x('ex-%s2-a' % fmt, '%s 2' % fmt, '31.4159')
-  x('ex-%s2-b' % fmt, '%s 2' % fmt, '0.0314159')
+  cmd = 'pfx' if fmt == 'unit' else fmt
+  x('ex-%s2-a' % fmt, '%s 2' % cmd, '31.4159')
+  x('ex-%s2-b' % fmt, '%s 2' % cmd, '0.0314159')
 x('ex-sig2-a', 'sig 2', '31.4159')
 x('ex-sig2-b', 'sig 2', '0.0314159')
 x('ex-sig2-c', 'sig 2', '314159.')
@@ -50,7 +51,7 @@ x('dig2a-3', 'sig 19', '-123.4567890123456789012345678901234')
 x('dig2b-1', 'sci 19', '-123456.7890123456789012345678901234')
 x('dig2b-2', 'sci 19', D34 + 'e-100')
 x('dig2b-3', 'eng 19', '-123456.7890123456789012345678901234')
-x('dig2b-4', 'unit 19', '-123456.7890123456789012345678901234')
+x('dig2b-4', 'pfx 19', '-123456.7890123456789012345678901234')
 x('dig2b-5', 'sig 19', '-' + D34 + 'e-10')
 
 # SIG 2 over the range, TRL0 set and clear, ENGOVR clear and set.
@@ -76,16 +77,23 @@ x('all-2', 'all 2', '0.00314')
 
 # UNIT prefixes at the two ends.
 for k in (-16, -15, 17, 18):
-  x('pf%+03d' % k, 'unit 4', PI % k)
+  x('pf%+03d' % k, 'pfx 4', PI % k)
 
 # UNIT prefixes in range, showing a metric prefix.
 for k in (-3, 3):
-  x('pf%+03d' % k, 'unit 4', PI % k)
+  x('pf%+03d' % k, 'pfx 4', PI % k)
+
+# The EEX SI-prefix feature (MR 2036): the PFX and EEXPFX menus, and the first ←ENG on an integer. m-eexpfx-c47 is captured on the C47 t47 and
+# m-eexpfx-r47 on the R47 t47 (make simr47 t47, then captures.py --only m-eexpfx-r47 --t47 <r47 t47>), where its bottom-right key is blank.
+CASES.append(('m-pfx', 'menu', 'menu PFX', None))
+CASES.append(('m-eexpfx-c47', 'menu', 'menu EEXPFX', None))
+CASES.append(('m-eexpfx-r47', 'menu', 'menu EEXPFX', None))
+CASES.append(('eng-ms', 'xs', 'nim 1500000.; press ENTER; ←eng', None))
 
 # Table of SIG 4 and UNIT 4, pi divided and multiplied by powers of ten.
 for k in range(-5, 7):
   x('t5s%+03d' % k, 'sig 4', PI % k)
-  x('t5u%+03d' % k, 'unit 4', PI % k)
+  x('t5u%+03d' % k, 'pfx 4', PI % k)
 
 # Rounding modes, working tree only: 591d82889 has no DRM, so these cases give no capture there. MODE is f CHS (@k 14), UP (@k 17) is page 2,
 # RMODES is f F5 on it, and on RMODES F1 is DRM and F2 is RM.
@@ -132,11 +140,11 @@ USED = ['m-disp', 'm-disp2', 'trl-all-s', 'trl-all-c', 'trl-all-r', 'fix1a-1', '
         'fix1c-2', 'dig2a-1', 'dig2a-2', 'dig2b-1', 'dig2b-4', 'sig0s-1', 'sig0s-2', 'sig0c-1', 'sig0c-2', 'sigl-1', 'sigl-2', 'sigs-1', 'sigs-2',
         'all-1', 'all-2', 'pf-03', 'pf+03', 'pf-16', 'pf+18', 't5s-04', 't5s-03', 't6s4+08', 't6s4+09', 'rm-rmodes', 'rm-drmode', 'rm-drmode0', 'rm-ti',
         'rm-fix2-d0-a', 'rm-fix2-d1-a', 'm-ipart', 'gw3+06', 'gw4+06', 'rsd-rm0', 'rsd-rm1', 'rdp-rm0', 'rdp-rm1', 'xrsd-rm0', 'xrsd-rm1',
-        'xrdp-rm0', 'xrdp-rm1']
+        'xrdp-rm0', 'xrdp-rm1', 'm-pfx', 'm-eexpfx-c47', 'm-eexpfx-r47', 'eng-ms']
 
 # The side-by-side table.
 for k in range(-6, 21):
   x('t6a0%+03d' % k, 'all 0; flag ENGOVR 1', PI % k)
   x('t6a4%+03d' % k, 'all 4; flag ENGOVR 0', PI % k)
   x('t6s4%+03d' % k, 'sig 4', PI % k)
-  x('t6u4%+03d' % k, 'unit 4', PI % k)
+  x('t6u4%+03d' % k, 'pfx 4', PI % k)
