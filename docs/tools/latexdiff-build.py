@@ -589,6 +589,33 @@ NOTE_FIXUPS = (
 
 
 
+def _unmark_hd(body: str) -> str:
+    """A table head cell with no marks inside: the new text only.
+
+    \\hd goes through \\lsc to \\MakeUppercase, and a mark inside its
+    argument runs the case change past the end of the cell. The rule in
+    NOTE_FIXUPS covers a head that is wholly new; a changed word inside
+    one, \\hd{UNIT 4} becoming \\hd{EPFX 4}, stopped AN0017 with "File
+    ended while scanning use of \\__text_expand_loop:w". The rows below
+    the head show the marks."""
+    out, i = [], 0
+    while (j := body.find(r"\hd{", i)) >= 0:
+        k, depth = j + 4, 1
+        while k < len(body) and depth:
+            depth += {"{": 1, "}": -1}.get(body[k], 0)
+            k += 1
+        arg = body[j + 4:k - 1]
+        if r"\DIF" in arg:
+            arg = re.sub(r"\\DIFdelbegin.*?\\DIFdelend\s?", "", arg, flags=re.S)
+            arg = re.sub(r"\\DIF(?:add|del)(?:begin|end)(?:FL)?\s?", "", arg)
+            arg = re.sub(r"\\DIFdel(?:FL)?\{[^{}]*\}", "", arg)
+            arg = re.sub(r"\\DIFadd(?:FL)?\{([^{}]*)\}", r"\1", arg)
+        out.append(body[i:j] + r"\hd{" + arg + "}")
+        i = k
+    out.append(body[i:])
+    return "".join(out)
+
+
 def run(cmd: list[str], cwd: Path | None = None, quiet: bool = True,
         env: dict | None = None):
     return subprocess.run(
@@ -1133,6 +1160,8 @@ def main(argv: list[str] | None = None) -> int:
         # TEXINPUTS, so a build beside the old styles meets new text with
         # an old preamble. The figures and tex/programs go the same way.
         target = new / doc.with_name(f"{name}{doc.suffix}")
+        if note:
+            body = _unmark_hd(body)
         if args.mode == "redline":
             # The red-only rules went to latexdiff above; this adds only
             # what both modes need.
