@@ -267,9 +267,17 @@ to bring the value onto the stack.
 \cmd{PGMSLV} (real root finder), \cmd{PGMINT} (numeric integrator),
 \cmd{PGMPLT} (plotter) or \cmd{PGMDRV} (derivatives), then run it
 with the matching function on the unshifted row: \cmd{SOLVE},
-\cmd{∫f\,d}, the plot key, or \cmd{f'} / \cmdi{f""}{f"}.
+\cmd{∫f\,d}, \cmd{PLT\,f}, or \cmd{f'} / \cmdi{f""}{f"}.
+\cmd{PLT\,f} (\mmenuat{ADV}{F3}) plots the program against the chosen
+variable from the value in $Y$ to the value in $X$.
 \cmd{i\prodn} / \cmd{i\sumn} are the
-\enquote{iterated} product / summation operators. The older
+\enquote{iterated} product / summation operators.
+\cmd{∞\sumn} (\mmenuatg{ADV}{F1}) is \cmd{\sumn} with an early stop
+for a real series whose terms fall: start, stop and step in $Z$, $Y$,
+$X$ as for \cmd{\sumn}, but the run ends once the remaining terms can
+no longer change the last digit. The sum is returned in $X$ and the
+number of terms evaluated in $Y$: $\sum 0.5^n$ from 0 to $10^6$ gives
+$2$ after 133 terms. The older
 \texttt{f'(x)} and \texttt{f"(x)} have been withdrawn; calling one
 stops with \emph{Function has changed, please replace}.
 \item Enter the seed values, then press the verb. The MVAR menu pops
