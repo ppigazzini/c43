@@ -132,6 +132,14 @@ $a \times b$. The display rounds under its own mode, \cmd{DRM}, chosen
 from the same seven (\autoref{sec:drm}). \mcmd{ROUNDI} follows neither:
 it always takes a tie away from zero.
 
+\cmdi{SDL}{SDL\,n} and \cmdi{SDR}{SDR\,n}, on \fpkey{F1} and
+\fpkey{F2} of \gmenu{REAL}, shift the decimal digits of \X\ by $n$
+places ($0$ to $99$, asked for when pressed): \cmd{SDL} multiplies \X\
+by $10^n$ and \cmd{SDR} divides it by $10^n$, both without rounding. A
+long integer stays an integer, so \cmd{SDR} drops the digits that move
+past the units: $-12345$ \cmdi{SDR}{SDR\,2} gives $-123$. Both take a
+real or a long integer, save \X\ in \LL, and refuse a short integer.
+
 \subsection{Special results: $\pm\infty$ and NaN}
 
 The flag \cbflag[s]{SPCRES} (default \set) lets infinities and NaN
