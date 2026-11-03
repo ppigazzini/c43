@@ -42,10 +42,13 @@ from another register or variable.
 \begin{example}
 Store $42$ in \R{15}, then recall via indirection through $X$:
 
-\noindent\texttt{42 STO 15}\quad (direct store)\\
-\texttt{15 ENTER}\quad (put 15 on the stack)\\
-\texttt{RCL F1 $\to$ X}\quad (the soft menu shows \enquote{$\to$} as the
-indirection arrow; \texttt{X} as the indirect register; result is 42)
+\begin{quote}
+\keysIn{42 \pcmd{STO} 15}\quad ; direct store \\
+\keysIn{15 \pcmd{ENTER}}\quad ; put 15 on the stack \\
+\keysIn{\pcmd{RCL} \mcmd{{\rightarrow}} \mcmd{X}}\quad ; \mcmd{{\rightarrow}} (\key{F1}) selects
+indirection, \mcmd{X} names $X$ as the register holding the index
+\end{quote}
+\noindent The last line gives \screenRes{42}, the contents of \R{15}.
 \end{example}
 
 The \cmd{REGS} catalog (\gkey{↑}) browses all registers
