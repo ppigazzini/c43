@@ -2177,6 +2177,20 @@ void fnAngularModeJM(uint16_t AMODE) { //Setting to HMS does not change AM
 
 #if defined(OPTION_DRG_CFG)
   TO_QSPI static const uint8_t drgNextUnit[] = { amGrad, amDMS, amRadian, amMultPi, amDegree };  // indexed by angularMode_t, the order of the DRG menu: D, R, G, D.MS, MULπ, D
+
+  static __attribute__((noinline)) uint16_t drgNextSetUnit(uint16_t unit, uint16_t stop, bool_t noDms) {  // the first unit after unit in the order of the DRG menu that is set in drgConfig, or stop when none comes before it; noDms skips D.MS, and DEG takes its place when no other unit is set
+    uint16_t units = drgConfig;
+    if(noDms) {
+      units &= ((1 << DRG_NIM_BIT) - 1) & ~(1 << amDMS);
+      if(units == 0) {
+        units = 1 << amDegree;
+      }
+    }
+    do {
+      unit = drgNextUnit[unit];
+    } while(unit != stop && !(units & (1 << unit)));
+    return unit;
+  }
 #else // !OPTION_DRG_CFG
   TO_QSPI static const uint8_t drgNextUnit[] = { amGrad, amDegree, amRadian, amDegree, amRadian };  // indexed by angularMode_t: R, G, D, R, and D.MS to D, MULπ to R
 #endif // OPTION_DRG_CFG
@@ -2188,11 +2202,7 @@ void DRG_cyc(uint16_t * dest) {
     }
     else if(*dest <= amMultPi) {  // the next unit set in drgConfig, or the same unit when no other is set
       #if defined(OPTION_DRG_CFG)
-        uint16_t unit = *dest;
-        do {
-          unit = drgNextUnit[unit];
-        } while(unit != *dest && !(drgConfig & (1 << unit)));
-        *dest = unit;
+        *dest = drgNextSetUnit(*dest, *dest, false);
       #else // !OPTION_DRG_CFG
         *dest = drgNextUnit[*dest];
       #endif // OPTION_DRG_CFG
@@ -2210,15 +2220,18 @@ void drgAutoAdm(uint16_t unit) {  // AUTADM: the unit DRG chose becomes ADM
 }
 
 void DRG_cycNim(uint16_t *dest) {  // DRG in number entry: ADM first, then the next units set in drgConfig, and no unit before ADM again; AUTADM waits for the entry to close
-  uint16_t unit = *dest;
-  if(unit == amNone) {
+  if(*dest == amNone) {
     *dest = currentAngularMode;
     return;
   }
-  do {
-    unit = drgNextUnit[unit];
-  } while(unit != currentAngularMode && !(drgConfig & (1 << unit)));
+  uint16_t unit = drgNextSetUnit(*dest, currentAngularMode, false);
   *dest = (unit == currentAngularMode ? amNone : unit);
+}
+
+uint16_t drgXfnUnit(uint16_t unit) {  // XDRG on a value with a unit: the next unit set in drgConfig; D.MS is never chosen and DEG takes its place
+  unit = drgNextSetUnit(unit, unit, true);
+  drgAutoAdm(unit);
+  return unit;
 }
 #endif // OPTION_DRG_CFG
 
