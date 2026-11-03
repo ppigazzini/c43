@@ -60,10 +60,12 @@ cover the everyday cases on C47/R47:
 \toprule
 \cmd{STOP}        & Halt execution where you are. \pcmd{R/S}
                     resumes at the next step. Useful for \enquote{pause
-                    so the user can look at the stack}. \\
+                    so the user can look at the stack}. While a
+                    program is keyed in, \pcmd{R/S} enters this step. \\
 \cmdi{VIEW}{VIEW\,reg}   & Display the contents of \texttt{reg} (a named
                     or numbered register) without halting; execution
-                    continues at the next step. \\
+                    continues at the next step. On the keyboard it is
+                    \fcmd{VIEW} on the \key{0} key. \\
 \cmdi{AVIEW}{AVIEW\,reg}  & Functionally identical to \cmd{VIEW} on
                     C47/R47 (the A-prefix is vestigial from
                     HP-42S). Both verbs show one register; the
@@ -107,8 +109,10 @@ The named registers \texttt{'a'}, \texttt{'b'}, \texttt{'c'},
 \texttt{'d'}, \texttt{'x1'}, \texttt{'x2'} persist after the run:
 \cmdi{RCL}{RCL\,'x1'} re-fetches either root at any later moment.
 
-Try $x^2 - 3x + 2 = 0$ (\texttt{a=1, b=−3, c=2}): the program
-displays \texttt{x1 = 2} and \texttt{x2 = 1}. Then try
+Try $x^2 - 3x + 2 = 0$ (\texttt{a=1, b=−3, c=2}): after
+\keysIn{\pcmd{XEQ} 'QUAD'} answer the three prompts with
+\keysIn{1 \pcmd{R/S} 3 \pcmd{CHS} \pcmd{R/S} 2 \pcmd{R/S}}. The program
+ends with \screenRes{‘x2’=1} on the top line and $x_1 = 2$ in $Y$. Then try
 $x^2 + x + 1 = 0$ (\texttt{a=1, b=1, c=1}): with
 \cbflag[s]{CPXRES} \set\ the program returns the complex conjugate pair
 $-0.5 \pm 0.866i$.
@@ -172,8 +176,8 @@ what they are for:
 
 \rpnprogram{FIBN}
 
-\noindent \texttt{20 XEQ 'FIBN'} returns \texttt{6765}. The loop keeps
-the running pair on the stack and counts down in \R{00}; \texttt{:ONE:}
+\noindent \keysIn{20 \pcmd{XEQ} 'FIBN'} gives \screenRes{6\,765}. The program keeps
+the running pair on the stack and counts down in \R{.00}; \texttt{:ONE:}
 catches $n = 1$, which would otherwise fall into the loop with a
 counter of zero.
 \end{example}
@@ -795,8 +799,9 @@ $p = 0.4$ in variable \texttt{P}, and key in the summand $n\cdot p^n$:
 
 \rpnprogram{EQ1}
 
-\noindent Then \texttt{0\,ENTER 100\,ENTER 1\,\sumn\,EQ1}
-gives $\approx 1.111\,1$ as expected.
+\noindent Then \keysIn{.4 \pcmd{STO} 'P'} and
+\keysIn{0 \pcmd{ENTER} 100 \pcmd{ENTER} 1 \gmenu{ADV} \mcmd{\sumn} \mcmd{PROG} EQ1}
+gives \screenRes{1.111\,111\,111\,111\,111\,111\,1}, which is $0.4/0.36$ as expected.
 \end{example}
 
 The integer variants \cmd{i\sumn} and \cmd{i\prodn} keep the
@@ -828,8 +833,8 @@ $\pi$ and subtracts the built-in constant to expose the residual.
 \begin{example}
 \rpnprogram{SRSEQ}
 
-\noindent Run with \texttt{4 XEQ 'SRSEQ'}: the difference from the
-built-in $\pi$ is $0$ (full 34-digit agreement) after the 5th term.
+\noindent Run with \keysIn{4 \pcmd{XEQ} 'SRSEQ'}: the difference from the
+built-in $\pi$ is \screenRes{0.} (full 34-digit agreement) after the 5th term.
 \end{example}
 
 \paragraph{Euler--Mascheroni $\gamma$ by Brent's formula.} Source:
@@ -855,7 +860,7 @@ re-use the calculator's stack-pre-load discipline:
 \medskip\noindent To verify, subtract the C47 built-in
 \mcmd{c.eul.masc} (which holds $\gamma$ to full precision): the
 residual is $\approx 6.7\!\times\!10^{-25}$ at $p=2$ and
-$\approx 1\!\times\!10^{-34}$ at $p=4$.
+$\approx -1\!\times\!10^{-34}$ at $p=4$.
 \end{example}
 
 \noindent The listing above is a \emph{revised} version of the
@@ -904,14 +909,15 @@ it in $X$, so $X$ cannot also hold the pointer. Put the target's
 \emph{number} in a register first, then store through it. To write 42
 into the register named by \R{00}:
 
-\begin{quote}\ttfamily
-7 STO 00\qquad ; R00 now points at R07 \\
-42 STO ($\to$) 00
+\begin{quote}
+\keysIn{7 \pcmd{STO} 00}\quad ; \R{00} now points at \R{07} \\
+\keysIn{42 \pcmd{STO} \mcmd{$\to$} 00}
 \end{quote}
 
-\noindent The TAM menu shows \texttt{$\to$} as the leftmost
+\noindent The TAM menu has \mcmd{→} as the leftmost
 softkey; pick it and pick \texttt{00}, and the calculator stores
-into \texttt{R<value of R00>}: here \R{07}, not \R{00}.
+into \texttt{R<value of R00>}: here \R{07}, not \R{00}. The display
+confirms it with \screenRes{R07: 42}.
 
 \section{Subroutine calling and returning}
 
@@ -952,10 +958,13 @@ Same arithmetic as \autoref{example:quad-input}, with the three
 
 \cmdi{XEQ}{XEQ\,'QUAD'} pops up a three-softkey menu \texttt{a},
 \texttt{b}, \texttt{c}. The user keys in numbers and presses
-softkeys to store them (see \emph{The STO/softkey pitfall} below);
-softkeys without a fresh number show the current value.
-\pcmd{R/S} releases the program from \cmd{STOP}; the arithmetic
-runs and the two roots appear via \cmd{VIEW}.
+softkeys to store them (see \emph{The STO/softkey pitfall} below):
+\keysIn{1 \mcmd{a} 3 \pcmd{CHS} \mcmd{b} 2 \mcmd{c}} for
+$x^2 - 3x + 2 = 0$. A softkey pressed without a fresh number does
+not show the value: it puts the variable name in register \texttt{K} and resumes
+the program. \pcmd{R/S} releases the program from \cmd{STOP}; the arithmetic
+runs and the two roots appear via \cmd{VIEW}, ending with
+\screenRes{‘x2’=1} on the top line and $x_1 = 2$ in $Y$.
 \end{example}
 
 \noindent Three operational points that catch first-time users
@@ -979,9 +988,9 @@ that always stores regardless of \textsc{nim} state.
 
 \item[\cmd{VIEW} vs \cmd{RCL}.] Outside the program, to inspect
 a stored value without disturbing the stack use \cmd{VIEW}
-(long-press \gkey{} on the \key{0} key, or \fcmd{VIEW} from the
-\gmenu{ADV} menu; the message disappears when you release the
-key). Plain \cmd{RCL} also shows the value but pushes it onto
+(\fcmd{VIEW} on the \key{0} key, then the register or variable:
+\keysIn{\fcmd{VIEW} 01} gives \screenRes{R01=5} on the top line
+when \R{01} is 5). Plain \cmd{RCL} also displays the value but pushes it onto
 $X$, lifting the stack.
 \end{description}
 
@@ -1079,18 +1088,19 @@ three:
 \rpnprogram{FMENU}
 \end{samepage}
 
-To use: \texttt{XEQ\,'FMENU'}. The four softkeys
-\texttt{S}, \texttt{L}, \texttt{H}, \texttt{W} appear and the
+To use: \keysIn{\pcmd{XEQ} 'FMENU'}. The four softkeys
+\mcmd{S}, \mcmd{L}, \mcmd{H}, \mcmd{W} appear and the
 status bar shows the \texttt{!} \enquote{program waiting}
 annunciator. Store any three values (e.g.\
-\texttt{5.5\,[L]}, \texttt{2\,[H]}, \texttt{3.75\,[W]},
+\keysIn{5.5 \mcmd{L} 2 \mcmd{H} 3.75 \mcmd{W}},
 the HP-42S manual's worked inputs), then press the fourth
 softkey \emph{without} first keying a number; that writes the
-variable name into register \texttt{K}. Press \pcmd{R/S} to
-resume from \cmd{STOP}: execution reaches \texttt{SOLVE$\to$K},
+variable name into register \texttt{K} and resumes the program
+from \cmd{STOP} at once, with no \pcmd{R/S}:
+execution reaches \texttt{SOLVE$\to$K},
 which resolves the indirection and solves \texttt{BOXSURF} for
-the chosen variable. Pressing \texttt{S} produces
-$S = 78.25$\,cm$^2$, the same answer printed on p.~128 of
+the chosen variable. Pressing \mcmd{S} produces
+\screenRes{S = 78.25}, that is 78.25\,cm$^2$, the same answer printed on p.~128 of
 the HP-42S manual.
 \end{example}
 
@@ -1141,7 +1151,7 @@ in $X$ and returns $F_n$:
 \begin{example}
 \rpnprogram{fib}
 
-\noindent Test: \texttt{20 XEQ 'fib'} returns $6\,765 = F_{20}$.
+\noindent Test: \keysIn{20 \pcmd{XEQ} 'fib'} gives \screenRes{6\,765}, which is $F_{20}$.
 \end{example}
 
 \noindent A more elegant version uses the closed-form Binet
@@ -1166,7 +1176,7 @@ that guards it:
 \begin{example}[unbreakable]
 \rpnprogram{fibS}
 
-\noindent Test: \texttt{20 XEQ 'fibS'} returns $6\,765$, as
+\noindent Test: \keysIn{20 \pcmd{XEQ} 'fibS'} gives \screenRes{6\,765}, as
 \texttt{'fib'} does. \texttt{R.01} and \texttt{R.02} carry the running
 pair $(F_{k-1}, F_k)$, \texttt{R.03} is the counter, and the seven
 steps between \cmd{FOR\(_\mathrm{y}^\mathrm{x}\)} and \cmd{NEXT} are
@@ -1210,7 +1220,7 @@ $a_1$ and $s_{a_1}$, and reports both alongside the data count:
 
 \medskip\noindent To use: enter data with \cmd{{\Sigma}+} as for
 any regression (see \autoref{sec:stats-enter}), then
-\texttt{XEQ\,'LR0'}. The alpha display shows the model template,
+\keysIn{\pcmd{XEQ} 'LR0'}. The alpha display gives the model template,
 $s_{a_1}$, $a_1$, and $n\Sigma$ stacked.
 \end{example}
 
@@ -1415,11 +1425,11 @@ ports verbatim:
 \rpnprogram{MOTION}
 
 Open the solver and enter the knowns:
-\begin{quote}\ttfamily
-ADV\quad SOLVE\quad α\,MOTION\,ENTER \\
-5 [y]\quad 2 [y0]\quad 15 [v0] \\
-0 [t]\quad 1 [t]\quad [t]\quad \(\to\) 0.2151 (the upward crossing $t_1$) \\
-1 [t]\quad 20 [t]\quad [t]\quad \(\to\) 2.8461 (the downward crossing $t_2$)
+\begin{quote}
+\keysIn{\gmenu{ADV} \mcmd{SOLVE} \fcmd{\alpha} 'MOTION' \pcmd{ENTER}} \\
+\keysIn{5 \mcmd{y} 2 \mcmd{y0} 15 \mcmd{v0}} \\
+\keysIn{0 \mcmd{t} 1 \mcmd{t} \mcmd{t}} gives \screenRes{t = 0.215\,116\,541\,266\,667\,765}, the upward crossing $t_1$ \\
+\keysIn{1 \mcmd{t} 20 \mcmd{t} \mcmd{t}} gives \screenRes{t = 2.846\,107\,948\,529\,250\,602}, the downward crossing $t_2$
 \end{quote}
 
 Identical numbers, identical keystrokes (modulo the
@@ -1430,7 +1440,7 @@ problems.
 
 \begin{tip}
 A modest dividend of porting: in C47/R47 the converged $t_1$ and
-$t_2$ are exact to roughly 30 digits (39-digit internal solver),
+$t_2$ agree with the closed-form roots in all 34 digits (39-digit internal solver),
 whereas the HP-42S delivers 10. For science-class problems this
 rarely matters; for ill-conditioned ones (very small step sizes,
 near-tangent crossings, conditioning that kills the 12-digit
