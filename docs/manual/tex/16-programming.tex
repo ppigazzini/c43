@@ -41,7 +41,7 @@ step number. Most keys \emph{record} themselves rather than executing;
 exceptions:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \key{$\leftarrow$} backs up over the current step and lets you
+\item \pcmd{\leftarrow} backs up over the current step and lets you
 overwrite it.
 \item \cmd{EDIT} (long-press \key{$\leftarrow$}) opens the step in
 edit mode for fine-grained correction.
@@ -58,7 +58,7 @@ cover the everyday cases on C47/R47:
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
-\cmd{STOP}        & Halt execution where you are. \key{R/S}
+\cmd{STOP}        & Halt execution where you are. \pcmd{R/S}
                     resumes at the next step. Useful for \enquote{pause
                     so the user can look at the stack}. \\
 \cmdi{VIEW}{VIEW\,reg}   & Display the contents of \texttt{reg} (a named
@@ -69,7 +69,7 @@ cover the everyday cases on C47/R47:
                     HP-42S). Both verbs show one register; the
                     HP-42S \enquote{argless = show the alpha buffer}
                     idiom does not survive here. \\
-\cmdi{PROMPT}{PROMPT\,reg} & Display \texttt{reg} \emph{and} halt. \key{R/S}
+\cmdi{PROMPT}{PROMPT\,reg} & Display \texttt{reg} \emph{and} halt. \pcmd{R/S}
                     resumes. Conventionally used with an
                     alpha-string register holding the prompt
                     message. \\
@@ -77,7 +77,7 @@ cover the everyday cases on C47/R47:
                     (\texttt{name=current\_value?}) and halt for
                     the user to key in a new value plus \pcmd{R/S}.
                     The new value lands in \texttt{'name'} \emph{and}
-                    in $X$; \key{$\leftarrow$} cancels without
+                    in $X$; \pcmd{\leftarrow} cancels without
                     storing. \\
 \bottomrule
 \end{tabularx}
@@ -92,8 +92,8 @@ follows in \autoref{sec:mvar-quoting}.
 
 \paragraph{Quadratic formula: the \cmd{INPUT} baseline.}
 Solve $ax^2 + bx + c = 0$ for the two roots
-$x_{1,2} = \frac{-b \pm \sqrt{b^2-4ac}}{2a}$. With \flag{CPXRES}
-set (the default), $\sqrt{D}$ returns a complex number when the
+$x_{1,2} = \frac{-b \pm \sqrt{b^2-4ac}}{2a}$. With \cbflag[s]{CPXRES}
+\set\ (the default), $\sqrt{D}$ returns a complex number when the
 discriminant is negative, so the same program handles both real
 and complex roots.
 
@@ -110,7 +110,7 @@ The named registers \texttt{'a'}, \texttt{'b'}, \texttt{'c'},
 Try $x^2 - 3x + 2 = 0$ (\texttt{a=1, b=−3, c=2}): the program
 displays \texttt{x1 = 2} and \texttt{x2 = 1}. Then try
 $x^2 + x + 1 = 0$ (\texttt{a=1, b=1, c=1}): with
-\flag{CPXRES} set the program returns the complex conjugate pair
+\cbflag[s]{CPXRES} \set\ the program returns the complex conjugate pair
 $-0.5 \pm 0.866i$.
 \end{example}
 
@@ -131,7 +131,7 @@ in all. Branches use \cmd{GTO} for
 unconditional jumps and \cmd{XEQ} for subroutine calls; subroutines
 return with \cmd{RTN} or \cmd{RTN.SKP}. Labels and jumps are one of the
 two ways a program's flow can be written; the other is the
-\menu{STRUCT} set of matched blocks (\autoref{sec:struct}), and the two
+\mmenu{STRUCT} set of matched blocks (\autoref{sec:struct}), and the two
 mix freely inside one program.
 
 Local labels can only be jumped to from \emph{within the same global
@@ -217,7 +217,7 @@ move the program pointer one step at a time without executing.
 \subsection{Structured blocks}\label{sec:struct}
 
 Labels and jumps are not the only way to shape a program. The
-\menu{STRUCT} set writes a decision or a loop as a pair of steps, one
+\mmenu{STRUCT} set writes a decision or a loop as a pair of steps, one
 opening and one closing, with the program it governs (the
 \emph{body}) between them. The shape of the program is then in the
 listing itself, rather than something the reader has to reconstruct
@@ -279,11 +279,11 @@ true (\autoref{sec:struct-repeat}) \\
 \bottomrule
 \end{tabularx}
 
-\medskip\noindent The set is on one menu, \menu{STRUCT}. It hangs
+\medskip\noindent The set is on one menu, \mmenu{STRUCT}. It hangs
 off the programmer's menu at
 \mmenu{STRUCT}\mvia{\gmenu{P.FN}}{\fkey{F4}}, and permanently off
-\menu{P.FN3} at that menu's own \gkey{F5}. Its shifted rows open
-\menu{LOOP} and \menu{TEST} in turn, so the tests a structure needs are
+\mmenu{P.FN3} at that menu's own \gkey{F5}. Its shifted rows open
+\mmenu{LOOP} and \mmenu{TEST} in turn, so the tests a structure needs are
 one keypress away:
 
 \par\noindent\centerline{\menuimage{STRUCT}}
@@ -323,7 +323,7 @@ inside another count must use a second counter, and \cmd{VALID} checks
 that too.
 
 You will rarely key \cmd{VALID} yourself, because \cmd{AVALID}
-(the \flag{AUTOVALID} setting, on by default) runs it for you at the
+(the \cbflag[s]{AUTOVALID} setting, on by default) runs it for you at the
 two moments that matter: on leaving program-entry mode, and when
 \cmd{READP} loads a program. When it is happy you see nothing at all;
 when it is not, the editor stays open on the offending step with the
@@ -343,7 +343,7 @@ leaves every open structure, returns from every subroutine that has not
 returned, stops the run, goes to step~1 of that program and clears that
 program's structure numbers, so \cmd{VALID} must pass again before it
 will run or be stored. No other program is touched. It sits on
-\menu{STRUCT} and, for reach, on \menu{CLR}:
+\mmenu{STRUCT} and, for reach, on \gmenu{CLR}:
 \mcmd{CLSTRUC}\mvia{\gmenu{CLR}}{\gkey{F5}}.
 
 \begin{note}
@@ -606,11 +606,11 @@ tests are the same functions as \autoref{sec:typequeries}, listed here for compl
 
 A loop is written either with the older skip-and-jump primitives, which
 this section takes first, or as one of the three loop structures of the
-\menu{STRUCT} set (\autoref{sec:struct}). Both are ordinary program
+\mmenu{STRUCT} set (\autoref{sec:struct}). Both are ordinary program
 steps and both can appear in the same program.
 
-The \menu{LOOP} menu, on the second row of \gmenu{P.FN} and on the
-third row of \menu{STRUCT}, gives:
+The \mmenu{LOOP} menu, on the second row of \gmenu{P.FN} and on the
+third row of \mmenu{STRUCT}, gives:
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \cmdi{INCR}{INCR\,reg}, \cmdi{DECR}{DECR\,reg}: bare $\pm 1$ on a register.
@@ -725,7 +725,7 @@ the step after the \cmd{NEXT}. Every later comparison is at the
 legitimately be empty (a block of registers with nothing in it yet, a
 table with no rows), which written with \cmd{FOR} needs an \cmd{IF}
 and a \cmd{GTO} around the whole structure to skip it. It sits on the
-second row of \menu{STRUCT}, between \cmd{FOR\(_\mathrm{y}^\mathrm{x}\)} and \cmd{NEXT}.
+second row of \mmenu{STRUCT}, between \cmd{FOR\(_\mathrm{y}^\mathrm{x}\)} and \cmd{NEXT}.
 
 Three rules are worth remembering:
 
@@ -759,7 +759,7 @@ fault.
 
 Eighteen \cmd{FOR} structures may run at one time, four on a DM42,
 counted across every subroutine level together. A further \cmd{FOR} is refused
-with \msg{Nesting too deep}. \key{EXIT} stops a run but does \emph{not}
+with \msg{Nesting too deep}. \pcmd{EXIT} stops a run but does \emph{not}
 close its counts, and a \cmd{FOR} left open keeps one of the eighteen
 slots until the run resumes, another \cmd{FOR} takes its level, or
 \cmd{CLSTRUC} clears it (\autoref{sec:struct-valid}).
@@ -787,7 +787,7 @@ squeezing a short loop into the fewest steps \\
 \cmd{\sumn}, \cmd{\prodn} (real) and \cmd{i\sumn},
 \cmd{i\prodn} (integer) iterate over an integer range and
 accumulate the sum or product of a user-supplied function chosen via
-the \menu{TamLblOnly} menu. With $Z, Y, X = $ start, stop, step:
+the \mmenu{TamLblOnly} menu. With $Z, Y, X = $ start, stop, step:
 
 \begin{example}
 Verify $\sum_{n=0}^\infty n p^n = p/(p-1)^2$ for $|p|<1$. Store
@@ -889,7 +889,7 @@ the next thing entered is interpreted as \enquote{register \emph{whose value
 points at} the actual target}.
 \end{itemize}
 
-The shortcut menus \menu{TamSto} and \menu{TamRcl} expose
+The shortcut menus \mmenu{TamSto} and \mmenu{TamRcl} expose
 \mcmd{Stack} (the entire 4 or 8-register block as one bundle),
 \mcmd{Config} (the configuration type), \cmd{$\dots$\,IJ},
 \cmd{$\dots$\,EL}, \cmd{$\dots$\,VEL$_{nn}$} (matrix index, current
@@ -980,7 +980,7 @@ that always stores regardless of \textsc{nim} state.
 \item[\cmd{VIEW} vs \cmd{RCL}.] Outside the program, to inspect
 a stored value without disturbing the stack use \cmd{VIEW}
 (long-press \gkey{} on the \key{0} key, or \fcmd{VIEW} from the
-\menu{ADV} menu; the message disappears when you release the
+\gmenu{ADV} menu; the message disappears when you release the
 key). Plain \cmd{RCL} also shows the value but pushes it onto
 $X$, lifting the stack.
 \end{description}
@@ -1010,7 +1010,7 @@ resulting variable menu is empty (just an \texttt{!}
 on-calculator program editor, enter the quoted form by pressing
 \cmd{MVAR}, switching into alpha (long-press \key{EXIT}, or the
 alpha-softkey shown by TAM), typing the name, and pressing
-\key{ENTER}.
+\pcmd{ENTER}.
 
 The same single-quoted convention applies to every
 label-style argument: \cmd{LBL}, \cmd{XEQ}, \cmd{GTO},
@@ -1113,7 +1113,7 @@ error~50, \msg{Non-programmable command, please remove}.
 \section{Saving and exporting programs}
 
 Programs are kept in flash, so they survive battery removal. Use
-\menu{I/O} for the I/O verbs:
+\gmenu{I/O} for the I/O verbs:
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \cmd{WRITEP} writes a binary \texttt{.p47} file. \cmd{READP}
@@ -1153,7 +1153,7 @@ closed form loses precision; the iterative form above is exact.
 
 \texttt{'fib'} above is written the way an HP-42S program is written:
 a numbered \cmd{LBL}, a \cmd{DSE} on the counter, and a \cmd{GTO} back
-to the top. Written with the \menu{STRUCT} set
+to the top. Written with the \mmenu{STRUCT} set
 (\autoref{sec:struct}) the same algorithm needs no label and no jump.
 The count becomes a \cmd{FOR\(_\mathrm{y}^\mathrm{x}\)} from 1 to $n$, and the $n = 0$ case,
 which the counted loop cannot answer, because a \cmd{FOR} body always
@@ -1345,13 +1345,13 @@ through this chapter's \emph{Hello, world} and Fibonacci examples
 but before tackling the HP-42S \emph{Programming Examples and
 Techniques} book in earnest.
 
-\section{The \menu{P.FN} programmer's menu}
+\section{The \gmenu{P.FN} programmer's menu}
 
-\menu{P.FN} is a user-customisable menu specifically for
+\gmenu{P.FN} is a user-customisable menu specifically for
 programming. By default it contains \cmd{LBL}, \cmd{GTO}, \cmd{XEQ},
 \cmd{RTN}, \cmd{END}, and \cmd{EDIT}, together with links to the
-built-in programmer-function pages \menu{P.FN1}, \menu{P.FN2},
-and \menu{P.FN3}; you can extend it with whatever verbs you find
+built-in programmer-function pages \mmenu{P.FN1}, \mmenu{P.FN2},
+and \mmenu{P.FN3}; you can extend it with whatever verbs you find
 yourself reaching for during program authoring.
 
 \section{Compatibility with HP-42S programs}\label{sec:hp42s-compat}
@@ -1374,7 +1374,7 @@ notes are listed below.
 \texttt{CUSTOM} menu             & \lmenu{MyMenu}, \lmenu{HOME}, \lmenu{P.FN}, \lmenu{Myα} & Four built-in user menus + arbitrary user-created menus \\
 \texttt{$\to$HMS}, \texttt{$\to$HR} & \cmd{HR$\to$HMS}, \cmd{HMS$\to$HR}       & Renamed to show direction explicitly \\
 \cmd{CPXRES}, \cmd{POLAR}, \cmd{RECT}, \cmd{COMPLEX} & Identical & Same toggles, same flag positions \\
-\cmd{FS?}, \cmd{FS?C}, \cmd{CF}, \cmd{SF}  & Identical & Flag 22 is an ordinary numbered flag here, and numeric entry is the system flag \flag{NUM.IN} \\
+\cmd{FS?}, \cmd{FS?C}, \cmd{CF}, \cmd{SF}  & Identical & Flag 22 is an ordinary numbered flag here, and numeric entry is the system flag \cbflag[?]{NUM.IN} \\
 \cmd{INPUT}, \cmd{VIEW}, \cmd{PROMPT}, \cmd{AVIEW}, \cmd{MENU}, \cmd{STOP}, \cmd{BEEP} & Identical & One-for-one \\
 \texttt{KEY\,n\,XEQ}, \texttt{KEY\,n\,GTO}, \cmd{CLMENU} & Identical & Programmable-menu syntax unchanged \\
 \texttt{VARMENU\,'lbl'}              & \cmdi{VARMNU}{VARMNU\,'lbl'}  & Renamed in C47/R47 \\
@@ -1450,7 +1450,7 @@ canonical first MVAR program.
 \texttt{STO IND ST X} and the polar/rectangular toggle.
 \item Programmable menu, flag 22, and the explicit-vs.-iterative
 TVM2 program (pp.~99--108): educational counterpart to the
-built-in \menu{FIN} menu.
+built-in \gmenu{FIN} menu.
 \item Discontinuous functions, poles, Case 1/2 root behaviour
 (pp.~110--124): maps directly onto the C47/R47 solver result
 codes 1--4.
