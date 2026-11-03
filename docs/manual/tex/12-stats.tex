@@ -75,7 +75,7 @@ are all available.
 
 \section{Regression and best-fit selection}\label{sec:linF}
 
-The \menu{MODEL} sub-menu of \menu{REGR} controls which curve-fit
+The \mmenu{MODEL} sub-menu of \mmenu{REGR} controls which curve-fit
 families are tried by \cmd{L.R.}\ or \cmd{PLSTAT}. Each family adds
 a power-of-two flag bit to \cmd{BestF}:
 
@@ -160,12 +160,12 @@ cumulative \cmd{Xxx$\blacktriangleright$} ($\Pr[X \ge x]$), and the
 inverse \cmd{Xxx$^{-1}$} (quantile of a probability). The standard
 normal $N(0,1)$ has the additional historical synonym $\Phi$ for
 its left CDF. The parametrised sub-menus
-(\menu{Binom:}, \menu{Cauch:}, \menui{chi2@$\chi^2$:}{$\chi^2$:},
-\menu{DisUni:}, \menu{Expon:}, \menu{F:}, \menu{Geom:},
-\menu{GEV:}, \menu{Hyper:}, \menu{Logis:}, \menu{Norml:},
-\menu{Pareto:}, \menu{Poiss:}, \menui{Φ:}{$\Phi$:}, \menu{t:},
-\menu{Uniform:}, \menu{Weibl:}) all live under \mmenuat{PROB}{F6}
-\menu{DISTR}. The parameters are in the lettered registers
+(\mmenu{Binom:}, \mmenu{Cauch:}, \menui{chi2@$\chi^2$:}{$\chi^2$:},
+\mmenu{DisUni:}, \mmenu{Expon:}, \mmenu{F:}, \mmenu{Geom:},
+\mmenu{GEV:}, \mmenu{Hyper:}, \mmenu{Logis:}, \mmenu{Norml:},
+\mmenu{Pareto:}, \mmenu{Poiss:}, \menui{Φ:}{$\Phi$:}, \mmenu{t:},
+\mmenu{Uniform:}, \mmenu{Weibl:}) all live under \mmenuat{PROB}{F6}
+\mmenu{DISTR}. The parameters are in the lettered registers
 $M, N, P, Q, R, S$ as documented in Table~\ref{tab:distr}.
 
 \begin{longtable}{@{}llp{0.55\textwidth}@{}}
@@ -270,7 +270,7 @@ is a 2-row matrix: row 1 is bin centres, row 2 is counts. \cmd{HPLOT}
 draws it.
 
 \cmd{SCATR} plots a scatter; \cmd{PLSTAT} adds the chosen regression
-line. The flags \flag{PLbox}, \flag{PLcros}, \flag{PLplus} control the
+line. The flags \cbflag[?]{PLbox}, \cbflag[?]{PLcros}, \cbflag[?]{PLplus} control the
 marker style.
 
 \section{Random numbers}
