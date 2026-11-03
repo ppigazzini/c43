@@ -153,10 +153,10 @@ last one, or you want to make sure all settings are clear prior to starting.
 
 \subsection{End vs.\ begin payments}
 
-\flag{ENDPMT} (default \texttt{SET}, status-bar \ann{END}) means
+\cbflag[s]{ENDPMT} (default \set, status-bar \ann{END}) means
 payments are made at the end of each period. Clear it for \enquote{begin}
 mode (\ann{BEG}), used in annuity-due problems. \cmd{PmtBeg} on the
-f row of \menu{TVM} toggles it, so the menu reaches the setting
+f row of \mmenu{TVM} toggles it, so the menu reaches the setting
 without going through the flag browser. In a program, the mode before
 the toggle is not known. \cmd{BeginP} and \cmd{ENDP}, from the catalog,
 set begin mode and end mode directly.
@@ -208,7 +208,7 @@ $\to$ $X$ shows $6.16778\ldots$, the effective annual rate
 
 \section{Amortisation}
 
-\menu{AMORT} computes amortisation tables. The classical inputs are
+\mmenu{AMORT} computes amortisation tables. The classical inputs are
 the period range $[p_1, p_2]$ and the loan terms (already in the TVM
 variables). The outputs are interest paid, principal paid, and the
 remaining balance.
@@ -359,7 +359,7 @@ required payment changes slightly.
 \section{Cash flow problems}
 
 \begin{note}
-The \menu{CASHFL} menu (in \menu{FIN}, beside \menu{TVM}) is a
+The \mmenu{CASHFL} menu (in \gmenu{FIN}, beside \mmenu{TVM}) is a
 reserved placeholder in current C47/R47:
 the menu node exists, but its item list is empty and the
 \cmd{CASHFL} verb itself is marked
@@ -369,7 +369,7 @@ the menu node exists, but its item list is empty and the
 \file{src/c47/items.c:5021} carries \texttt{itemToBeCoded}.}.
 Net-present-value, internal-rate-of-return and modified-IRR verbs
 (\cmd{NPV} / \cmd{IRR} / \cmd{MIRR}) do not exist in the current
-firmware. Until \menu{CASHFL} is populated, irregular cash-flow
+firmware. Until \mmenu{CASHFL} is populated, irregular cash-flow
 problems, e.g.\ the HP\,10bII+ tutorial Examples 8--10
 (uneven cash-flow sets), have to be scripted manually: e.g.\ \cmd{\sumn} over a
 register-stored sequence of cash flows for present-value sums,
@@ -379,11 +379,11 @@ that fits the constant-payment model.
 
 \section{TVM clearing}
 
-\cmd{CLRTVM} (in the \menu{TVM} menu) zeroes all 6 problem case TVM variables at
+\cmd{CLRTVM} (in the \mmenu{TVM} menu) zeroes all 6 problem case TVM variables at
 once. Use after an example to avoid leftover values
 contaminating the next problem.
 
-\cmd{RSTTVM} (in the \menu{TVM} menu) zeroes all TVM variables including \cmd{pp/a}, \cmd{cp/a} and End, at
+\cmd{RSTTVM} (in the \mmenu{TVM} menu) zeroes all TVM variables including \cmd{pp/a}, \cmd{cp/a} and End, at
 once. Use when the TVM setup changes, requiring a reset of the per year settings and of begin/end.
 
 \section{Curious about the internals?}
@@ -399,6 +399,6 @@ subroutine called from a programmable menu, and falls back to
 unchanged on C47/R47 (see \autoref{ch:programming},
 Section~\enquote{Compatibility with HP-42S programs}) and is a clean
 walk-through of the same algebra now embedded in the built-in
-\menu{FIN} menu, with the difference that the built-in version
+\gmenu{FIN} menu, with the difference that the built-in version
 uses analytic formulas at 34-digit precision rather than 12-digit
 iteration.
