@@ -9,16 +9,21 @@ four different ways to do it. The example is taken from
 
 \section{The example}
 
-\begin{itemize}[nosep]
-\item $0.5 + 0.75\ii$ (rectangular)
-\item $1.5\,\measuredangle\,30^\circ$ (polar, degrees)
-\item $2\,\measuredangle\,\pi/4$ (polar, radians)
-\end{itemize}
+\begin{rpntrace}[dense]{add three complex numbers, result: \screenNum{4.338∡0.737ʳ}}
+0.5+0.75i & 0.500+0.750i  &                &              & & rectangular \\
+1.5∡30°   & 1.500∡30.000° & 0.500+0.750i   &              & & polar, degrees \\
+2∡π/4     & 2.000∡0.785ʳ  & 1.500∡30.000°  & 0.500+0.750i & & polar, radians \\
++         & 3.471∡0.673ʳ  & 0.500+0.750i   &              & \\
++         & 4.338∡0.737ʳ  &                &              &
+\end{rpntrace}
 
-The expected sum, displayed in rectangular form, is roughly
-\shows{3.213 + 2.914\ii}; in polar with degrees, roughly
-$4.338\,\measuredangle\,42.206^\circ$; in polar with radians, roughly
-$4.338\,\measuredangle\,0.737\,\mathrm{rad}$.
+\noindent The input column holds the three numbers, not keystrokes:
+how to key them is what the four methods below differ in. The values
+are as the display gives them with \srbcmd[3]{FIX} after Method~1,
+each number in the form it was entered in. The sum is \shows{3.213 + 2.914\ii} in
+rectangular form, $4.338\,\measuredangle\,42.206^\circ$ in polar with
+degrees and $4.338\,\measuredangle\,0.737\,\mathrm{rad}$ in polar with
+radians.
 
 There are at least four routes to the same answer. They are all
 equivalent: the choice is a matter of personal style.
@@ -30,22 +35,31 @@ about to enter, then assemble with \fcmd{COMPLEX}.
 
 \begin{keyseq}
 \begin{enumerate}[leftmargin=*,nosep]
-\item \gmenu{CPX}, set \mcmd{RECT}; \gmenu{TRG}, set \mcmd{DEG}.
-\item \keysIn{0.5 \pcmd{ENTER} 0.75 \fcmd{COMPLEX}}\\
-{\to} rectangular complex $0.5 + 0.75\ii$ on the stack.
+\item \gmenu{CPX}, set \mcmd{RECT}; \gmenu{TRG}, set \mcmd{DEG}, so
+that ADM is degrees when the second number is entered.
+\item \keysIn{0.5 \pcmd{ENTER} 0.75 \fcmd{COMPLEX}} gives
+\screenRes{0.500+0.750\ii}.
 \item \gmenu{CPX}, set \mcmd{POLAR}.
-\item \keysIn{1.5 \pcmd{ENTER} 30 \fcmd{COMPLEX}}\\
-{\to} polar complex $1.5\,\measuredangle\,30^\circ$ below the first.
+\item \keysIn{1.5 \pcmd{ENTER} 30 \fcmd{COMPLEX}} gives
+\screenRes{1.500∡30.000°}.
 \item Switch ADM to radians (\rbcmd[s]{RAD}).
-\item \keysIn{2 \fcmd{\pi} 4 \pcmd{÷} \fcmd{COMPLEX}}\\
-{\to} polar complex $2\,\measuredangle\,\pi/4$ below the others.
-\item \pcmd{+} twice to sum.
+\item \keysIn{2 \fcmd{\pi} 4 \pcmd{÷} \fcmd{COMPLEX}} gives
+\screenRes{2.000∡0.785ʳ}.
+\item \pcmd{+} twice to sum, which gives
+\screenRes{4.338∡0.737ʳ}.
 \end{enumerate}
 \end{keyseq}
 
+\noindent Before the sum, the three values are in \Z, \Y\ and \X,
+each in the form it was entered in: changing \mcmd{POLAR} or the ADM
+does not change a number already on the stack.
+
 You will end up with a polar-radian display because the third operand
-was polar-radian. To re-cast the result, use \mcmd{{\toAngle}DEG}
-(or \cmd{{\rightarrow}RECT}).
+was polar-radian. \@\mcmd{{\toAngle}DEG} in \gmenu{TRG} converts the
+angle to degrees and keeps the polar form, giving
+\screenRes{4.338∡42.206°}; \pcmd{DRG} pressed twice gets there as well,
+from radians through grads to degrees. \gcmd{→R} converts the number to
+rectangular form, giving \screenRes{3.213+2.914\ii}.
 
 \section{Method 2: via the \gmenu{TRG} menu}
 
@@ -60,8 +74,9 @@ calculator's current mode. Particularly useful with mixed-format input:
 \item \keysIn{0.5 \pcmd{ENTER} 0.75 \fcmd{COMPLEX}}.
 \item \keysIn{1.5 \pcmd{ENTER} 30 \mcmd{{\toAngle}DEG} \fcmd{COMPLEX}}.
 \item \keysIn{2 \pcmd{ENTER} .25 \mcmd{{\toAngle}MUL\pi} \fcmd{COMPLEX}}.
-\item \pcmd{+} twice to sum.
-\item Convert with \mcmd{{\toAngle}DEG}, \cmd{{\rightarrow}RECT} as desired.
+\item \pcmd{+} twice to sum, which gives \screenRes{4.338∡0.234ⱦ}.
+\item Convert as desired: \mcmd{{\toAngle}DEG} for the angle in degrees,
+\gcmd{→R} for the rectangular form.
 \end{enumerate}
 \end{keyseq}
 
