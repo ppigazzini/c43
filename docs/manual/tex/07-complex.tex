@@ -113,21 +113,26 @@ keys and softkey labels are drawn.
 
 \section{Method 4: a custom \mmenu{MyMenu}}
 
-The most pragmatic answer: pin the six functions you actually use to
-\mmenu{MyMenu} once and never hunt them again.
+The most pragmatic answer: put the six functions Method~1 uses on one
+row of \mmenu{MyMenu} once, so that its steps need neither \gmenu{CPX}
+nor \gmenu{TRG}.
 
 \begin{keyseq}
 \begin{enumerate}[leftmargin=*,nosep]
-\item Make sure \mmenu{MyMenu} is open (\pcmd{EXIT} repeatedly, or
-long-press \gkey{} if \cbflag[s]{KEY.LP} is \set).
+\item Make sure \mmenu{MyMenu} is open (\pcmd{EXIT} repeatedly, or on
+the R47 long-press \gkey{} if \cbflag[s]{KEY.LP} is \set).
 \item \gcmd{ASN}, navigate to or spell each of \cmd{DEG}, \cmd{RAD},
-\cmd{RECT}, \cmd{POLAR}, \pi, \cmd{COMPLEX}, and assign each to one
-of \key{F1}--\key{F6}.
+\cmd{RECT}, \cmd{POLAR}, \cmd{\pi}, \cmd{COMPLEX}, and assign them to
+\key{F1}--\key{F6}, in place of the functions there by default.
 \item \mcmd{SAVEAUT} so the menu survives a reset.
 \end{enumerate}
 \end{keyseq}
 
-Now the entire exercise is six softkey presses plus number entry.
+Method~1 is then eight presses of these softkeys (\mcmd{RECT},
+\mcmd{DEG}, \mcmd{COMPLEX}, \mcmd{POLAR}, \mcmd{COMPLEX}, \mcmd{RAD},
+\mcmd{\pi}, \mcmd{COMPLEX}) plus the number entry, \pcmd{ENTER},
+\pcmd{÷} and \pcmd{+}, with no menu change. \cmd{\pi} and \cmd{COMPLEX} are f-shifted keys
+as well; on the row they save the \fkey{} press.
 
 \section{Common complex operations}
 
