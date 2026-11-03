@@ -23,7 +23,7 @@ demand (typically up to ${\sim}1\,000$ user variables coexist).
 \textbf{Letter} & \textbf{Number} & \textbf{Special use} \\
 \midrule
 $X, Y, Z, T$ & 100, 101, 102, 103 & Stack levels 1--4 \\
-$A, B, C, D$ & 104, 105, 106, 107 & Stack levels 5--8 (with \flag{SSIZE8}) \\
+$A, B, C, D$ & 104, 105, 106, 107 & Stack levels 5--8 (with \rbcmd[s]{SSIZE8}) \\
 $L$          & 108                & Last $X$ \\
 $I, J$       & 109, 110           & Matrix row / column index \\
 $K$          & 111                & HP-42S style singular alpha register; \cmd{VARMNU} target for \cmd{MVAR} choice in solver; last \gmenu{X.FN}~\cmd{FACTORS} result \\
@@ -62,7 +62,7 @@ sum-of-three-cubes equal to $3$, a sum equal to $42$, several large
 primes (Carol, Kynea, repunit, Woodall), $\pi$ to 100 decimals, the
 product of the first 100 primes, and the trace of a heart-shaped
 parametric curve. They are pleasant fodder for testing, but if you
-want them out of the way, \cmd{CLREGS} (\menu{CLR}) wipes them.
+want them out of the way, \cmd{CLREGS} (\gmenu{CLR}) wipes them.
 You will also want to delete the demo programs (\cmd{DELPALL}) and
 the bundled \texttt{testPgms.bin} / \texttt{XEQM} sample programs
 from the flash drive.
@@ -92,7 +92,7 @@ LBL ‘mySub’ \\
 The argument to \cmd{LocR} is the count of local \emph{registers}
 needed; the local flag pool is always 32. Programs that need more
 locals can call \cmd{LocR} with a larger count, up to register
-\texttt{R.98}. \cmd{LocR\#} (in the \menu{INFO} menu) returns the number
+\texttt{R.98}. \cmd{LocR\#} (in the \gmenu{INFO} menu) returns the number
 of local registers currently allocated. A running \cmd{FOR} allocates
 two more, for its end value and its step, so the count is two higher
 for each \cmd{FOR} that is running (\autoref{ch:programming}).
@@ -143,7 +143,7 @@ rule (\autoref{sec:diftrue}).
 \end{itemize}
 
 \cmd{FLGS} (\gkey{$\downarrow$}) opens an interactive flag browser.
-\cmd{STATUS} (in the \menu{INFO} menu) gives a one-screen overview of
+\cmd{STATUS} (in the \gmenu{INFO} menu) gives a one-screen overview of
 the most important named flags.
 
 \subsection{Flag categories}
@@ -154,9 +154,9 @@ through \texttt{Z}, plus \texttt{X}, \texttt{Y}, \texttt{Z}, \texttt{T}
 mapped to stack-position flags 100--103) are similarly user-defined.
 
 The \emph{system} flags carry behaviour, and have descriptive names
-(\flag{eRPN}, \flag{POLAR}, \flag{ALPHA}, \dots). Most are programmable
+(\cbflag[?]{eRPN}, \cbflag[?]{POLAR}, \cbflag[?]{ALPHA}, \dots). Most are programmable
 (\cmd{SF}, \cmd{CF}, \cmd{FS?}, \cmd{FC?}); a few are read-only
-(\flag{LOWBAT}, \flag{USB}, \flag{INTING}, \flag{SOLVING}, \dots).
+(\cbflag[?]{LOWBAT}, \cbflag[?]{USB}, \cbflag[?]{INTING}, \cbflag[?]{SOLVING}, \dots).
 
 The full list is in \autoref{ch:flagref}.
 
@@ -182,7 +182,7 @@ into the \emph{variable} \texttt{E} and leaves the lettered register
 \texttt{E} untouched; \cmd{STO} \texttt{E} stores into the register. At
 the keyboard the same split is the \fcmd{$\alpha$} key: a bare letter
 keyed into the prompt is the register, while \fcmd{$\alpha$} followed by
-the letters and \key{ENTER} names a variable (\autoref{sec:tam}). Both
+the letters and \pcmd{ENTER} names a variable (\autoref{sec:tam}). Both
 cases are true of upper and lower case alike: \texttt{a} keyed
 straight into the prompt is register \texttt{A}.
 \end{note}
@@ -210,7 +210,7 @@ will misread it. Avoid single letters for anything you mean to keep.
 \paragraph{Statistics and distributions.} The curve-fit coefficients
 \autoref{ch:stats} writes as $a_0$, $a_1$, $a_2$ are notation, not
 variables: the fit returns them on the stack and reserves no name. The distribution parameters are
-the other way round: \menu{PROB} reads them from the \emph{lettered
+the other way round: \fmenu{PROB} reads them from the \emph{lettered
 registers} \texttt{M}, \texttt{N}, \texttt{P}, \texttt{Q}, \texttt{R},
 \texttt{S} (Table~\ref{tab:letteredregs}), so those registers are spoken
 for while the names are not.
@@ -272,7 +272,7 @@ These are stylistic only; the firmware does not enforce them.
 
 \section{Memory housekeeping}
 
-\cmd{MEM\#} (in the \menu{INFO} menu) reports free RAM. Two more
+\cmd{MEM\#} (in the \gmenu{INFO} menu) reports free RAM. Two more
 getters are on the f row of the same menu: \cmd{BATT\#} returns the
 battery voltage in volts: the current reading in $Y$, and in $X$ the
 value the battery gauge shows, which follows a falling voltage at once
@@ -283,7 +283,7 @@ loaded state file as a string. To maximise free RAM:
 \item Remove \texttt{testPgms.bin} from the flash drive (or
 \cmd{DELPALL} after a load);
 \item \cmd{CLREGS} the demo registers;
-\item Familiarise yourself with the \menu{CLR} menu and pick exactly
+\item Familiarise yourself with the \gmenu{CLR} menu and pick exactly
 which family of clutter you want to wipe (programs, variables,
 matrices, statistics, key assignments, menus, $\Sigma$ data, \dots).
 \end{enumerate}
@@ -295,9 +295,9 @@ no demo content; \cmd{LOADST} that one when you start a session, then
 \cmd{LOADST} your everyday state when you are done.
 \end{tip}
 
-\section{The \menu{CLR} menu}
+\section{The \gmenu{CLR} menu}
 
-\menu{CLR} groups the various \enquote{clear} verbs:
+\gmenu{CLR} groups the various \enquote{clear} verbs:
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
@@ -318,7 +318,7 @@ no demo content; \cmd{LOADST} that one when you start a session, then
 \bottomrule
 \end{tabularx}
 
-\section{The \menu{DELETE} menu}
+\section{The \mmenu{DELETE} menu}
 
 \cmd{DELETE} groups the per-item delete verbs (more surgical than
 \cmd{CL\dots all}). Names below are the catalog spellings;
