@@ -258,7 +258,7 @@ the keyboard \cmd{1/x} on a matrix).
 
 The R47/C47 supports both \emph{sexagesimal-coded decimal}
 (the HP-style \texttt{1.3} meaning 1\,h\,30\,min) and a proper
-\emph{Time} (\(\mathbb{T}\)) data type plus an \emph{Angle} type with
+\emph{Time} (\TT) data type plus an \emph{Angle} type with
 a \cmd{D.MS} sub-tag. The two encodings are interchangeable through
 a small family of converters; which one to use depends on whether
 the value semantically represents a clock time, an elapsed duration,
@@ -330,10 +330,10 @@ The \gmenu{CLK} menu spells out every conversion explicitly to
 avoid the polymorphism of \cmd{.ms}:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \cmd{H$\to\mathbb{T}$}: decimal hours to Time.
-\item \cmd{H.MS$\to\mathbb{T}$}: HMS-coded decimal hours to Time.
-\item \cmd{$\mathbb{T}\to$zyx}: Time to three stack elements (h, m, s).
-\item \cmd{zyx$\to\mathbb{T}$}: three stack elements (h, m, s) to Time.
+\item \cmd{H{\rightarrow}\TT}: decimal hours to Time.
+\item \cmd{H.MS{\rightarrow}\TT}: HMS-coded decimal hours to Time.
+\item \cmd{\TT{\rightarrow}zyx}: Time to three stack elements (h, m, s).
+\item \cmd{zyx{\rightarrow}\TT}: three stack elements (h, m, s) to Time.
 \item \cmd{ⅅ{\rightarrow}zyx} (\mmenuatf{CLK}{F1}): a date in \X\ to three long
 integers in \Z, \Y\ and \X, in the order the date format sets: under \cmd{YMD}
 year in \Z, month in \Y, day in \X. \keysIn{2026.1103 \mcmd{x{\rightarrow}ⅅ} \mcmd{ⅅ{\rightarrow}zyx}}
@@ -387,7 +387,7 @@ and convert to a Time value:
 \begin{quote}
 \keysIn{\mcmd{FP}}\quad ; fractional part (\gmenu{REAL}): 0.5137 \\
 \keysIn{24 \pcmd{\times}}\quad ; hours: 12.329\ldots \\
-\keysIn{\mcmd{H$\to\mathbb{T}$}}\quad ; (\gmenu{CLK}) Time tag, starting \screenNum{12:19:45.389}
+\keysIn{\mcmd{H{\rightarrow}\TT}}\quad ; (\gmenu{CLK}) Time tag, starting \screenNum{12:19:45.389}
 \end{quote}
 
 So the sun rises on the 7th of March at 12:19:45 (with the
