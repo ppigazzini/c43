@@ -6,7 +6,7 @@
 
 When the R47 cannot complete an operation, it pauses, displays a
 short error message in the temporary-information area at the top of
-the stack, and refuses further work until you press \key{EXIT} or any
+the stack, and refuses further work until you press \pcmd{EXIT} or any
 other key. The stack is left in the state it had \emph{before} the
 failed operation: errors are atomic, and \cmd{LASTx} is reliable for
 recovery.
@@ -118,7 +118,7 @@ clear it.
 
 \section{Suppressing one expected error}
 
-\flag{IGN1ER} (Ignore one error) suppresses the next error and clears
+\cbflag[s]{IGN1ER} (Ignore one error) suppresses the next error and clears
 itself afterwards. The intended use is in programs that try a
 \enquote{risky} operation and want to continue silently if it fails:
 
@@ -130,18 +130,18 @@ FS? 'IGN1ER'        ; if the recall failed, error was ignored \\
 \dots
 \end{quote}
 
-\flag{IGN1ER} clears automatically when the suppressed error is
+\cbflag[?]{IGN1ER} clears automatically when the suppressed error is
 consumed.
 
 \section{Special results: \flag{SPCRES}}
 
-When \flag{SPCRES} is \texttt{SET} (default), $\pm\infty$ and NaN do
+When \cbflag[s]{SPCRES} is \set\ (default), $\pm\infty$ and NaN do
 not raise errors: they propagate through subsequent operations as
-their mathematical conventions dictate. Clearing \flag{SPCRES} makes
+their mathematical conventions dictate. Clearing \cbflag[c]{SPCRES} makes
 non-finite results raise errors 4 (overflow at $+\infty$), 5 (overflow
 at $-\infty$), or 1 (domain) as appropriate.
 
-For most exploratory work, leave \flag{SPCRES} set. For numerical
+For most exploratory work, leave \cbflag[s]{SPCRES} \set. For numerical
 work where a NaN is a sign of trouble, clearing it can save you
 hours of debugging.
 
@@ -227,7 +227,7 @@ CPU through a key-down or long program loop}.
 
 A simple in-firmware diagnostic: run a representative load (a
 nested computation or a short busy loop) and watch the battery
-voltage indicator. If \flag{SBbatV} is set, the status-bar icon
+voltage indicator. If \cbflag[s]{SBbatV} is \set, the status-bar icon
 fills proportionally between 2.05\,V and 3.05\,V, giving an
 at-a-glance health gauge. A multimeter measurement of the cell's
 open-circuit voltage is a poor predictor of remaining life: it does
