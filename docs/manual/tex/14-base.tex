@@ -85,7 +85,10 @@ the more familiar one for users coming from a 16C.
 \cmd{LJ}               & Left-justify $X$ in the current word size. \\
 \cmd{W.SWP}            & Endian-swap word-by-word (16-bit groups). \\
 \cmd{B.SWP}            & Endian-swap byte-by-byte (8-bit groups). \\
+\cmd{ZIP}              & Interleave the low halves of $Y$ and $X$: bit $i$ of $X$ becomes bit $2i$, bit $i$ of $Y$ bit $2i+1$. \\
+\cmd{UNZIP}            & Split $X$ the other way: the even bits to $X$, the odd bits to $Y$. \\
 \cmd{IDIV}, \cmd{MOD}  & Integer division and modulo. \\
+\cmd{RMD}              & Remainder of $Y \div X$ with the sign of $Y$; \cmd{MOD} gives the sign of $X$: $-7$ and $2$ give $-1$ and $1$. In \fmenu{INTS}. \\
 \cmd{DBLR}             & Double precision integer divide remainder. \\
 \cmd{DBL×}, \cmd{DBL÷} & Double-precision multiplication and division. \\
 \bottomrule
@@ -148,6 +151,14 @@ the keyboard, the example gives \screenRes{false}, since the low 16 bits of
 \begin{example}
 \noindent\keysIn{DEADBEEF \mcmd{\#B}}\mviaf{\gmenu{BITS}}{F4}\quad gives
 \screenRes{18₁₆}, which is 24.
+\end{example}
+
+\paragraph{Interleave two bit patterns.}
+In base 2:
+\begin{example}
+\noindent\keysIn{1100 \pcmd{ENTER} 1010 \mcmd{ZIP}}\mviaf{\gmenu{BITS}}{F5}\quad gives
+\screenRes{1110\,0100₂}. \mcmd{UNZIP} (\mmenuatf{BITS}{F6}) returns
+\texttt{1100₂} to $Y$ and \texttt{1010₂} to $X$.
 \end{example}
 
 \paragraph{Generate a mask of the 12 lowest bits.}
