@@ -27,10 +27,6 @@
 % drive the on-screen rendering of the calculator. Available when building
 % with XeLaTeX/LuaLaTeX; for pdfLaTeX we degrade to typewriter.
 \ifPDFTeX
-    \newcommand{\c47sym}[1]{\texttt{#1}}
-    \newcommand{\c47numsym}[1]{\texttt{#1}}
-    \newcommand{\c47tinysym}[1]{\texttt{#1}}
-    \newcommand{\rBbb}[1]{\ensuremath{\mathbb{#1}}}
 \else
     % Loaded by file, not by name. A name goes through luaotfload's
     % database, which answers with whichever copy it indexed first: on a
@@ -44,69 +40,86 @@
     % \c47@fontdir would parse as \c followed by text.
     \edef\cglyphs@fontdir{\directlua{tex.sprint(os.getenv("C47_FONT_DIR")
         or "../../../res/fonts/")}}
-    % \font primitive avoids fontspec's name re-tokenization, so the
-    % double-underscore in the file name survives intact. We just need
-    % to give underscore letter-catcode at \font-definition time.
-    \begingroup
-    \catcode`\_=11\relax
-    \global\font\rfontman="[\cglyphs@fontdir C47__ManualFont.ttf]:" at 10pt\relax
-    \global\font\rfontnum="[\cglyphs@fontdir C47__NumericFont.ttf]:" at 10.5pt\relax
-    \global\font\rfonttiny="[\cglyphs@fontdir C47__TinyFont.ttf]:" at 9.5pt\relax
-    % Smaller cuts of the Standard face, so a calculator glyph shrinks
-    % with its surroundings instead of staying at 10pt. Without these a
-    % glyph inside a \footnotesize keycap or a \small table cell renders
-    % at full size and visibly outgrows its neighbours.
-    \global\font\rfontman@viii="[\cglyphs@fontdir C47__ManualFont.ttf]:" at 8pt\relax
-    \global\font\rfontman@ix="[\cglyphs@fontdir C47__ManualFont.ttf]:" at 9pt\relax
-    % And one larger cut, for a document set at 11pt. Measured in the
-    % manual: a capital in Latin Modern Mono at Scale=0.95 of 11pt is
-    % 6.356pt tall, the Standard face at 10pt is 6.000pt, so a routed
-    % glyph sat about six per cent below the letters beside it. The face
-    % scales linearly (10pt gives 6.0, 11pt gives 6.6), and 10.6pt lands
-    % on 6.36pt. The application notes are a 10pt class, so \f@size is 10
-    % there and nothing about them changes.
-    \global\font\rfontman@xi="[\cglyphs@fontdir C47__ManualFont.ttf]:" at 10.6pt\relax
+    \directlua{luaotfload.add_fallback("rfontmanMN",
+      {"name:Latin Modern Sans:mode=node;",
+       "name:Latin Modern Math:mode=node;",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;"})}
+    \directlua{luaotfload.add_fallback("rfontmanBN",
+      {"name:Latin Modern Sans:mode=node;embolden=3;"})}
+    \directlua{luaotfload.add_fallback("rfontmanMI",
+      {"name:Latin Modern Sans:mode=node;slant=0.2;"})}
+    \directlua{luaotfload.add_fallback("rfontmanBI",
+      {"name:Latin Modern Sans:mode=node;embolden=3;slant=0.2;"})}
+    \newfontface\rfontman{C47__ManualFont.ttf}[
+      Path=\cglyphs@fontdir,
+      UprightFeatures={RawFeature={fallback=rfontmanMN}},
+      BoldFeatures={RawFeature={fallback=rfontmanBN}},
+      ItalicFeatures={RawFeature={fallback=rfontmanMI}},
+      BoldItalicFeatures={RawFeature={fallback=rfontmanBI}},
+      AutoFakeBold=3,
+      AutoFakeSlant=0.2
+    ]
+
+    \newfontface\rfontstd{C47__StandardFont.ttf}[Path=\cglyphs@fontdir]
+    \newfontface\rfontnum{C47__NumericFont.ttf}[Path=\cglyphs@fontdir]
+    \newfontface\rfonttiny{C47__TinyFont.ttf}[Path=\cglyphs@fontdir]
+    
+    % Font for the soft menus
+    \directlua{luaotfload.add_fallback("rfontmnuMN",
+      {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5;",
+       "name:Latin Modern Math:mode=node;embolden=1.5;",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;"})}
+    \directlua{luaotfload.add_fallback("rfontmnuBN",
+      {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=5;"})}
+    \directlua{luaotfload.add_fallback("rfontmnuMI",
+      {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5;slant=0.2;"})}
+    \directlua{luaotfload.add_fallback("rfontmnuBI",
+      {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=5;slant=0.2;"})}
+    \newfontface\rfontmnu{C47__ManualFont.ttf}[
+      Path=\cglyphs@fontdir,
+      UprightFeatures={RawFeature={fallback=rfontmnuMN}},
+      BoldFeatures={RawFeature={fallback=rfontmnuBN}},
+      ItalicFeatures={RawFeature={fallback=rfontmnuMI}},
+      BoldItalicFeatures={RawFeature={fallback=rfontmnuBI}},
+      FakeBold=1.5,
+      AutoFakeBold=5,
+      AutoFakeSlant=0.2
+    ]
+    
+    % Font for the hardware part, keys and faceplate
+    \directlua{luaotfload.add_fallback("rfontkeyMN",
+      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=1.5;",
+       "name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5;",
+       "name:Latin Modern Math:mode=node;embolden=1.5;",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;"})}
+    \directlua{luaotfload.add_fallback("rfontkeyBN",
+      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=5;",
+       "name:Latin Modern Sans:mode=node;extend=0.9;embolden=5;"})}
+    \directlua{luaotfload.add_fallback("rfontkeyMI",
+      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=1.5;slant=0.2;",
+       "name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5;slant=0.2;"})}
+    \directlua{luaotfload.add_fallback("rfontkeyBI",
+      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=5;slant=0.2;",
+       "name:Latin Modern Sans:mode=node;extend=0.9;embolden=5;slant=0.2;"})}
+    \newfontface\rfontkey{C47__KeysFont.ttf}[
+      Path=\cglyphs@fontdir,
+      UprightFeatures={RawFeature={fallback=rfontkeyMN}},
+      BoldFeatures={RawFeature={fallback=rfontkeyBN}},
+      ItalicFeatures={RawFeature={fallback=rfontkeyMI}},
+      BoldItalicFeatures={RawFeature={fallback=rfontkeyBI}},
+      FakeBold=1.5,
+      AutoFakeBold=5,
+      AutoFakeSlant=0.2
+    ]
+
     % A named fallback, the route the application notes take and the same mechanism
     % C47_R47_calc.tex uses for listings: a codepoint the text face lacks is drawn from
     % the calculator's own font. A document face declared with RawFeature={fallback=c47fb}
     % picks it up, so a glyph with no \newunicodechar entry below still renders.
-
-    % Font for the hardware part, keys and faceplate
-    \global\font\rfontkey="[\cglyphs@fontdir C47__KeysFont.ttf]:" at 10pt\relax
-
     \directlua{luaotfload.add_fallback("c47fb",
-      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;"})}
-    \endgroup
-    % Deliberately conservative: the cut follows \f@size, and a document
-    % at 11pt reaches \rfontman@xi so a routed glyph matches the letters
-    % beside it. Only genuinely small contexts pick a smaller cut.
-    \newcommand{\rfontman@pick}{%
-      \ifcdesign@rfontkey@selected \rfontkey
-      \else\ifdim\f@size\p@<8.5\p@ \rfontman@viii
-      \else\ifdim\f@size\p@<9.5\p@ \rfontman@ix
-      \else\ifdim\f@size\p@<10.5\p@ \rfontman
-      \else \rfontman@xi\fi\fi\fi\fi}
-    % A double-struck capital at the height of the letters around it.
-    %
-    % Maths takes its size from \f@size and from nothing else, so
-    % $\mathbb{R}$ comes out the same 7.543pt in prose and inside \cmd,
-    % where a mono capital is 6.356pt. That is the 19 per cent that made
-    % the calculator font's own ⅅ look too small beside a routed ℝ: the
-    % ⅅ was right, at 6.36pt against the mono's 6.356, and the maths
-    % letter was the one out of step.
-    %
-    % The correction measures both at use time rather than storing a
-    % ratio: the capital height of the current font, the height of
-    % $\mathbb{D}$ at the current size, and the size that brings the
-    % second onto the first. Verified in three contexts, prose, \texttt
-    % and \small\texttt, each matching its own capital to 0.00001pt.
-    \newcommand{\rBbb}[1]{{%
-      \setbox\z@=\hbox{\ensuremath{\mathbb{D}}}%
-      \fontsize{\fpeval{\f@size*\the\dimexpr\fontcharht\font`D\relax/\the\ht\z@}}%
-                {\f@size}\selectfont\ensuremath{\mathbb{#1}}}}
-    \newcommand{\rsym}[1]{{\rfontman@pick #1}}
-    \newcommand{\rsymN}[1]{{\rfontnum #1}}
-    \newcommand{\rsymT}[1]{{\rfonttiny #1}}
+      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;",
+       "name:Latin Modern Math:mode=node;",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;"})}
 \fi
 
 % Latin Modern Mono lacks the calculator-specific glyphs (data-type
@@ -115,141 +128,31 @@
 % through \rsym{} regardless of the surrounding \texttt / \cmd context.
 \ifPDFTeX\else
     \usepackage{newunicodechar}
-    % Each block below is sorted by Unicode codepoint to make it
-    % easy to spot duplicates and to insert new entries in the
-    % right place. Group by usage, not by codepoint range.
-    %
-    % Which face a codepoint gets is decided here and nowhere else, so
-    % an author writes the character the calculator shows and never
-    % chooses between a font and a maths command. The rule, also in
-    % docs/authoring.md:
-    %
-    %   a maths command whose codepoint is the SAME one the firmware
-    %   uses wins; otherwise the calculator's own font supplies it.
-    %
-    % Four groups deliberately keep \rsym even though a maths command
-    % exists for them:
-    %
-    %   the large operators, U+2211 and U+222B. \sum and \int set at
-    %   operator size in running text, and both expand into a name with
-    %   @ in it, which is makeindex's own separator, so a command name
-    %   written with them cannot reach the index at all;
-    %
-    %   the arrows. \to and friends are maths relations and add space
-    %   on both sides, which the calculator does not show;
-    %
-    %   the Greek letters. The maths forms are italic, the calculator's
-    %   are upright;
-    %
-    %   U+2145, U+2147, U+2148 and U+2149. unicode-math names these
-    %   \mitBbbD, \mitBbbe, \mitBbbi and \mitBbbj, but neither maths
-    %   font we pair with has the glyphs, so all four are undefined.
-    %
-    % C47 status / data-type / mode markers (only in C47 Standard)
-    \newunicodechar{Ȳ}{\rsym{Ȳ}}        % U+0232  root-index placeholder (∜Ȳ)
-    \newunicodechar{ȳ}{\rsym{ȳ}}        % U+0233  cumulative-sum marker (ΣȳΔx)
-    \newunicodechar{ẝ}{\rsym{ẝ}}        % U+1E9D  string-type marker
-    \newunicodechar{ℂ}{\rsym{ℂ}}   % U+2102  complex
-    \newunicodechar{ℐ}{\rsym{ℐ}}        % U+2110  integer
-    \newunicodechar{ℝ}{\rsym{ℝ}}   % U+211D  real
-    \newunicodechar{ℤ}{\rsym{ℤ}}   % U+2124  integers (flag 'dℤ.0')
-    \newunicodechar{℥}{\rsym{℥}}   % U+2125  small ℤ prefix for integers
-    % U+2138 stays with the calculator font, and this is the one entry
-    % above that a maths command must not take. rejig's charset.go
-    % records why: `0x2138: {C47: "time type", Unicode: "dalet symbol"}`.
-    % The codepoint is right, the picture is not shared — the C47 paints
-    % the time marker, which reads as a T, and every other font paints a
-    % dalet. \mathbb{T} is a different codepoint again, U+1D54B.
-    %
-    % 20 of the glyphs routed here are in that table. Look a codepoint up
-    % in it before sending it to a maths command: where it appears, the
-    % substitution is wrong however close it looks.
-    \newunicodechar{ℸ}{\rsym{ℸ}}        % U+2138  time type
-    \newunicodechar{ⅅ}{\rsym{ⅅ}}        % U+2145  date
-    \newunicodechar{ⅇ}{\rsym{ⅇ}}        % U+2147  double-struck e (ⅇˣ, ⅇˣ-1)
-    \newunicodechar{ⅈ}{\rsym{ⅈ}}        % U+2148  imaginary unit i
-    \newunicodechar{ⅉ}{\rsym{ⅉ}}        % U+2149  imaginary unit j (CPXⅉ)
-    \newunicodechar{⊚}{\rsym{⊚}}        % U+229A
-    \newunicodechar{⎙}{\rsym{⎙}}        % U+2399  printer (verbs ⎙ON, ⎙x, ⎙STK, ...)
-    \newunicodechar{⏱}{\rsym{⏱}}        % U+23F1  stopwatch
-    \newunicodechar{Ⓩ}{\rsym{Ⓩ}}        % U+24E9  short-integer
-    \newunicodechar{▢}{\rsym{▢}}        % U+25A2  soft menu marker
-    \newunicodechar{◭}{\rsym{◭}}        % U+25ED  distribution lower tail (Norml◭)
-    \newunicodechar{◮}{\rsym{◮}}        % U+25EE  distribution upper tail (Norml◮)
-    \newunicodechar{⧖}{\rsym{⧖}}        % U+29D6  hourglass / wait
-    % C47 subscript / superscript letter glyphs (STD_SUB_H/P/S/U, STD_SUP_n)
-    \newunicodechar{⒏}{\rsym{⒏}}        % U+248F  "8."
-    \newunicodechar{ⓗ}{\rsym{ⓗ}}        % U+24D7  sub H (hyperbolic)
-    \newunicodechar{ⓟ}{\rsym{ⓟ}}        % U+24DF  sub P
-    \newunicodechar{ⓢ}{\rsym{ⓢ}}        % U+24E2  sub S
-    \newunicodechar{ⓤ}{\rsym{ⓤ}}        % U+24E4  sub U
-    \newunicodechar{ⓧ}{\rsym{ⓧ}}        % U+24E7  sub x (STRUCT "not checked": FORⓧ, NEXTⓧ)
-    % STD_SUP_T/O/P, the three capitals that spell FORⓉⓄⓅ. Circled
-    % capitals, not the lowercase subscript letters above: U+24C5 Ⓟ
-    % is a different glyph from U+24DF ⓟ and the firmware uses both.
-    \newunicodechar{Ⓣ}{\rsym{Ⓣ}}        % U+24C9  sup T (FORⓉⓄⓅ)
-    \newunicodechar{Ⓞ}{\rsym{Ⓞ}}        % U+24C4  sup O (FORⓉⓄⓅ)
-    \newunicodechar{Ⓟ}{\rsym{Ⓟ}}        % U+24C5  sup P (FORⓉⓄⓅ)
-    % Universal glyphs (Greek, arrows, math, Roman) — C47 Standard
-    % covers these too, so we route them through \rsym{} for visual
-    % consistency with the calculator-specific markers.
-    \newunicodechar{Ϳ}{\rsym{Ϳ}}        % U+037F  Greek yot
-    \newunicodechar{΁}{\rsym{΁}}        % U+0381  (reserved Greek slot)
-    \newunicodechar{α}{\rsym{α}}        % U+03B1  alpha
-    \newunicodechar{γ}{\rsym{γ}}        % U+03B3  gamma (worked examples)
-    \newunicodechar{π}{\rsym{π}}        % U+03C0  pi (math constants, worked examples)
-    \newunicodechar{ω}{\rsym{ω}}        % U+03C9  omega
-    \newunicodechar{⧰}{\rsym{⧰}}        % U+29F0  integration bounds y→x (rejig: ∫⧰)
-    \newunicodechar{Ⅲ}{\rsym{Ⅲ}}       % U+2162  Roman III (²)
-    \newunicodechar{←}{\rsym{←}}        % U+2190  leftwards arrow
-    \newunicodechar{↑}{\rsym{↑}}        % U+2191  upwards arrow
-    \newunicodechar{→}{\rsym{→}}        % U+2192  rightwards arrow
-    \newunicodechar{↓}{\rsym{↓}}        % U+2193  downwards arrow
-    \newunicodechar{↵}{\rsym{↵}}        % U+21B5  carriage return
-    \newunicodechar{⇀}{\rsym{⇀}}        % U+21C0  right harpoon
-    % U+21C4 swap (paired arrows) — routed to the ordinary math glyph
-    % \rightleftarrows, NOT \rsym{}: the C47 Standard font's own outline
-    % for this one codepoint renders as garbled/jagged pixels at text
-    % sizes (confirmed at 1200dpi render, both in an rpncode listing and
-    % in running prose — every other routed glyph nearby is fine, so
-    % this looks like a defect isolated to this glyph in that font, not
-    % a routing or font-size issue). \rightleftarrows is already used
-    % throughout the manual via \cmd{...} and renders correctly, so
-    % this makes the literal-character spelling match it visually.
-    \newunicodechar{⇄}{\rsym{⇄}}        % U+21C4  rightwards arrow over leftwards arrow
-    \newunicodechar{⇉}{\rsym{⇉}}        % U+21C9  paired right arrows
-    % U+21D2 opens the eight angle-tagging verbs (⇒DEG, ⇒RAD, ⇒MULπ,
-    % ⇒D.MS …). Latin Modern has it in neither the roman nor the mono
-    % face, so before this line a literal ⇒ printed as nothing at all —
-    % which is how `refdb47-emit-verb-card VERB='⇒MULπ'` came to emit a
-    % snippet no chapter could \input. The manual's own prose sidesteps
-    % it by writing $\Rightarrow$ in math, so the gap stayed invisible.
-    \newunicodechar{⇒}{\rsym{⇒}}        % U+21D2  angle-tagging verbs
-    \newunicodechar{⇋}{\rsym{⇋}}        % U+21CB  equilibrium
-    \newunicodechar{⇢}{\rsym{⇢}}        % U+21E2  dashed right arrow
-    \newunicodechar{∏}{\rsym{∏}}        % U+220F  n-ary product
-    \newunicodechar{∑}{\rsym{∑}}        % U+2211  n-ary summation (rejig: ∑n for Σₙ)
-    \newunicodechar{√}{\rsym{√}}        % U+221A  Square Root
-    \newunicodechar{∛}{\rsym{∛}}        % U+221B  Cube Root
-    \newunicodechar{∜}{\rsym{∜}}        % U+221C  Fourth Root (R47: Xth root)
-    \newunicodechar{∫}{\rsym{∫}}        % U+222B  integral (rejig: ∫⧰ for IntegrateYX)
-    \newunicodechar{∡}{\rsym{∡}}        % U+2221  measured angle
-    \newunicodechar{∥}{\rsym{∥}}        % U+2225  parallel to
-    \newunicodechar{⋅}{\rsym{⋅}}        % U+22C5  dot operator (RWDOT's wide-dot
-                                        % radix glyph — distinct from RDOT's
-                                        % U+00B7 middle dot, already routed via
-                                        % \cdot in the command checker's _LATEX_MAP)
-    % R47 keycap legends. The C47 Standard font carries all four
-    % (⎌ is glyph 523, `otfinfo -u' lists uni238C), which matters
-    % because no sans face TeX Live ships has ⎌ at all -- left
-    % unrouted it prints as a silent blank keycap.
-    \newunicodechar{⎌}{{\fontspec{C47__ManualFont.ttf}[Path=\cglyphs@fontdir]⎌}} % U+238C  undo (R47 f-shift of ←)
-    \newunicodechar{⏻}{{\fontspec{C47__ManualFont.ttf}[Path=\cglyphs@fontdir]⏻}} % U+23FB  power symbol (R47 OFF label)
-    \newunicodechar{⭡}{{\fontspec{C47__ManualFont.ttf}[Path=\cglyphs@fontdir]⭡}} % U+2B61  up block arrow (R47 BST label)
-    \newunicodechar{⭣}{{\fontspec{C47__ManualFont.ttf}[Path=\cglyphs@fontdir]⭣}} % U+2B63  down block arrow (R47 SST label)
-    \newunicodechar{␪}{{\fontspec{C47__ManualFont.ttf}[Path=\cglyphs@fontdir]␪}} % U+242A  low battery (status bar)
-    \newunicodechar{␯}{{\fontspec{C47__ManualFont.ttf}[Path=\cglyphs@fontdir]␯}} % U+242F  program waiting (status bar)
-    \newunicodechar{␴}{{\fontspec{C47__ManualFont.ttf}[Path=\cglyphs@fontdir]␴}} % U+2434  USB (status bar)
+    \usepackage{relsize}
+    \newunicodechar{⒏}{\rfontman ⒏} % rpnmathfb is missing this single one
+
+    % Redirect uppercase and lowercase letters and digits
+    \newcommand{\newfontsub}[2]{\newunicodechar{#1}{%
+      \iffontchar\font`#1\begingroup\catcode`#1=12{#1}\endgroup%
+      \else\lsub{#2}\fi}}
+    \newcommand{\newfontsup}[2]{\newunicodechar{#1}{%
+      \iffontchar\font`#1\begingroup\catcode`#1=12{#1}\endgroup%
+      \else\lsup{#2}\fi}}
+    \newcommand{\newfontchars}[4]{
+      \directlua{
+        for i=0, (#3) - 1 do
+          local src, dst = utf8.char((#1) + i), utf8.char((#2) + i)
+          tex.print([[\string\newfont]].."#4".."{"..src.."}{"..dst.."}")
+        end
+      }
+    }
+
+    \newfontchars{0x2080}{0x0030}{10}{sub} % subscript digits
+    \newfontchars{0x2160}{0x0030}{10}{sup} % superscript digits
+    \newfontchars{0x2482}{0x0061}{26}{sup} % superscript a-z
+    \newfontchars{0x249c}{0x0061}{26}{sub} % subscript a-z
+    \newfontchars{0x24b6}{0x0041}{26}{sup} % superscript A-Z
+    \newfontchars{0x24d0}{0x0041}{26}{sub} % subscript A-Z
 \fi
 
 % New environment into which the math commands used to create
@@ -285,8 +188,10 @@
   \keysfont{std}
 }
 
-\newcommand{\lsub}[1]{{\large\textsubscript{#1}}}
-\newcommand{\lsup}[1]{{\large\textsuperscript{#1}}}
+\newcommand{\rsym}[1]{#1} % temp hack
+
+\newcommand{\lsub}[1]{{\raisebox{-0.25ex}{\textscale{0.75}{#1}}}}
+\newcommand{\lsup}[1]{{\raisebox{0.6ex}{\textscale{0.75}{#1}}}}
 \newcommand{\tamsub}[1][\textit{n}]{\lsub{#1}}
 
 % Easier special characters
