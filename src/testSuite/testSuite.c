@@ -63,6 +63,7 @@ void covConvToSI(uint16_t itemNr);
 void covConvFromSI(uint16_t itemNr);
 void covStateRoundtrip(uint16_t unusedButMandatoryParameter);
 void covShortIntWordSizeRestore(uint16_t unusedButMandatoryParameter);
+void covLoadRamFull(uint16_t which);
 void covConfigRounding(uint16_t which);
 void covEqCalc(uint16_t unusedButMandatoryParameter);
 void covDerivEq(uint16_t order);
@@ -319,6 +320,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnTimerInputCov",            covTimerInput,                1 },
   {"fnStateRoundtrip",           covStateRoundtrip,           1 },
   {"fnShortIntWSRestoreCov",     covShortIntWordSizeRestore,  1 },
+  {"fnLoadRamFullCov",           covLoadRamFull,              1 },
   {"fnConfigRoundingCov",        covConfigRounding,           1 },
   {"fnEqCalcCov",                covEqCalc,                   1 },
   {"fnVecToEqnRtCov",            covVecToEqnRoundTrip,        1 },
@@ -1170,6 +1172,85 @@ void covShortIntWordSizeRestore(uint16_t unusedButMandatoryParameter) {
   fnSetWordSize(64);                                             // shortIntegerMask := -1
   fnLoad(LM_STATE_LOAD);                                         // restores word size 8; the fix rederives the mask
   convertUInt64ToShortIntegerRegister(0, 300u, 10u, REGISTER_X); // masks with shortIntegerMask -> 44 or 300
+}
+
+void covLoadRamFull(uint16_t which) {
+  // Load a state file while the pool has no room for the entry of R00, a 30x30 matrix over a 1x1 matrix (0), a string over a real (1) or a long integer over a real (2).
+  // R00 must keep its value, and R01, the next entry in the file, must come back: that shows the file position is kept. X is 1 when both are true, RAM full is reported
+  // and the load confirmation is not displayed.
+  const size_t room = (which == 0 ? 5000 : 150);
+  void *pool[8];
+  size_t poolBlocks[8];
+  int32_t poolAreas = 0;
+  bool_t correct;
+  real34_t expected;
+
+  if(which == 0) {
+    initMatrixRegister(0, 30, 30, false);
+  }
+  else if(which == 1) {
+    reallocateRegister(0, dtString, TO_BLOCKS(1000), amNone);
+    memset(REGISTER_STRING_DATA(0), 'a', 999);
+    REGISTER_STRING_DATA(0)[999] = 0;
+  }
+  else {
+    longInteger_t lgInt;
+
+    memset(tmpString, '7', 1000);
+    tmpString[1000] = 0;
+    longIntegerInit(lgInt);
+    stringToLongInteger(tmpString, 10, lgInt);
+    convertLongIntegerToLongIntegerRegister(lgInt, 0);
+    longIntegerFree(lgInt);
+  }
+  reallocateRegister(1, dtReal34, 0, amNone);
+  int32ToReal34(7, REGISTER_REAL34_DATA(1));
+  findOrAllocateNamedVariable("RAMFUL");
+  fnSave(SM_STATE_SAVE);
+  fnDeleteVariable(findNamedVariable("RAMFUL"));                // restoring a variable that does not exist clears lastErrorCode
+
+  if(which == 0) {
+    initMatrixRegister(0, 1, 1, false);
+    int32ToReal34(5, REGISTER_REAL34_MATRIX_ELEMENTS(0));
+  }
+  else {
+    reallocateRegister(0, dtReal34, 0, amNone);
+    int32ToReal34(5, REGISTER_REAL34_DATA(0));
+  }
+  int32ToReal34(8, REGISTER_REAL34_DATA(1));
+
+  while(poolAreas < 8 && TO_BLOCKS(getFreeRamMemory()) > room) {
+    size_t largest = 0;
+
+    for(int32_t i = 0; i < numberOfFreeMemoryRegions; ++i) {
+      largest = max(largest, (size_t)freeMemoryRegions[i].sizeInBlocks);
+    }
+    poolBlocks[poolAreas] = min(largest, TO_BLOCKS(getFreeRamMemory()) - room);
+    pool[poolAreas] = allocC47Blocks(poolBlocks[poolAreas]);
+    poolAreas++;
+  }
+
+  fnLoad(LM_STATE_LOAD);
+
+  int32ToReal34(5, &expected);
+  if(which == 0) {
+    correct = getRegisterDataType(0) == dtReal34Matrix && REGISTER_MATRIX_HEADER(0)->matrixRows == 1 && REGISTER_MATRIX_HEADER(0)->matrixColumns == 1
+              && real34CompareEqual(REGISTER_REAL34_MATRIX_ELEMENTS(0), &expected);
+  }
+  else {
+    correct = getRegisterDataType(0) == dtReal34 && real34CompareEqual(REGISTER_REAL34_DATA(0), &expected);
+  }
+  int32ToReal34(7, &expected);
+  correct = correct && lastErrorCode == ERROR_RAM_FULL && temporaryInformation == TI_NO_INFO
+            && getRegisterDataType(1) == dtReal34 && real34CompareEqual(REGISTER_REAL34_DATA(1), &expected);
+  lastErrorCode = ERROR_NONE;
+
+  while(poolAreas > 0) {
+    poolAreas--;
+    freeC47Blocks(pool[poolAreas], poolBlocks[poolAreas]);
+  }
+  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+  int32ToReal34(correct ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
 }
 
 void covEqCalc(uint16_t formulaIndex) {

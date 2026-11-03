@@ -835,11 +835,14 @@ def glyph_shorthands(sty: Path, fonts: Path) -> dict[str, str]:
     The text goes through the same export spelling as the \\kl macros, so
     `\\squared`, U+2162 in the calculator font, is the ² refdb47 exports."""
     export: dict[str, str] = {}
+    subscript: dict[str, str] = {}
     if fonts.exists():
         with fonts.open(encoding="utf-8", newline="") as f:
             for row in csv.DictReader(
                     (ln for ln in f if not ln.startswith("#")), delimiter="\t"):
                 hx, glyph = row["bytes_hex"], row["rejig_canonical"] or row["utf8"]
+                if row["macro"].startswith("STD_SUB_") and glyph:
+                    subscript[row["macro"][8:]] = glyph
                 if len(hx) == 4 and glyph:
                     raw = chr(((int(hx[:2], 16) & 0x7F) << 8) | int(hx[2:], 16))
                     if raw != glyph:
@@ -852,6 +855,10 @@ def glyph_shorthands(sty: Path, fonts: Path) -> dict[str, str]:
             text = re.fullmatch(r"\\unicodeOrMath\{([^{}]*)\}\{.*\}", body) \
                 or re.fullmatch(r"\\regs\{([^{}]*)\}", body)
             body = text.group(1) if text else body
+            # \lsub{n} is the calculator's subscript glyph, so \sumn,
+            # ∑\lsub{n}, is the ∑⒩ refdb47 exports.
+            body = re.sub(r"\\lsub\{([^{}])\}",
+                          lambda s: subscript.get(s.group(1), s.group(0)), body)
             if body and "\\" not in body and "{" not in body and "#" not in body:
                 out[m.group(1)] = "".join(export.get(c, c) for c in body)
     return out
