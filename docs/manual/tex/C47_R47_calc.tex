@@ -217,7 +217,6 @@
 \makeatother
 \newcommand{\cnameindexseemany}[3]{%
   \AtBeginDocument{\index[commands]{#1@\cnidxname{#2}|cnidxseemany{#3}}}}
-\input{index-pairs.tex}
 
 % A section title is written to the PDF bookmarks as plain text, and
 % hyperref has no way of knowing what a naming macro means, so the raw
@@ -295,14 +294,26 @@
 % index under PREF, not under a headword of its own -- otherwise one
 % menu scatters across as many headwords as it has pages, as RCL and
 % STO once did.
-\renewcommand{\cnameindexmenuname}[1]{\index[commands]{#1 (menu)|hyperpage}}
+% A menu whose name holds a glyph or TeX code takes the catalog's sort key
+% from index-pairs.tex (\cnameindexmenusort), as a command does; any other
+% menu indexes under its name, suffixed "(menu)".
+\makeatletter
+\newcommand{\cnameindexmenuany}[1]{%
+  \ifcsname cnidxm@\detokenize{#1}\endcsname \expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+  {\csname cnidxm@\detokenize{#1}\endcsname}%
+  {\index[commands]{#1 (menu)|hyperpage}}}
+\makeatother
+\newcommand{\cnameindexmenusort}[3]{\expandafter\def\csname cnidxm@\detokenize{#1}\endcsname{\index[commands]{#2@#3 (menu)|hyperpage}}}
+\renewcommand{\cnameindexmenuname}[1]{\cnameindexmenuany{#1}}
 \newcommand{\R}[1]{\texttt{R#1}}      % register R<n>
 \newcommand{\trishift}{\ensuremath{\rotatebox[origin=c]{90}{\(\circ\!\circ\!\circ\)}}}  % triple-shift glyph
 \newcommand{\bsmash}{\ensuremath{\Updownarrow}}    % stand-in glyph for HOME$\bsmash$/MyM$\bsmash$
 
 % The third index hook, filled here as the other two are above: a menu
 % named on a softkey indexes under the menu, not under the label.
-\renewcommand{\cnameindexmenumenu}[1]{\index[commands]{#1 (menu)|hyperpage}}
+\renewcommand{\cnameindexmenumenu}[1]{\cnameindexmenuany{#1}}
+% The index table, after every hook it fills.
+\input{index-pairs.tex}
 
 % commands for formatting input and result
 \newcommand{\keysIn}[1]{{\rfontman#1}}

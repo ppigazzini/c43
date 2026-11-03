@@ -689,7 +689,7 @@ gets tested. A body that leaves a result there and forgets to
 
 Use a count when the number of passes is known before the loop starts.
 \cmd{FOR} takes three values off the stack (the start from $Z$, the
-end from $Y$ and the step from $X$, the same layout \cmd{∑⒩}
+end from $Y$ and the step from $X$, the same layout \cmd{\sumn}
 uses), and counts in a register or variable you name:
 
 \begin{quote}\ttfamily
@@ -784,8 +784,8 @@ squeezing a short loop into the fewest steps \\
 
 \subsection{Programmable sums and products}
 
-\cmd{∑⒩}, \cmd{∏⒩} (real) and \cmd{i∑⒩},
-\cmd{i∏⒩} (integer) iterate over an integer range and
+\cmd{\sumn}, \cmd{\prodn} (real) and \cmd{i\sumn},
+\cmd{i\prodn} (integer) iterate over an integer range and
 accumulate the sum or product of a user-supplied function chosen via
 the \menu{TamLblOnly} menu. With $Z, Y, X = $ start, stop, step:
 
@@ -795,16 +795,16 @@ $p = 0.4$ in variable \texttt{P}, and key in the summand $n\cdot p^n$:
 
 \rpnprogram{EQ1}
 
-\noindent Then \texttt{0\,ENTER 100\,ENTER 1\,$\sum_n$\,EQ1}
+\noindent Then \texttt{0\,ENTER 100\,ENTER 1\,\sumn\,EQ1}
 gives $\approx 1.111\,1$ as expected.
 \end{example}
 
-The integer variants \cmd{i∑⒩} and \cmd{i∏⒩} keep the
+The integer variants \cmd{i\sumn} and \cmd{i\prodn} keep the
 result as a long integer when both inputs and intermediate values are
 integers, useful for combinatorial sums.
 
 \begin{tip}
-During each iteration of \cmd{∑⒩} / \cmd{∏⒩}, the
+During each iteration of \cmd{\sumn} / \cmd{\prodn}, the
 current index $n$ is pre-loaded into all four stack levels
 (T = Z = Y = X = $n$). This lets the iteration body freely consume
 $n$ off X while keeping a copy elsewhere via \cmdi{RCL}{RCL\,T},
@@ -821,7 +821,7 @@ product.
 \]
 converges $\sim 8$ digits per term, so 5 terms suffice for the
 full 34-digit precision. Two labels: \texttt{'SR'} computes one term
-given $n$ on $X$, and \texttt{'SRSEQ'} drives the \cmd{∑⒩} accumulator
+given $n$ on $X$, and \texttt{'SRSEQ'} drives the \cmd{\sumn} accumulator
 over $n=0$ to the bound on $X$, then converts the running sum to
 $\pi$ and subtracts the built-in constant to expose the residual.
 
@@ -845,8 +845,8 @@ early and what that costs.
 \]
 With $n = 30$, $p = 2$, 100 terms give 25 digits;
 $p = 4$ gives full 34-digit precision. Implementation uses three
-small RPN programs that each \cmd{∑⒩}-iterate over the
-appropriate range, illustrating how nested \cmd{∑⒩} calls
+small RPN programs that each \cmd{\sumn}-iterate over the
+appropriate range, illustrating how nested \cmd{\sumn} calls
 re-use the calculator's stack-pre-load discipline:
 
 \begin{example}
@@ -1015,7 +1015,7 @@ alpha-softkey shown by TAM), typing the name, and pressing
 The same single-quoted convention applies to every
 label-style argument: \cmd{LBL}, \cmd{XEQ}, \cmd{GTO},
 \cmd{PGMSLV}, \cmd{VARMNU}, \cmd{SOLVE},
-\cmd{∫f\,d$\square$}. Variable / label names are
+\cmd{∫f\,d}. Variable / label names are
 limited to 15 bytes (\autoref{ch:registers}); pure-ASCII
 names use one byte each, so the practical ceiling for
 ASCII-only names is 15 characters.
@@ -1388,8 +1388,8 @@ notes are listed below.
 \begin{itemize}[leftmargin=*,nosep]
 \item Long-integer, fraction, date, time, and tagged-angle data
 types (\autoref{ch:datatypes}).
-\item Programmable sums and products: \cmd{∑⒩}, \cmd{∏⒩},
-\cmd{i∑⒩}, \cmd{i∏⒩} (\autoref{sec:diftrue}'s
+\item Programmable sums and products: \cmd{\sumn}, \cmd{\prodn},
+\cmd{i\sumn}, \cmd{i\prodn} (\autoref{sec:diftrue}'s
 neighbouring section).
 \item The equation editor (\autoref{ch:equations}) with symbolic
 differentiation \cmd{f'}, \cmdi{f""}{f"} and complex-plane plotting
