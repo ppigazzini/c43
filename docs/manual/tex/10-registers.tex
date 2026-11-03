@@ -298,6 +298,22 @@ no demo content; \cmd{LOADST} that one when you start a session, then
 \cmd{LOADST} your everyday state when you are done.
 \end{tip}
 
+The other entries of \gmenu{INFO} concern the calculator itself.
+\cmd{VERS} displays the firmware version, its build date and the
+licence notice in place of the stack; the stack is not changed.
+\pcmd{EXIT} returns to the stack, and any other key acts on it as usual.
+\cmd{DISK}, on the f row, displays the DMCP information on the flash
+disk and waits for a key. \cmd{VOL\#} returns the beeper volume,
+an integer from 0 to 11, which \mcmd{VOL{\uparrow}} and \mcmd{VOL{\downarrow}} in
+\mmenu{AUDIO} (\mmenuatg{I/O}{F6}) change. \cmd{DISK} and \cmd{VOL\#} work on the calculator
+only. On the g row, \cmd{MENU\#} returns the name of the menu that is
+open as a string, its catalog name; from page~2 on, a line break and
+the page number follow. \cmd{KTYP} takes a key code, as \cmd{KEY?}
+stores it, from the register you name and returns the type of that
+key: 0 to 9 for the digit keys, 10 for \key{.}, \key{CHS} and
+\key{EEX}, 11 for a shift key, 12 for the other keys and 13 for
+\key{F1} to \key{F6}. Any other code is out of range.
+
 \section{The \gmenu{CLR} menu}
 
 \gmenu{CLR} groups the various \enquote{clear} verbs:
@@ -308,12 +324,14 @@ no demo content; \cmd{LOADST} that one when you start a session, then
 \midrule
 \cmd{CLX}     & clear $X$ (replace with 0) \\
 \cmd{CLSTK}   & clear the entire stack (registers $X$ through $T$ or $D$) \\
+\cmd{CL{\alpha}} & make the register or variable you name an empty string \\
 \cmd{CLREGS}  & clear all numbered registers \R{00}--\R{99} \\
 \cmd{CLVall}  & clear all named variables \\
 \cmd{CLMall}  & clear all user menus \\
 \cmd{CL{\Sigma}} & clear the statistics matrix \\
 \cmd{CLFALL}  & clear all flags \\
 \cmd{CLLCD}   & clear LCD (display refresh) \\
+\cmd{CLD}     & in a program, remove a message from the display; the stack is not changed (at the keyboard every key does this) \\
 \cmd{CLMENU}  & clear the current user menu \\
 \cmd{CLRMOD}  & clear modes (long-press \key{EXIT}) \\
 \cmd{CLCVAR}  & clear current variable list \\
