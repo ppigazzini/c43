@@ -1,0 +1,149 @@
+% SPDX-License-Identifier: GFDL-1.3-or-later
+% Copyright The WP43 and C47 Authors
+%
+% AN0036 -- The Lambert W function.  Solving equations that put the unknown in the exponent.
+% Compiled with lualatex.  Build from docs/appnotes with:
+%
+%   make AN0036 stdcrop
+%
+% Run it twice so the cross references settle.
+
+\documentclass[british]{article}
+\usepackage{c47appnote}
+
+\notenumber{036}
+\noteshorttitle{Lambert W}
+\notedate{2026-11-04}
+\notetitle{The Lambert W Function}
+
+\begin{document}
+
+\notehead
+
+    Some equations put the unknown in the exponent, where no logarithm can reach it.  $4^x = x^8$ is one,
+    and $x^2 = 2^x$ is another.  A logarithm moves one unknown out of an exponent; it cannot move the two
+    these leave on opposite sides, so a numeric solver is the usual route and it returns an approximation
+    from successive guesses.
+
+    The Lambert W function reaches the answer directly.  It is the inverse of $x\,e^x$: where $x\,e^x = k$,
+    the value $x$ is $W(k)$.  Put an equation into that form and $W$ returns $x$, with the variable no longer
+    in an exponent.  The hard part is the algebra that reaches the form $x\,e^x = k$, where the multiplier of
+    $e$ and the exponent of $e$ are the same expression.  Once there, $W$ finishes the work.
+
+    The C47 and R47 have both real branches of $W$.  This note states what the two branches are, then works
+    $x^2 = 2^x$ through to its three real roots on the calculator, and ends with a short program that returns
+    all three in one run.  The keystrokes are for the R47.
+
+\begin{revisions}
+    \revision{}{2026-11-04}{BM.  Text source.}
+    \revision{0.1}{2026-11-04}{BM, JM.  First issue.  The two real branches, the worked example $x^2 = 2^x$, and
+                               the \cmd{LAMBX} program for its three roots.}
+\end{revisions}
+
+% ===================================================================================================
+\section{The two real branches}
+
+    $W$ is the inverse of $x\,e^x$.  For a real result the input $k$ is at least $-1/e$, because $x\,e^x$ never
+    falls below $-1/e$.  Between $-1/e$ and $0$ the equation $x\,e^x = k$ has two real solutions, so $W$ has two
+    real branches there, and a $k$ in that interval gives two answers.
+
+    \begin{itemize}
+        \item \cmd{W⒫}, the principal branch, for $k \ge -1/e$.
+        \item \cmd{W⒨}, the minus branch, for $-1/e \le k \le 0$.
+    \end{itemize}
+
+    Both sit on the \gkey{XFN} menu, on its second page: \cmd{W⒨} and \cmd{W⒫} on the f-line, with $W^{-1}$,
+    the inverse $x\,e^x$, beside them.
+
+    \shotfig{01-xfn}{The second page of the \menu{XFN} menu.  \cmd{W⒨} and \cmd{W⒫} are the first two keys of
+    the f-line; $W^{-1}$ returns $x\,e^x$.  The \reg{S} over \reg{L} at the top right is the
+    simulator's stack-lift indicator, where hardware shows the battery gauge.}{fig:xfn}
+
+    A $k$ below $-1/e$ has no real $W$.  \cmd{W⒫} returns a complex value there when complex results are on,
+    and otherwise reports that the argument is outside the function's domain; \cmd{W⒨} reports the same for any
+    $k$ above $0$.
+
+% ===================================================================================================
+\section{A worked example: \texorpdfstring{$x^2 = 2^x$}{x\textasciicircum 2 = 2\textasciicircum x}}
+
+    This equation has three real roots, $2$, $4$ and $-0.7666646959621230931112044225103148$.  A logarithm
+    cannot reach them, because the unknown is a base on one side and an exponent on the other.  $W$ reaches all
+    three, once the equation is in the form $x\,e^x = k$.
+
+    \subsection{Reaching the form \texorpdfstring{$x\,e^x = k$}{x e\textasciicircum x = k}}
+
+    Take the square root of both sides, which keeps both signs of $x$:
+
+    \[ x = \pm\,2^{x/2}. \]
+
+    For the positive sign, take the natural logarithm and divide by $x$:
+
+    \[ \ln x = \tfrac{x}{2}\ln 2, \qquad \frac{\ln x}{x} = \frac{\ln 2}{2}. \]
+
+    Now write $1/x$ as $e^{-\ln x}$, so an exponential of $e$ appears, and multiply by $-1$:
+
+    \[ e^{-\ln x}\,\ln x = \frac{\ln 2}{2}, \qquad (-\ln x)\,e^{-\ln x} = -\frac{\ln 2}{2}. \]
+
+    The multiplier of $e$ and the exponent of $e$ are both $-\ln x$, so $W$ applies to both sides:
+
+    \[ -\ln x = W\!\left(-\tfrac{1}{2}\ln 2\right), \qquad x = e^{-W(-\frac{1}{2}\ln 2)}. \]
+
+    The input $-\tfrac{1}{2}\ln 2 = -0.3466$ lies between $-1/e$ and $0$, so both branches give a real root:
+    \cmd{W⒫} gives $2$ and \cmd{W⒨} gives $4$.  The negative sign of the square root gives the third root,
+    $x = -e^{-W_p(\frac{1}{2}\ln 2)} = -0.7666\ldots$.
+
+    \subsection{On the calculator}
+
+    Every root follows the same three steps: form the input, apply a branch of $W$, then take $e^{-W}$.  Here
+    is the first root, $x = e^{-W_p(-\frac{1}{2}\ln 2)}$:
+
+    \begin{keying}
+        \step{\key{2}\ \key{LN}\ \key{2}\ \key{÷}\ \key{+/-}}{the input $k = -\tfrac{1}{2}\ln 2$}
+        \step{\gkey{XFN}\quad\key{$\downarrow$}\,\key{$\downarrow$}\quad\fmkey{W⒫}}{the principal branch}
+        \step{\key{+/-}\quad\fkey{eˣ}}{$x = 2$}
+    \end{keying}
+
+    The second root is the same with \fmkey{W⒨} in place of \fmkey{W⒫}, and gives $4$.  The third starts from
+    $+\tfrac{1}{2}\ln 2$, so it omits the first \key{+/-}, applies \fmkey{W⒫}, takes $e^{-W}$ and ends with a
+    \key{+/-} to make the root negative.
+
+    \shotfig{02-roots}{The three roots on the stack after the program of the next section.  \reg{Z} is $2$ and
+    \reg{Y} is $4$; \reg{X} is the negative root.  The 34-digit values overflow the line, so \reg{X} reads
+    beyond the right edge; \cmd{SHOW} gives it in full.}{fig:roots}
+
+    \shotfig{03-show}{\cmd{SHOW} on the negative root.  All 34 digits of
+    $-0.7666646959621230931112044225103148$ are on the top two lines, and the standard and engineering forms
+    below.  This figure matches the value quoted for the root above, digit for digit.}{fig:show}
+
+    \begin{note}
+    On the normal display the three roots read $2$, $4$ and $-0.7666\ldots$.  The minus branch is found by
+    iteration, so for this input $W_m$ returns a value whose $e^{-W}$ is stored as $3.999\ldots9$, one unit
+    below $4$ in the 34th digit.  \fkey{SHOW} on \reg{Y} reveals it; the normal display rounds it to $4$.
+    \end{note}
+
+% ===================================================================================================
+\section{A program for the three roots}
+
+    \cmd{LAMBX} returns all three real roots of $x^2 = 2^x$ in one run.  It forms $\tfrac{1}{2}\ln 2$ once,
+    keeps it and its negative in two registers, and takes each root by the pattern above.
+
+    \prog{@ LAMBX  the three real roots of x\textasciicircum{}2 = 2\textasciicircum{}x, by the Lambert W function\\@ run with  XEQ ‘LAMBX’;  roots left on the stack: Z = 2, Y = 4, X = -0.7666\ldots\\\\REM ‘Barry Mead  Lambert W: x\textasciicircum{}2 = 2\textasciicircum{}x’\\LBL ‘LAMBX’\\\ \ 2  LN  2  ÷\ \ \ \ ; form ln2/2, kept as +ln2/2 in R00 and -ln2/2 in R01\\\ \ STO 00\\\ \ CHS\\\ \ STO 01\\\ \ W⒫  CHS  ⅇˣ\ \ \ \ ; principal branch of -ln2/2, root 2\\\ \ RCL 01  W⒨  CHS  ⅇˣ\ \ ; minus branch of -ln2/2, root 4\\\ \ RCL 00  W⒫  CHS  ⅇˣ  CHS\ \ ; principal branch of +ln2/2, root -0.7666\\RTN}
+
+    Run it with \key{XEQ}, type \cmd{LAMBX}, then \key{ENTER}.  It leaves the three roots on the stack:
+    \reg{Z} is $2$, \reg{Y} is $4$ and \reg{X} is $-0.7666\ldots$ (Figure \ref{fig:roots}).  \fkey{SHOW} on
+    \reg{X} gives all 34 digits (Figure \ref{fig:show}).
+
+    The two registers keep the inputs the roots share.  \reg{R00} keeps $+\tfrac{1}{2}\ln 2$ for the third
+    root and \reg{R01} keeps $-\tfrac{1}{2}\ln 2$ for the first two, so $\ln 2$ is formed once rather than
+    three times.
+
+% ===================================================================================================
+
+\colophon{00.109.05.00b2}
+
+\authors{
+    \contributor{Barry Mead}{}{}{The text and the mathematics.}
+    \contributor{Jaco Mostert}{}{}{The C47/R47 note.}
+}
+
+\end{document}
