@@ -2253,6 +2253,11 @@ void btnPressed(GtkWidget *notUsed, GdkEvent *event, gpointer data) {
             recallShowStatus();
             fnC47Show(ITM_NOP);
           }
+#if defined(OPTION_EEX_PREFIX)
+          if(currentMenu() == -MNU_EEXPFX) {                                    //JM the EEX long press ran out to NOP: close the SI prefix menu so none is left open; NIM stays
+            popSoftmenu();
+          }
+#endif // OPTION_EEX_PREFIX
           goto RELEASE_END;
         }
 
