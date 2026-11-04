@@ -1,0 +1,60 @@
+﻿On the forum someone was trying to solve this equation:
+[latex]x^2 - 2^x = 0[/latex]
+This equation can also be written as [latex]x^2 = 2^x[/latex]
+Since you cannot solve this type of equation with logs or antilogs, they attempted to solve the equation with the numeric solver.
+This approach works, but uses successive approximations and conversion to get "very close" to the answer.
+Mathematics does provide an elegant way to compute the exact value of these types of equations with the Lambert W function.
+If you start with the equation [latex] x \cdot e^x = k, then the Lambert W function allows you to directly compute x.[/latex]
+Just plug the value of k into the lambert W function and you get x as an output [latex] x = W(k) [/latex]
+The Lambert W function works for both REAL and COMPLEX solutions, but if you are only interested in the REAL solutions then limit the
+values of K from [latex]-1/e[/latex] to positive infinity for the "Principle" branch or [latex]-1/e[/latex] to zero for the "Minus" branch.
+If you have determined that your value of k is between [latex]-1/e[/latex] and zero, then that value of K will give you two real solutions.
+Plug that value of K into both the Principle branch Wp and the Minux branch Wm to get your two valid solutions for this value of K.
+
+The most challenging part of using the Lambert W function is getting the equation into the proper form.  To use Lambert W you MUST
+put your equation into the form [latex] x \cdot e^x = k [/latex]
+Where the multiplier and exponent of e are EXACTLY IDENTICAL.  This usually requires significant algebraic gymnastics, but once done
+you can plug the values of K into the Lambert W function to get an EXACT answer to these otherwise unsolvable equations.
+
+
+The real solutions to [latex]x^2 = 2^x [/latex] are exactly 2, 4 and -0.7666646959621230931112044225103148
+
+[latex]x1 = e^{-Wp(-ln(2)/2)} = 2[/latex]
+[latex]x2 = e^{-Wm(-ln(2)/2)} = 4[/latex]
+[latex]x3 = -e^{-Wp(ln(2)/2)} = -0.7666646959621230931112044225103148[/latex]
+
+Note: Wp is the Principle branch of the Lambert W function and Wm is the Minus branch.
+
+
+This algebraic derivation shows how to get the equation into a form compatible with the Lambert W function:
+[latex]x^2 = 2^x[/latex]
+Take the square root of both sides.  This makes sure that the value of x can be either positive or negative.  Makes all solutions possible.
+[latex]x = \pm  2^{x/2}[/latex]
+Handling the Plus case:
+[latex] x = 2^{x/2}[/latex]
+Taking the natural log of both sides allows us to isolate x on the right side of the equation:
+[latex] ln(x) = x/2 \cdot ln(2)[/latex]
+Divide both sides by x to eliminate x from the right side of the equation (So it looks like a constant K)
+[latex]1/x \cdot ln(x) = ln(2)/2[/latex]
+Now we need to get e into the equation:
+[latex]1/x = e^{ln(1/x)}[/latex] Therefore
+[latex]e^{ln(1/x)} \cdot ln(x) = ln(2)/2[/latex]
+[latex]ln(1/x) = -1 \cdot ln(x)[/latex] Therefore
+[latex] e^{-ln(x)} \cdot ln(x) = ln(2)/2[/latex]
+Interchanging the first two terms:
+[latex]ln(x) \cdot e^{-ln(x)} = ln(2)/2[/latex]
+Multiply both sides by minus 1
+[latex]-ln(x) \cdot e^{-ln(x)} = -ln(2)/2[/latex]
+Now that the multiplier and exponent of e are identical, we can take the Lambert W of both sides
+[latex] -ln(x) = W(-ln(2)/2)[/latex]
+Multply both sides by minus 1
+[latex]ln(x) = -W(-ln(2)/2)[/latex]
+Raise both sides by [latex]e^x[/latex]
+[latex] x = e^{-W(-ln(2)/2)}[/latex]
+Since the value for W is negative and smaller than -1/e, both branches of the Lambert W function Wp and Wm will produce real solutions.
+[latex] x1 = e^{-Wp(-ln(2)/2)} = 2[/latex]
+[latex]x2 = e^{-Wm(-ln(2)/2)} = 4[/latex]
+Handling the Minus case, [latex] x = -2^{x/2} [/latex] following similar algebraic steps as above we get:
+[latex]x3 = -e^{-Wp(ln(2)/2)} = -0.7666646959621230931112044225103148[/latex]
+
+If you would like to avoid the algebra, type [latex]x^2 = 2^x[/latex] into wolfram alpha and it will supply equivalent Lambert W solutions.
