@@ -9,6 +9,7 @@
 % Run it twice so the cross references settle.
 
 \documentclass[british]{article}
+\usepackage{fvextra}  % before c47appnote's csquotes; VerbatimInput lays the listing out in reading order so a PDF copy decodes
 \usepackage{c47appnote}
 
 \notenumber{036}
@@ -127,7 +128,24 @@
     \cmd{LAMBX} returns all three real roots of $x^2 = 2^x$ in one run.  It forms $\tfrac{1}{2}\ln 2$ once,
     keeps it and its negative in two registers, and takes each root by the pattern above.
 
-    \prog{@ LAMBX  the three real roots of x\textasciicircum{}2 = 2\textasciicircum{}x, by the Lambert W function\\@ run with  XEQ ‘LAMBX’;  roots left on the stack: Z = 2, Y = 4, X = -0.7666\ldots\\\\REM ‘Barry Mead  Lambert W: x\textasciicircum{}2 = 2\textasciicircum{}x’\\LBL ‘LAMBX’\\\ \ 2  LN  2  ÷\ \ \ \ ; form ln2/2, kept as +ln2/2 in R00 and -ln2/2 in R01\\\ \ STO 00\\\ \ CHS\\\ \ STO 01\\\ \ W⒫  CHS  ⅇˣ\ \ \ \ ; principal branch of -ln2/2, root 2\\\ \ RCL 01  W⒨  CHS  ⅇˣ\ \ ; minus branch of -ln2/2, root 4\\\ \ RCL 00  W⒫  CHS  ⅇˣ  CHS\ \ ; principal branch of +ln2/2, root -0.7666\\RTN}
+    \begin{Verbatim}[frame=lines, framerule=0.4pt, rulecolor=\color{keyink!35}, fontsize=\small, xleftmargin=1.2em]
+@ LAMBX  the three real roots of x^2 = 2^x, by the Lambert W function.
+@ Run from a reset calculator with  XEQ 'LAMBX'.
+@ Roots left on the stack: Z = 2, Y = 4, X = -0.7666646959621230931112044225103148.
+# Barry Mead  Lambert W: x^2 = 2^x
+
+LBL 'LAMBX'
+  # the three real roots of x^2 = 2^x
+  2  ln(𝑥)  2  ÷       ; form ln2/2, kept as +ln2/2 in R00 and -ln2/2 in R01
+  STO R00              ; keep +ln2/2
+  CHS
+  STO R01              ; keep -ln2/2
+  W_p  CHS 𝑒ˣ          ; principal branch of -ln2/2, root 2
+  RCL R01 W_m  CHS 𝑒ˣ  ; minus branch of -ln2/2, root 4
+  RCL R00 W_p  CHS 𝑒ˣ  ; principal branch of +ln2/2, root -0.7666
+  CHS
+  RTN
+    \end{Verbatim}
 
     Run it with \key{XEQ}, type \cmd{LAMBX}, then \key{ENTER}.  It leaves the three roots on the stack:
     \reg{Z} is $2$, \reg{Y} is $4$ and \reg{X} is $-0.7666\ldots$ (Figure \ref{fig:roots}).  \fkey{SHOW} on
