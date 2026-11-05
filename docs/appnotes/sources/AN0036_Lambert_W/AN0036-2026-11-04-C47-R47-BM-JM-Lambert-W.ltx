@@ -12,6 +12,22 @@
 \usepackage{fvextra}  % before c47appnote's csquotes; VerbatimInput lays the listing out in reading order so a PDF copy decodes
 \usepackage{c47appnote}
 
+% W⒫ (U+24AB), W⒨ (U+24A8) and ⅇ (U+2147) draw one way in the listing face and another in the calculator
+% font: the first two are parenthesised p and m in Unicode and the third a double-struck e, where the
+% calculator draws the two Lambert branches and its own euler e.  In the two program listings those three
+% code points come from the calculator font, the rest of the listing stays in the mono face.  \char reaches
+% the glyph by code point, so the active char does not recurse.
+\catcode`⒫=\active
+\protected\def⒫{{\ckeyfont\char"24AB\relax}}
+\catcode`⒫=12
+\catcode`⒨=\active
+\protected\def⒨{{\ckeyfont\char"24A8\relax}}
+\catcode`⒨=12
+\catcode`ⅇ=\active
+\protected\def ⅇ{{\ckeyfont\char"2147\relax}}
+\catcode`ⅇ=12
+\newcommand{\CalcBranchGlyphs}{\catcode`⒫=\active \catcode`⒨=\active \catcode`ⅇ=\active}
+
 \notenumber{036}
 \noteshorttitle{Lambert W}
 \notedate{2026-11-04}
@@ -128,24 +144,7 @@
     \cmd{LAMBX} returns all three real roots of $x^2 = 2^x$ in one run.  It forms $\tfrac{1}{2}\ln 2$ once,
     keeps it and its negative in two registers, and takes each root by the pattern above.
 
-    \begin{Verbatim}[frame=lines, framerule=0.4pt, rulecolor=\color{keyink!35}, fontsize=\small, xleftmargin=1.2em]
-@ LAMBX  the three real roots of x^2 = 2^x, by the Lambert W function.
-@ Run from a reset calculator with  XEQ 'LAMBX'.
-@ Roots left on the stack: Z = 2, Y = 4, X = -0.7666646959621230931112044225103148.
-# Barry Mead  Lambert W: x^2 = 2^x
-
-LBL 'LAMBX'
-  # the three real roots of x^2 = 2^x
-  2  ln(𝑥)  2  ÷       ; form ln2/2, kept as +ln2/2 in R00 and -ln2/2 in R01
-  STO R00              ; keep +ln2/2
-  CHS
-  STO R01              ; keep -ln2/2
-  W_p  CHS 𝑒ˣ          ; principal branch of -ln2/2, root 2
-  RCL R01 W_m  CHS 𝑒ˣ  ; minus branch of -ln2/2, root 4
-  RCL R00 W_p  CHS 𝑒ˣ  ; principal branch of +ln2/2, root -0.7666
-  CHS
-  RTN
-    \end{Verbatim}
+    \VerbatimInput[frame=lines, framerule=0.4pt, rulecolor=\color{keyink!35}, fontsize=\small, xleftmargin=1.2em, codes={\CalcBranchGlyphs}]{screens/scripts/LAMBX.p47u}
 
     Run it with \key{XEQ}, type \cmd{LAMBX}, then \key{ENTER}.  It leaves the three roots on the stack:
     \reg{Z} is $2$, \reg{Y} is $4$ and \reg{X} is $-0.7666\ldots$ (Figure \ref{fig:roots}).  \fkey{SHOW} on
@@ -155,56 +154,48 @@ LBL 'LAMBX'
     root and \reg{R01} keeps $-\tfrac{1}{2}\ln 2$ for the first two, so $\ln 2$ is formed once rather than
     three times.
 
+    The runnable listing is the file \lit|screens/scripts/LAMBX.p47u|; copy it from there rather than from
+    this page.
+
 % ===================================================================================================
 \section{A second example: \texorpdfstring{$x^x = 16$}{x\textasciicircum x = 16}}
 
     \subsection{Reaching the form \texorpdfstring{$x\,e^x = k$}{x e\textasciicircum x = k}}
-    Take the natural log of both sides:
-    
-    \[ x \cdot \ln(x)= \ln(16)\]
 
-    Replace x with e^{ln(x)} giving:
+    Take the natural logarithm of both sides:
 
-    \[\ln(x) \cdot e^{\ln(x)} = \ln(16)\]
+    \[ x\ln x = \ln 16. \]
 
-    Since multiplier and exponent are identical apply W function:
+    Write $x$ as $e^{\ln x}$, so an exponential of $e$ appears in the product:
 
-    \[\ln(x) = W(\ln(16))\]
+    \[ e^{\ln x}\,\ln x = \ln 16. \]
 
-    Raise both sides by e^x
+    The multiplier of $e$ and the exponent of $e$ are both $\ln x$, so $W$ applies to both sides:
 
-    \[x = e^{W(\ln(16))}\]
+    \[ \ln x = W(\ln 16), \qquad x = e^{W(\ln 16)}. \]
 
-    Plugging in the numbers:
+    Putting in the numbers:
 
-    \[\ln(16) = 2.772588722239781237668928485832706\]
+    \[ \ln 16 = 2.772588722239781237668928485832706, \]
+    \[ W(\ln 16) = 1.009915136491225633778861315932630, \]
+    \[ x = e^{W(\ln 16)} = 2.745368023567463484709849289551205, \]
 
-    \[W(2.772588722239781237668928485832706) = 1.00991513649122563377886131593263\]
-
-    \[e ^ {1.00991513649122563377886131593263} = 2.745368023567463484709849289551205  = x\]
-
-    \[x ^ x =16\]
-
-    \[2.745368023567463484709849289551205 ^ {2.745368023567463484709849289551205} = 16\]
+    and $x^x = 16$.
 
 
 % ===================================================================================================
-\section{A second program}
+\section{A program for \texorpdfstring{$x^x = k$}{x\textasciicircum x = k}}
 
-    \cmd{XTOX} returns the value when raised to itself equals the provided constant 
+    \cmd{XTOX} returns the root of $x^x = k$ for the constant $k$ in \reg{X}.  It is the three steps of
+    the worked example above: the natural logarithm, the principal branch of $W$, then $e$ to that power.
 
-    \begin{Verbatim}[frame=lines, framerule=0.4pt, rulecolor=\color{keyink!35}, fontsize=\small, xleftmargin=1.2em]
-@X to rased to the X power gives a constant value program
-@Start with the desired constant value in X
-@run the XTOX program
-@X will be the value that when raised to itself will yield that constant
-REM 'Barry Mead XtoX solver'
-LBL ‘XTOX’
-  ln(𝑥)         ;Take the natural log of desired solution
-  W_p           ;Get the Lambert W of that natural log
-  𝑒ˣ            ;Raise e to that power 
-RTN             ;Return the answer
-    \end{Verbatim}
+    \VerbatimInput[frame=lines, framerule=0.4pt, rulecolor=\color{keyink!35}, fontsize=\small, xleftmargin=1.2em, codes={\CalcBranchGlyphs}]{screens/scripts/XTOX.p47u}
+
+    Run it with \key{XEQ}, type \cmd{XTOX}, then \key{ENTER}.  With $16$ in \reg{X} it returns
+    $2.745368023567463484709849289551205$, the number that raised to its own power gives $16$.
+
+    The runnable listing is the file \lit|screens/scripts/XTOX.p47u|; copy it from there rather than from
+    this page.
 
 % ===================================================================================================
 

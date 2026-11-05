@@ -2,12 +2,13 @@
 
 rejig is the upstream RPN program encoder, kept in a Fossil repository at https://tangentsoft.com/rpn/. Our
 build is upstream plus one changed file, `r47/rejig/program/ops.go`. That file adds the C47/R47 ops upstream
-does not have: the FIN-12C package, FINISH (alias DIE), ATEXT, GRFNT# and GRFNT, x→POLY, V→Σ=0, ⎙XFN and
-TICKS#. The STRUCT ops (IF, ELSE, ENDIF, WHILE, DO, FOR, NEXT, FORᵀᴼᴾ) are now in upstream itself and are not
-ours to add.
+does not have: the FIN-12C package (items 3244–3482) and the structured-programming fused tests T-XOR?,
+T-NOT?, T-GET, T-OR? and T-AND? (items 3239–3243). Upstream now defines the ops this note once listed beside
+them, FINISH (alias DIE), ATEXT, GRFNT# and GRFNT, x→POLY, V→Σ=0, ⎙XFN and TICKS#, together with the STRUCT
+ops IF, ELSE, ENDIF, WHILE, DO, FOR, NEXT and FORᵀᴼᴾ, so none of those is ours to add.
 
-Our delta against upstream base e8018447 is the patch beside this file,
-`2026-10-03_c47-all-ops_rejig-trunk_e801844761.patch`. This note records how to rebuild from nothing, and how
+Our delta against upstream base 62d1d72e is the patch beside this file,
+`2026-11-05_c47-all-ops_rejig-trunk_62d1d72ed6.patch`. This note records how to rebuild from nothing, and how
 to add the ops a new merge request introduces.
 
 ## What you need
@@ -72,11 +73,11 @@ An existing checkout is brought up to date with `fossil update trunk` instead.
 Apply our delta from the checkout root:
 
 ```bash
-patch -p0 < <path-to>/tools/rejig/2026-10-03_c47-all-ops_rejig-trunk_e801844761.patch
+patch -p0 < <path-to>/tools/rejig/2026-11-05_c47-all-ops_rejig-trunk_62d1d72ed6.patch
 ```
 
 Editing `ops.go` by hand as in step 2 reaches the same file. The patch is the recorded result of those edits
-against upstream e8018447.
+against upstream 62d1d72e.
 
 Build:
 
@@ -88,11 +89,11 @@ make build
 `make build` runs `task build`, which regenerates the parser and runs `go build ./cmd/rejig`. The binary is
 `r47/rejig/rejig`.
 
-Install over both live copies in the firmware tree:
+Install over the live copy at the firmware tree root. That path is git-ignored, so the binary is never
+committed:
 
 ```bash
 cp r47/rejig/rejig ~/c43/rejig
-cp r47/rejig/rejig ~/c43/tools/rejig_patched/rejig
 ```
 
 Confirm the new ops are present:

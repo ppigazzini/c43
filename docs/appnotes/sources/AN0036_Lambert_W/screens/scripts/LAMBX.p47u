@@ -9,8 +9,8 @@ LBL 'LAMBX'
   STO R00              ; keep +ln2/2
   CHS
   STO R01              ; keep -ln2/2
-  W_p  CHS 𝑒ˣ          ; principal branch of -ln2/2, root 2
-  RCL R01 W_m  CHS 𝑒ˣ  ; minus branch of -ln2/2, root 4
-  RCL R00 W_p  CHS 𝑒ˣ  ; principal branch of +ln2/2, root -0.7666
+  W⒫  CHS ⅇˣ          ; principal branch of -ln2/2, root 2
+  RCL R01 W⒨  CHS ⅇˣ  ; minus branch of -ln2/2, root 4
+  RCL R00 W⒫  CHS ⅇˣ  ; principal branch of +ln2/2, root -0.7666
   CHS
   RTN

@@ -5,6 +5,7 @@ Run each from the repository root, then upscale the bmp to png at 3x with
 `_Project_Improvements/dsl-testing/bmp2png.py`.
 
 The program listing is `LAMBX.p47u`, encoded with `./rejig LAMBX.p47u -o LAMBX.p47`.
+The program listing is `XTOX.p47u`, encoded with `./rejig XTOX.p47u -o XTOX.p47`.
 
 ```
 D=docs/appnotes/sources/AN0036_Lambert_W/screens
