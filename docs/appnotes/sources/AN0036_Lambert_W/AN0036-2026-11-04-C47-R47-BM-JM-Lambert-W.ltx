@@ -21,7 +21,7 @@
 
 \notehead
 
-    Some equations put the unknown in the exponent, where no logarithm can reach it.  $4^x = x^8$ is one,
+    Some equations put the unknown in the exponent, where no logarithm can reach it.  $x^x = 16$ is one,
     and $x^2 = 2^x$ is another.  A logarithm moves one unknown out of an exponent; it cannot move the two
     these leave on opposite sides, so a numeric solver is the usual route and it returns an approximation
     from successive guesses.
@@ -154,6 +154,57 @@ LBL 'LAMBX'
     The two registers keep the inputs the roots share.  \reg{R00} keeps $+\tfrac{1}{2}\ln 2$ for the third
     root and \reg{R01} keeps $-\tfrac{1}{2}\ln 2$ for the first two, so $\ln 2$ is formed once rather than
     three times.
+
+% ===================================================================================================
+\section{A second example: \texorpdfstring{$x^x = 16$}{x\textasciicircum x = 16}}
+
+    \subsection{Reaching the form \texorpdfstring{$x\,e^x = k$}{x e\textasciicircum x = k}}
+    Take the natural log of both sides:
+    
+    \[ x \cdot \ln(x)= \ln(16)\]
+
+    Replace x with e^{ln(x)} giving:
+
+    \[\ln(x) \cdot e^{\ln(x)} = \ln(16)\]
+
+    Since multiplier and exponent are identical apply W function:
+
+    \[\ln(x) = W(\ln(16))\]
+
+    Raise both sides by e^x
+
+    \[x = e^{W(\ln(16))}\]
+
+    Plugging in the numbers:
+
+    \[\ln(16) = 2.772588722239781237668928485832706\]
+
+    \[W(2.772588722239781237668928485832706) = 1.00991513649122563377886131593263\]
+
+    \[e ^ {1.00991513649122563377886131593263} = 2.745368023567463484709849289551205  = x\]
+
+    \[x ^ x =16\]
+
+    \[2.745368023567463484709849289551205 ^ {2.745368023567463484709849289551205} = 16\]
+
+
+% ===================================================================================================
+\section{A second program}
+
+    \cmd{XTOX} returns the value when raised to itself equals the provided constant 
+
+    \begin{Verbatim}[frame=lines, framerule=0.4pt, rulecolor=\color{keyink!35}, fontsize=\small, xleftmargin=1.2em]
+@X to rased to the X power gives a constant value program
+@Start with the desired constant value in X
+@run the XTOX program
+@X will be the value that when raised to itself will yield that constant
+REM 'Barry Mead XtoX solver'
+LBL ‘XTOX’
+  ln(𝑥)         ;Take the natural log of desired solution
+  W_p           ;Get the Lambert W of that natural log
+  𝑒ˣ            ;Raise e to that power 
+RTN             ;Return the answer
+    \end{Verbatim}
 
 % ===================================================================================================
 
