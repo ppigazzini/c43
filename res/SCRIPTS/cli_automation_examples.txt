@@ -441,3 +441,9 @@ The ←ENG and ENG→ keys scale the power of ten shown for X and leave the glob
     ./t47 --reset --exec 'reg X 1500000; ←eng; puts "X=[reg X]"'                                       (real34 1500000, the long integer converted, then ←ENG scales it)
     ./t47 --reset --exec 'reg X 99999999999999999999999999999999999; ←eng; puts "X=[reg X]"'          (35 digits, Out of range, X the long integer left unchanged)
   snapx captures the X line alone, 400 by 39.
+
+Driving the TVM solver by key (menu TVM, store then solve):
+  The bottom row is F1 n, F2 I/a, F3 PV, F4 PMT, F5 FV, and the f row adds @f F2 i%, @f F4 pp/a, @f F5 cp/a. Enter a value and press a variable's key to store it, which arms
+  the solver. Press a variable's key with nothing entered to solve for it. A solve with no answer stops on an error and the X it leaves is not a result.
+    ./t47 --reset --exec 'menu TVM; nim 10; press F2; nim 1000; chs; press F3; nim 200; press F4; nim 0; press F5; nim 1; press @f; press F4; nim 1; press @f; press F5; press F1; puts "n=[reg X]"'
+    (7.272540897341719083319903674960022, ln2/ln1.1, for I/a 10, PV -1000, PMT 200, FV 0, pp/a cp/a 1; store the five knowns, then press the sixth to solve it)
