@@ -402,10 +402,8 @@ types sit over it, declared in \texttt{realType.h}:
       result.
 \end{itemize}
 
-\subsubsection{Licensing}
-
-\texttt{decNumber} is used under the ICU licence, a permissive
-\enquote{as-is} licence. The R47 firmware itself is released under GPL-3.0-only.
+The licences of \texttt{decNumber}, GMP and the firmware itself are listed in
+\autoref{sec:licences}.
 
 \subsubsection{Wrappers, storage sizes and digit allowances}
 
@@ -444,11 +442,6 @@ for. Three working widths occur:
 The long (arbitrary-precision) integer data type is the GNU Multiple Precision
 library (GMP). The type \texttt{longInteger\_t} is GMP's \texttt{mpz\_t}, used
 only through the wrappers in \texttt{longIntegerType.h}.
-
-\subsubsection{Licensing}
-
-GMP, version 6.2.1, is dual-licensed under the GNU LGPL version 3 and the GNU
-GPL version 2; the firmware links it under the LGPL.
 
 \subsubsection{Width in use and maximum size}
 
