@@ -264,17 +264,16 @@ a small family of converters; which one to use depends on whether
 the value semantically represents a clock time, an elapsed duration,
 or an angle.
 
-\subsection{The HP-compatible aliases: \cmd{HR} and \cmd{HMS}}
+\subsection{The HP-compatible aliases: \cmd{HR{\rightarrow}} and \cmd{HMS{\rightarrow}}}
 
 The \fmenu{CONV} \mmenu{Misc:} menu surfaces the HP-42S-style direct
-conversions. The arrow direction reflects which way the conversion
-goes:
+conversions. Each is named after the format it converts from:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \cmd{HMS{\rightarrow}HR}: decode HMS-coded decimal to decimal hours.
-\keysIn{1.3 \mcmd{HMS{\rightarrow}HR}} gives \screenRes{1.5} (1\,h\,30\,min = 1.5\,h).
-\item \cmd{HR{\rightarrow}HMS}: encode decimal hours to HMS-coded decimal.
-\keysIn{1.5 \mcmd{HR{\rightarrow}HMS}} gives \screenRes{1.3}.
+\item \cmd{HMS{\rightarrow}}: decode HMS-coded decimal to decimal hours.
+\keysIn{1.3 \mcmd{HMS{\rightarrow}}} gives \screenRes{1.5} (1\,h\,30\,min = 1.5\,h).
+\item \cmd{HR{\rightarrow}}: encode decimal hours to HMS-coded decimal.
+\keysIn{1.5 \mcmd{HR{\rightarrow}}} gives \screenRes{1.3}.
 \end{itemize}
 
 Both forms work from NIM, from X, and inside programs.
@@ -404,7 +403,7 @@ even when an angle was wanted, NIM and X gave different answers for
 identical input, and \cmd{.ms} could not be programmed with
 \texttt{hh.mmss} input. Old programs written in that style should
 still run, but newer documentation favours the explicit
-\gmenu{CLK} verbs or the \cmd{HR}/\cmd{HMS} aliases for clarity.
+\gmenu{CLK} verbs or the \cmd{HR{\rightarrow}}/\cmd{HMS{\rightarrow}} aliases for clarity.
 
 \section{Special functions}
 
