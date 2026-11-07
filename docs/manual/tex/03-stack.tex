@@ -345,8 +345,8 @@ decade.
 
 \begin{tip}
 You can switch back and forth at will between \rbcmd{SSIZE4}
-and \rbcmd[s]{SSIZE8}. Switching does not touch what \regs{A}--\regs{D}
-hold; it changes whether or not the stack writes to them. At \rbcmd[s]{SSIZE4} they are
+and \rbcmd[s]{SSIZE8}. Switching does not change the content of \regs{A}--\regs{D};
+it changes whether or not the stack writes to them. At \rbcmd[s]{SSIZE4} they are
 ordinary lettered registers and keep their contents until you store
 something else there. At \rbcmd[s]{SSIZE8} they are the top of the stack,
 so the next roll or lift will overwrite them. The visible stack is
@@ -565,7 +565,7 @@ consuming it:
 \textbf{Cmd} & \textbf{Returns true if$\dots$} \\
 \midrule
 \cmd{NUMBR?} & \X\ is any kind of number (real, complex, integer,\dots). \\
-\cmd{INT?}   & \X\ is an integer: short, long, or a real whose fractional part is zero (\autoref{sec:typequeries}). \\
+\cmd{INT?}   & \X\ is an integer: short, long, or a real with zero fractional part (\autoref{sec:typequeries}). \\
 \cmds{R?}{\RR?} & \X\ is real. \\
 \cmds{C?}{\CC?} & \X\ is complex. \\
 \cmds{D?}{\DD?} & \X\ is a date. \\
