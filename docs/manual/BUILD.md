@@ -130,10 +130,11 @@ make redline changed OLD=<version>        the same against another version
 ```
 
 - It writes `C47_R47_calc_Redline<suffix>_ChangedPages.pdf` beside the full redline, and needs poppler
-  (`pdftoppm`, `pdfseparate`, `pdfunite`) and Ghostscript.
-- A page is kept by the count of bright-red markup pixels on it. The manual's dark-red `C47 difference`
-  and `Caution` boxes are excluded by colour, so an unchanged page with one is dropped. Eye-check the
-  result, and lower `CHANGEDMIN` to keep a thinner change or raise it to drop stray red.
+  (`pdfseparate`, `pdfunite`) and Ghostscript.
+- The pages come from the build: `latexdiff-build.py` records the page of every mark it sets and writes
+  the list beside the PDF, `C47_R47_calc_Redline_Crop.pages`. A diff writes one too.
+- A redline built before that list existed is scanned instead: a page is kept by the count of bright-red
+  markup pixels on it, and `CHANGEDMIN` is the floor.
 - The tool is `../tools/redline-select-changed-pages.py`, and it also serves `docs/appnotes`.
 
 ## Checks

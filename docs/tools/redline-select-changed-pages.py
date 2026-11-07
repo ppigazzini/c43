@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 # Cut a red-only redline PDF down to the front page plus only the pages that carry latexdiff markup.
 #
-#   python3 redline-select-changed-pages.py <redline.pdf> <out.pdf> [--dpi 30] [--min 5] [--extra 1]
+#   python3 redline-select-changed-pages.py <redline.pdf> <out.pdf> [--pages <file>] [--dpi 30] [--min 5] [--extra 1]
+#
+# --pages names the page list latexdiff-build.py writes beside the PDF it builds, <name>.pages: the
+# pages a change was set on, taken from the build itself. With it no page is scanned, and the colour
+# rules below do not apply. Without it, as for a redline built before that list existed, the scan runs.
 #
 # Why a plain red-pixel scan fails: a document carries its own red that is not markup, and a naive
 # detector keeps most of the pages. The document's own red:
@@ -48,6 +52,22 @@ def main():
   minpx = int(_opt("--min", 5))
   extra = [int(x) for x in _opt("--extra", "1").split(",") if x]  # always-keep pages, default the front page
   tmp = tempfile.mkdtemp()
+  pages = _opt("--pages", "")
+  if pages and os.path.exists(pages):
+    marked = [int(n) for n in open(pages).read().split()]
+    print(f"pages from {pages}: {marked}")
+  else:
+    marked = scan(src, tmp, dpi, minpx)
+  keep = sorted(set(extra) | set(marked))
+  print("keep:", keep)
+  subprocess.run(["pdfseparate", src, os.path.join(tmp, "p-%d.pdf")], check=True)
+  joined = os.path.join(tmp, "joined.pdf")
+  subprocess.run(["pdfunite", *[os.path.join(tmp, f"p-{n}.pdf") for n in keep], joined], check=True)
+  subprocess.run(["gs", "-sDEVICE=pdfwrite", "-dCompatibilityLevel=1.5", "-dPDFSETTINGS=/printer",
+                  "-dNOPAUSE", "-dBATCH", "-dQUIET", f"-sOutputFile={out}", joined], check=True)
+  print("wrote", out)
+
+def scan(src, tmp, dpi, minpx):
   subprocess.run(["pdftoppm", "-r", str(dpi), src, os.path.join(tmp, "pg")], check=True)
   marked = []
   for p in sorted(glob.glob(os.path.join(tmp, "pg-*.ppm")),
@@ -57,14 +77,7 @@ def main():
     if c >= minpx:
       marked.append(num)
       print(f"page {num}: markup={c}")
-  keep = sorted(set(extra) | set(marked))
-  print("keep:", keep)
-  subprocess.run(["pdfseparate", src, os.path.join(tmp, "p-%d.pdf")], check=True)
-  joined = os.path.join(tmp, "joined.pdf")
-  subprocess.run(["pdfunite", *[os.path.join(tmp, f"p-{n}.pdf") for n in keep], joined], check=True)
-  subprocess.run(["gs", "-sDEVICE=pdfwrite", "-dCompatibilityLevel=1.5", "-dPDFSETTINGS=/printer",
-                  "-dNOPAUSE", "-dBATCH", "-dQUIET", f"-sOutputFile={out}", joined], check=True)
-  print("wrote", out)
+  return marked
 
 def _opt(flag, default):
   return sys.argv[sys.argv.index(flag) + 1] if flag in sys.argv else str(default)

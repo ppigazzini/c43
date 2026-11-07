@@ -144,11 +144,12 @@ make all redline changed                  every note, each cut to its changed pa
 ```
 
 - It writes `<published name>_Redline_ChangedPages.pdf` beside the full redline, and needs poppler
-  (`pdftoppm`, `pdfseparate`, `pdfunite`) and Ghostscript.
-- A page is kept by the count of bright-red markup pixels on it. The dark-red boxes of a note are
-  excluded by colour, so `CHANGEDMIN` defaults to 5.
-- A note with its own bright red, a red callout circle or rectangle on a figure as some older notes use,
-  needs a higher `CHANGEDMIN`. The colour test cannot tell that red from markup.
+  (`pdfseparate`, `pdfunite`) and Ghostscript.
+- The pages come from the build: `latexdiff-build.py` records the page of every mark it sets and writes
+  the list beside the PDF, `<published name>_Redline_Crop.pages`. A change the redline shows no mark
+  for, such as a new figure width, keeps no page.
+- A redline built before that list existed is scanned instead: a page is kept by the count of bright-red
+  markup pixels on it, and `CHANGEDMIN` is the floor. A note with its own bright red needs a higher one.
 - The tool is `../tools/redline-select-changed-pages.py`, shared with `docs/manual`.
 
 ## The Build Itself

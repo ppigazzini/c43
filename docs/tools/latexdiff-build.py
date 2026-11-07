@@ -543,6 +543,54 @@ PREAMBLE = r"""%DIF A table whose rows come or go between the revisions is wrapp
 """
 
 
+# The pages that carry a change, written while the document is set, so a
+# later step can keep those pages and drop the rest without looking at the
+# ink. Every visible mark records the page it lands on: \DIFadd in both
+# modes, \DIFdel only in the diff, where a deletion shows. The count is the
+# document's own, stepped at each shipout, so a roman front matter or a
+# restarted page number does not confuse it; LaTeX's abspage is still 0
+# when a \write on the page runs. The \write is deferred to the shipout,
+# which is where the page is known. Around marked text it is skipped in
+# vertical mode, where a whatsit between paragraphs could move a page
+# break, and taken before and after the text, so a change that starts a
+# paragraph is still caught at its end. \DIFaddend is recorded in any
+# mode: it is the only trace of a command latexdiff cannot mark inside, a
+# figure whose width alone changed, and it sits between paragraphs as
+# often as not, the way a \label does. \DIFaddbegin is not: before a
+# figure that starts a new page it lands on the page before, and AN0023
+# kept two pages too many with it. Wrapped at
+# \begin{document}, after the notes and the red preamble have defined the
+# commands it wraps.
+PAGES = r"""%DIF The pages that carry a change, one number per line in
+%DIF \jobname.difpages: see PAGES in latexdiff-build.py.
+\makeatletter
+\newwrite\DIF@pagefile
+\newcount\DIF@abspage
+\AddToHook{shipout/before}{\global\advance\DIF@abspage\@ne}
+\newcommand{\DIF@page}{%
+  \ifx\protect\@typeset@protect\ifvmode\else
+    \write\DIF@pagefile{\the\DIF@abspage}%
+  \fi\fi}
+\newcommand{\DIF@pagemark}{%
+  \ifx\protect\@typeset@protect\write\DIF@pagefile{\the\DIF@abspage}\fi}
+\newcommand{\DIF@pagewrapmark}[1]{%
+  \expandafter\let\csname DIF@pg@\string#1\endcsname#1%
+  \protected\edef#1{\noexpand\DIF@pagemark
+    \expandafter\noexpand\csname DIF@pg@\string#1\endcsname}}
+\newcommand{\DIF@pagewrap}[1]{%
+  \expandafter\let\csname DIF@pg@\string#1\endcsname#1%
+  \protected\edef#1##1{\noexpand\DIF@page
+    \expandafter\noexpand\csname DIF@pg@\string#1\endcsname{##1}\noexpand\DIF@page}}
+\AtBeginDocument{%
+  \immediate\openout\DIF@pagefile=\jobname.difpages\relax
+  WRAP}
+\makeatother
+"""
+PAGES_ADD = (r"\DIF@pagewrap\DIFadd\DIF@pagewrap\DIFaddFL"
+             r"\DIF@pagewrapmark\DIFaddend\DIF@pagewrapmark\DIFaddendFL")
+PAGES_DEL = r"\DIF@pagewrap\DIFdel\DIF@pagewrap\DIFdelFL"
+
+
 # The document a bare run compares. Any other is named with --doc.
 MANUAL = "docs/manual/tex/C47_R47_calc.tex"
 
@@ -1165,11 +1213,12 @@ def main(argv: list[str] | None = None) -> int:
         if args.mode == "redline":
             # The red-only rules went to latexdiff above; this adds only
             # what both modes need.
-            preamble = PREAMBLE
+            preamble = PREAMBLE + PAGES.replace("WRAP", PAGES_ADD)
             for pattern, replacement in NOTE_FIXUPS if note else ():
                 body = re.sub(pattern, replacement, body)
         else:
-            preamble = PREAMBLE + HIGHLIGHT + (NOTES if args.notes else "")
+            preamble = (PREAMBLE + HIGHLIGHT + (NOTES if args.notes else "")
+                        + PAGES.replace("WRAP", PAGES_ADD + PAGES_DEL))
         if removed:
             preamble += ("%DIF The commands this revision deletes, defined as the\n"
                          "%DIF old revision had them, so a deleted line still runs.\n"
@@ -1195,6 +1244,7 @@ def main(argv: list[str] | None = None) -> int:
             if code:
                 return code
             out = root / "docs/appnotes" / pdf.name
+            marked = new / doc.parent / f"{name}.difpages"
         else:
             build_dir = new / "docs/manual"
             for stale in build_dir.glob(f"tex/{name}.*"):
@@ -1238,9 +1288,16 @@ def main(argv: list[str] | None = None) -> int:
                 built = job + ("Crop" if args.variant == "crop" else tail)
             pdf = build_dir / f"{built}.pdf"
             out = manual / pdf.name
+            marked = build_dir / "tex" / f"{job}.difpages"
         if pdf != out:
             shutil.copy2(pdf, out)
         print(f"wrote {out}{f' ({pages} pages)' if pages else ''}")
+        # The changed pages beside the PDF, for `make ... changed': the
+        # crop keeps every page in its place, so the numbers hold for it.
+        if marked.exists():
+            nums = sorted({int(n) for n in marked.read_text().split() if n.isdigit()})
+            out.with_suffix(".pages").write_text(" ".join(map(str, nums)) + "\n")
+            print(f"changes on {len(nums)} pages, listed in {out.with_suffix('.pages').name}")
         if not os.environ.get("CI"):
             copy = out.with_name(f"{out.stem}{vs}{out.suffix}")
             shutil.copy2(out, copy)

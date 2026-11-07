@@ -429,7 +429,7 @@ CHANGEDMIN ?= 5
 
 changed:
 	@test -f $(DOC)_Redline$(REVIEW_TAIL).pdf || { echo "changed: no redline PDF; name it on the same line, as make stdcrop redline changed"; exit 1; }
-	@python3 ../tools/redline-select-changed-pages.py $(DOC)_Redline$(REVIEW_TAIL).pdf $(DOC)_Redline$(SUFFIX)_ChangedPages.pdf --min $(CHANGEDMIN)
+	@python3 ../tools/redline-select-changed-pages.py $(DOC)_Redline$(REVIEW_TAIL).pdf $(DOC)_Redline$(SUFFIX)_ChangedPages.pdf --pages $(DOC)_Redline$(REVIEW_TAIL).pages --min $(CHANGEDMIN)
 
 # Cross-check tex/firmware.tex (the hand-set \fwVersion / \fwCommit /
 # \fwDate stamped on page 2) against what RefDB47 actually ingested.

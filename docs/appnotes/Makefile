@@ -189,7 +189,7 @@ changed:
 	    rl=$${name}_Redline$(REVIEW_TAIL).pdf; \
 	    [ -e "$$rl" ] || continue; \
 	    out=$${name}_Redline$(PAPERSUFFIX)_ChangedPages.pdf; \
-	    python3 ../tools/redline-select-changed-pages.py $$rl $$out --min $(CHANGEDMIN) || exit 1; \
+	    python3 ../tools/redline-select-changed-pages.py $$rl $$out --pages $${rl:r}.pages --min $(CHANGEDMIN) || exit 1; \
 	    echo "changed: $$out written"; \
 	    found=$$((found + 1)); \
 	  done; \

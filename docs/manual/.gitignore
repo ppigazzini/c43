@@ -10,3 +10,6 @@
 # file to commit (one was, in 4bae1e83e).
 *_Diff*.tex
 *_Redline*.tex
+# The page list latexdiff-build.py writes beside a diff or redline PDF, for `changed'.
+*_Diff*.pages
+*_Redline*.pages
