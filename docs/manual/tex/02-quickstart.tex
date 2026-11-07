@@ -297,9 +297,9 @@ presses, for technical reasons. The other keys all do.
 
 \subsection{Undo}\label{sec:undo}
 
-\mcmd{UNDO} (\fcmd{\undo}) reverses
+\cmd{UNDO} (\fcmd{\undo}, or the catalog) reverses
 the last stack operation. The undo buffer is a single step deep; it is
-not a session history. \@\mcmd{UNDO} is most useful when you have just run a long
+not a session history. \@\cmd{UNDO} is most useful when you have just run a long
 calculation that did not produce the expected result and want to back
 up one step before figuring out what went wrong.
 
@@ -326,7 +326,7 @@ row unshifted, middle row \fkey{}-shifted, top row \gkey{}-shifted.}\normalsize
 Menus that hold more than eighteen items spill onto further
 \emph{pages}, navigated with \key{\uparrow} and \key{\downarrow}
 (see the next subsection). Pages are addressed as
-\mmenu{NAME.\textit{p}} where \textit{p} is the page index; the
+\rmenu{NAME.\textit{p}} where \textit{p} is the page index; the
 page number rolls if you cross either end of the menu. The shift
 state (\fkey{}, \gkey{}, or none) is independent of \textit{p}: every page
 carries all three rows.
@@ -428,7 +428,7 @@ Open \fmenu{CAT} to reach the catalogs. There are several:
 \mmenu{FCNS} is your fall-back when you remember the function name
 but not where it is in the menus.
 \item[\mmenu{MENUS}] All soft menus, needed by \gcmd{ASN} to assign
-a soft menu to a soft menu.
+a soft menu to a key or a softkey.
 \item[\mmenu{PROGS}] User programs.
 \item[\mmenu{VARS}] User variables.
 \item[\mmenu{CHARS}] All printable characters, for picking one into
@@ -442,7 +442,7 @@ codepoints and shows what each glyph looks like.
 
 In a catalog, \catArrows\ replace the \menuArrows, \key{\uparrow} and
 \key{\downarrow} move one row at a time. The catalogs are alphabetised,
-press one or two letter keys to directly jump to that letters band.
+press one or two letter keys to directly jump to that letter's band.
 
 \subsection{Two ways to call a function}
 

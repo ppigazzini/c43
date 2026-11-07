@@ -149,11 +149,11 @@ make help                   - List every make command with one line on each
 ## Fonts and characters
 - The style files are in `docs/styles/`, shared with `docs/appnotes/`. `make` finds them through
   `TEXINPUTS`, and finds the calculator's fonts through `C47_FONT_DIR`.
-- A calculator character is typed as itself. `c47glyphs.sty` puts `C47__StandardFont.ttf` behind the text
-  fonts, so a character Latin Modern lacks is taken from the calculator's font. `make sampleC47font`
-  prints a sample of them.
-- `\rsym{X}` sets one character in that font at a matching size. `\rsym{\char"NNNN}` reaches a character
-  Unicode leaves unassigned. Application note AN0032 prints the whole character set.
+- A calculator character is typed as itself. `c47glyphs.sty` puts `C47__ManualFont.ttf`, Latin Modern
+  Math and `C47__StandardFont.ttf` behind the text fonts, in that order, so a character Latin Modern
+  lacks is taken from the first of them that has it. `make sampleC47font` prints a sample of them.
+- `\char"NNNN` reaches a character Unicode leaves unassigned. `\uglyph{X}` sets a character as Unicode
+  draws it, never the calculator's glyph. Application note AN0032 prints the whole character set.
 
 ## A build that passed
 - A clean build ends with no LaTeX error, no `Missing character` line and no unresolved reference.

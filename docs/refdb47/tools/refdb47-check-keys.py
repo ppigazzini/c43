@@ -158,11 +158,13 @@ _TEX_TO_LEGEND = {
     r"\times":            "×",
     r"\div":              "÷",
     r"\Sigma":            "Σ",
+    r"\Delta":            "Δ",
     r"\alpha":            "α",
     r"\pi":               "π",
     r"\odot":             "⊚",
     r"\to":               "→",
     r"\#":                "#",
+    r"\%":                "%",
 }
 
 # Superscripts the manual sets in maths mode. `y$^x$` is the same key as
