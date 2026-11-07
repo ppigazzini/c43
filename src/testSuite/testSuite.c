@@ -3421,6 +3421,7 @@ void covMvarKey(uint16_t which) {
 }
 
 extern uint16_t scrollColumn;
+extern uint16_t scrollRow;
 
 static uint16_t covMatrixEditorColumns(void) {
   // showRealMatrix() displays a column vector transposed.
@@ -3429,16 +3430,54 @@ static uint16_t covMatrixEditorColumns(void) {
   return (cols == 1 && rows > 1) ? rows : cols;
 }
 
+/**
+ * Displays the editor on a copy of the elements followed by MATRIX_MAX_ROWS - MATRIX_MAX_ROWS_ON_STACK rows, zero and then wide, and compares the two screens.
+ */
+static bool_t covMatrixEditorScreenUnchangedPastLastRow(void) {
+  const uint32_t realsPerElement = (getRegisterDataType(matrixIndex) == dtReal34Matrix) ? 1 : 2;
+  const uint32_t reals = openMatrixMIMPointer.header.matrixRows * openMatrixMIMPointer.header.matrixColumns * realsPerElement;
+  const uint32_t pastEnd = (MATRIX_MAX_ROWS - MATRIX_MAX_ROWS_ON_STACK) * openMatrixMIMPointer.header.matrixColumns * realsPerElement;
+  const size_t frameSize = SCREEN_HEIGHT * (SCREEN_WIDTH / 8 + 2);
+  real34_t *elements = openMatrixMIMPointer.realMatrix.matrixElements;
+  real34_t *copy = allocC47Blocks((reals + pastEnd) * REAL34_SIZE_IN_BLOCKS);
+  uint8_t *frame = malloc(frameSize);
+  real34_t wide;
+  bool_t same;
+
+  stringToReal34("1.234567890123456E+300", &wide);
+  memcpy(copy, elements, reals * REAL34_SIZE_IN_BYTES);
+  for(uint32_t i = 0; i < pastEnd; i++) {
+    real34SetZero(copy + reals + i);
+  }
+  openMatrixMIMPointer.realMatrix.matrixElements = copy;
+  lcd_fill_rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
+  showMatrixEditor();
+  memcpy(frame, lcd_buffer, frameSize);
+
+  for(uint32_t i = 0; i < pastEnd; i++) {
+    real34Copy(&wide, copy + reals + i);
+  }
+  lcd_fill_rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
+  showMatrixEditor();
+  same = (memcmp(frame, lcd_buffer, frameSize) == 0);
+
+  openMatrixMIMPointer.realMatrix.matrixElements = elements;
+  freeC47Blocks(copy, (reals + pastEnd) * REAL34_SIZE_IN_BLOCKS);
+  free(frame);
+  return same;
+}
+
 void covMatrixEditorScroll(uint16_t which) {
   // which is SNN: NN down-arrow presses, S what is reported - 0 scrolled, 1 the offset
   // after M.COL+1 widens to two columns, 2 whether it is past the widened matrix, 3 the
   // offset when widened to the offset itself, 4 whether that made the two equal.
+  // 5 whether the screen stays the same across values past the last row, 6 the row offset after two up-arrow presses and DELR.
   const uint16_t select  = which / 100;
   const uint16_t presses = which % 100;
   uint16_t offset;
   int32_t reported;
 
-  if(select > 4 || presses > 20 || (getRegisterDataType(REGISTER_X) != dtReal34Matrix && getRegisterDataType(REGISTER_X) != dtComplex34Matrix)) {
+  if(select > 6 || presses > 20 || (getRegisterDataType(REGISTER_X) != dtReal34Matrix && getRegisterDataType(REGISTER_X) != dtComplex34Matrix)) {
     printf("\nUnknown matrix editor scroll selector: %u\n", which);
     abortTest();
     return;
@@ -3458,6 +3497,16 @@ void covMatrixEditorScroll(uint16_t which) {
 
   if(select == 0) {
     reported = (offset > 0) ? 1 : 0;
+  }
+  else if(select == 5) {
+    reported = covMatrixEditorScreenUnchangedPastLastRow() ? 1 : 0;
+  }
+  else if(select == 6) {
+    addItemToBuffer(ITM_UP_ARROW);
+    addItemToBuffer(ITM_UP_ARROW);
+    fnDelRow(NOPARAM);
+    showMatrixEditor();
+    reported = scrollRow;
   }
   else if(select >= 3 && offset < 2) {
     printf("\nThe presses left an offset of %u, which no reshape can make the column count equal\n", offset);
