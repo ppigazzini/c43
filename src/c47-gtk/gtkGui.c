@@ -364,6 +364,9 @@ static int16_t _keyCodeFromGdkKey(uint32_t gdkKey);
 
     if(key == keyCode && condition1) {
       printf("       shortCutCommand: \n");
+      if(temporaryInformation == TI_WHO && (itemForRunFunction < 0 || keyForBtnClicked[0] == '-')) {
+        closeShowMenu();                 // no key press follows, so btnPressed does not close the WHO screen
+      }
       temporaryInformation = TI_NO_INFO;
 
       //Handle clean NIM if needed and if allowed
