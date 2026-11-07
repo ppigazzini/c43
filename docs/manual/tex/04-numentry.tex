@@ -332,7 +332,7 @@ The R47 distinguishes three numeric flavours of time:
 \item an \emph{HMS-encoded} number: $8.30$ means \enquote{eight hours, thirty
 minutes}: the integer part is hours, the first two decimals are
 minutes, the rest are seconds. This format works with the legacy HP-41
-conversion functions \cmd{HR{\rightarrow}HMS} and \cmd{HMS{\rightarrow}HR} found in
+conversion functions \mcmd{HR{\rightarrow}} and \mcmd{HMS{\rightarrow}} found in
 \fmenu{CONV} \mmenu{Misc:};
 \item a \emph{time tag} on the stack: a value of type \texttt{3}
 displayed as \screenRes{8:30:00}.
@@ -354,8 +354,8 @@ The conversion verbs are summarised in Table~\ref{tab:time-conv}.
 \cmd{.ms}       & on a closed real & \emph{Decimal hour} {\to} time tag. So \texttt{8.5} \cmd{.ms} gives \texttt{8:30:00} (eight and a half hours). \\
 \cmd{.ms$^{-1}$} & in \gmenu{CLK} menu & The inverse: converts an HMS-encoded number to decimal hours. \\
 \gcmd{.d} & on a time tag & Strips the tag and returns the decimal-hour value. \\
-\cmd{HR{\rightarrow}HMS} & \lmenu{Misc:} & legacy HP-41 form, decimal {\to} HMS-encoded. \\
-\cmd{HMS{\rightarrow}HR} & \lmenu{Misc:} & legacy HP-41 form, HMS-encoded {\to} decimal. \\
+\cmd{HR{\rightarrow}} & \lmenu{Misc:} & legacy HP-41 form, decimal {\to} HMS-encoded. \\
+\cmd{HMS{\rightarrow}} & \lmenu{Misc:} & legacy HP-41 form, HMS-encoded {\to} decimal. \\
 \bottomrule
 \end{tabular}
 \end{table}
