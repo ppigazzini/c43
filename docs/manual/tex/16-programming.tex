@@ -1114,6 +1114,11 @@ want \enquote{solve for whichever softkey the user just touched}.
 
 \section{Catalog of programmable commands}
 
+A command that is in no menu, such as \cmd{CLD}, is entered from the
+catalog: in program entry open \mmenu{FCNS}\mviap{\fmenu{CAT}}{F1}, type
+its first two letters (\keysIn{C L} for \cmd{CLD}) and pick it with its
+softkey, as Chapter~\ref{ch:quickstart} describes for catalogs.
+
 Most catalog functions are programmable. A few are explicitly
 non-programmable (e.g.\ \cmd{KEYMAP} browser, \cmd{REGS} browser,
 \cmd{FLGS} browser, the \cmd{HOME}/\cmd{MyMenu} editors). When you
@@ -1231,8 +1236,8 @@ stats-extension programs:
 \item the \cmdi{AVIEW}{AVIEW\,'reg'} variant takes a register and uses
 its alpha contents as the display template, so the label set is
 authored once (the local register \texttt{R.00}) and re-used at
-display time, a R47 extension over HP-42S's plain
-\cmd{AVIEW};
+display time; the HP-42S \cmd{AVIEW} takes no register,
+the R47 one always does;
 \item the guard \cmdi{x> ?}{x> ?\,1.} branches to the regression body only
 when at least two data points are present; otherwise \cmdi{ERR}{ERR\,24}
 is raised explicitly (the firmware's own \enquote{Invalid input data
@@ -1251,7 +1256,8 @@ about-to-execute step at the top of the screen.
 for showing intermediate values.
 \item \cmdi{VIEW}{VIEW\,reg} displays the contents of a register without
 disturbing the stack.
-\item \cmd{AVIEW} displays the alpha buffer.
+\item \cmdi{AVIEW}{AVIEW\,reg} displays the text in a register; the R47
+has no alpha buffer.
 \item \cmd{LSTERR\#} returns the last error code.  In rejig
 listings this verb appears as \texttt{LSTERR\#}, the rejig
 pretty-print form for \enquote{recall last error code}. (Up to rejig 0.29
