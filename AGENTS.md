@@ -228,11 +228,27 @@ that file, and a run driven from a memory of it produces a result nobody can tru
 
 ## 12. Git and the merge request history
 
-- **The commits a merge request opens with are the commits it merges with.** The reviewer reads one history from the first reading to the last, and a correction
-  belongs in the commit that needs it rather than in a commit of its own.
-- **A correction made during review is pushed as a fixup commit**, `git commit --fixup=<sha>` against the commit being corrected. The branch is not force pushed
-  while a review is open, so the next reading covers only what changed since the last one, and the reading already done still applies.
-- **The fixups are folded in before the merge**, with `git rebase --autosquash <base>`, which puts each one into the commit it names and leaves the authored commits
-  and their notes as they are. Report in the merge request that it is done, and give the new head.
+- **Commits are not rewritten until the reviewer approves the merge request, and then only to fold in the fixups.** Commits are added during review, and the reviewer
+  reads one history from the first reading to the last. A correction to a commit belongs in that commit, and a new decision is a commit of its own.
+- **The kind of commit follows from what the correction is.** The test is whether the original commit would have been written so, had the point been known then.
+
+| The correction | Commit with |
+|---|---|
+| A fault in a commit's content, and its subject and note are still true | `git commit --fixup=<sha>` |
+| A change that makes the commit's subject or note untrue | `git commit --fixup=amend:<sha>`, with the corrected subject and note |
+| The subject or note alone is wrong | `git commit --fixup=reword:<sha>` |
+| A new decision, a change of approach, a correction across several commits, an adaptation to a newer target branch | an ordinary commit with its own subject and note |
+| A whole commit is withdrawn | an ordinary commit that undoes it, with its own subject and the reason in the note; never `git revert` |
+
+- **A merge request with a fixup, amend or reword commit is marked draft** from the push of the first one until they are folded in. The draft mark blocks the merge,
+  and review continues on a draft as before.
+- **The branch is not force pushed, and the target branch is not merged into it, while a review is open.** The next reading then covers only what changed since the
+  last one, and the reading already done still applies. A merge of the target branch makes the fold-in recreate that merge, conflicts included.
+- **The author folds the fixups in once the reviewer approves**, with `git rebase --autosquash --rebase-merges --keep-base <target>`, where `<target>` is the merge
+  request's target branch as fetched, such as `upstream/master`. The branch keeps its base, and a merge commit in it is recreated. Git before 2.44 needs `-i` as
+  well. Then `git push --force-with-lease`, the one force push this section permits. Check that the merge request's comparison with the previous version shows no
+  change, state so in the merge request, and mark it ready.
+- **An owner folds them in before the merge where the author has not**, on the merge request branch, when the author allowed commits from members who can merge.
+  The target branch is never rewritten after a merge: a fixup that reaches it stays there.
 - **Never replace a commit with a new one.** Dropping a commit and pushing a fresh one in its place discards the reading already done against it, and the merge
   request then shows a diff nobody has looked at.
