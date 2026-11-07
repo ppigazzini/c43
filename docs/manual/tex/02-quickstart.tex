@@ -108,7 +108,7 @@ press; right of it is the stack afterwards: annotation, not
 keystrokes. The notation is introduced properly in
 \autoref{sec:trace-notation}.)}}
 
-\begin{rpntrace}[num]{evaluate (12 + (6*4 - 4)) / 8, result: \screenRes{4}}
+\begin{rpntrace}[num]{evaluate (12 + (6*4 - 4)) / 8, result: \screenNum{4}}
 6      &    &  &  &  & (in NIM) \\
 ENTER  & 6  &  &  &  \\
 4 ×    & 24 &  &  &  \\
@@ -150,7 +150,7 @@ the percentage, \fcmd{\%} returns \X\,\% of \Y\ \emph{and keeps \Y\ on
 the stack} (so that you can immediately add the percentage back, for
 example to calculate a sales tax-inclusive price):
 
-\begin{rpntrace}[num]{add 19\% to 200, result: \screenRes{238}}
+\begin{rpntrace}[num]{add 19\% to 200, result: \screenNum{238}}
 CLSTK &     &     &  &  & from a clear stack \\
 200   &     &     &  &  & (in NIM) \\
 ENTER & 200 &     &  &  \\
@@ -441,8 +441,13 @@ codepoints and shows what each glyph looks like.
 \subsection{Arrow navigation}
 
 In a catalog, \catArrows\ replace the \menuArrows, \key{\uparrow} and
-\key{\downarrow} move one row at a time. The catalogs are alphabetised,
-press one or two letter keys to directly jump to that letter's band.
+\key{\downarrow} move one row at a time. The catalogs are alphabetised:
+type the first one or two letters of a name, without the alpha shift, and
+the catalog jumps to the first entry at or after them. The letters appear
+in the status bar. Only the first two letters are used for the search;
+3~seconds after the last press the search input resets, and you can type 2 letters again.
+Pick the primary softkey, or \fkey{} or \gkey{} for the second
+or third row; \key{\leftarrow} leaves the catalog.
 
 \subsection{Two ways to call a function}
 
