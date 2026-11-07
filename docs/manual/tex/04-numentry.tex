@@ -107,7 +107,7 @@ The R47 supports six numeric display modes, all configured from the
 \toprule
 \textbf{Format} & \textbf{Description} \\
 \midrule
-\cmd{ALL} & Show as many digits as fit. A number below $10^{-n}$, or too large for the line, is shown with a power of ten, in SCI form, or in ENG form with \rbcmd[s]{ENGOVR}; with $n=0$ only when digits would be lost. The default is ALL~3, so 0.001 stays as it is and 0.0005 becomes $5\times10^{-4}$. With \cbflag[s]{TRL0} set, the default, zeros fill the line to indicate the presence of non-zero digits smaller than display precision setting $n$. \\
+\cmd{ALL} & Show as many digits as fit. A number below $10^{-n}$, or too large for the line, is shown with a power of ten, in SCI form, or in ENG form with \rbcmd[s]{ENGOVR}; with $n=0$ only when digits would be lost. The default is ALL~3, so 0.001 stays as it is and 0.0005 becomes $5\times10^{-4}$. With \cbflag[s]{TRL0} set, the default, zeros fill the line to indicate the presence of non-zero digits smaller than the display precision. \\
 \cmd{FIX} & Fixed point with $n$ decimals after the radix. \\
 \cmd{SCI} & Scientific, $n+1$ significant digits. \\
 \cmd{ENG} & Engineering: scientific with the exponent always a multiple of 3.\label{disp:eng} \\
@@ -152,7 +152,7 @@ widely. \mcmd{ENG} is nice for electronics ($\mu$F, mA, k$\Omega$,
 \dots).
 \item \srbcmd{SIG} is similar to ALL but SIG restricts the digit count whereas ALL fills the line with all the digits that can fit;
 SIG is useful when you want a concise display but worry that FIX will
-suppress important small digits in tiny numbers. SIG with \cbflag[s]{TRL0} clear, produces all integer digits, and will only add decimals to have a total of $n+1$ significant digits.      
+suppress important small digits in tiny numbers. SIG with \cbflag[c]{TRL0} clear produces all integer digits, and will only add decimals to have a total of $n+1$ significant digits.
 \item \srbcmd{UNIT} is engineering notation written with SI prefixes
 instead of powers of ten: \texttt{2.7\,k} instead of \texttt{2.7$\times$10$^{3}$}.
 \end{itemize}

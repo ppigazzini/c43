@@ -345,8 +345,8 @@ decade.
 
 \begin{tip}
 You can switch back and forth at will between \rbcmd{SSIZE4}
-and \rbcmd[s]{SSIZE8}. Switching either does not change the content of \regs{A}--\regs{D}
-; it changes whether or not the stack writes to them. At \rbcmd[s]{SSIZE4} they are
+and \rbcmd[s]{SSIZE8}. Switching does not change the content of \regs{A}--\regs{D};
+it changes whether or not the stack writes to them. At \rbcmd[s]{SSIZE4} they are
 ordinary lettered registers and keep their contents until you store
 something else there. At \rbcmd[s]{SSIZE8} they are the top of the stack,
 so the next roll or lift will overwrite them. The visible stack is
