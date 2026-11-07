@@ -103,20 +103,21 @@ large operands the difference is noticeable but seldom prohibitive.
 The R47 supports six numeric display modes, all configured from the
 \fmenu{DISP} menu:
 
-\begin{tabularx}{\textwidth}{llX}
+\begin{tabularx}{\textwidth}{lX}
 \toprule
-\textbf{Setting} & \textbf{Cmd} & \textbf{Description} \\
+\textbf{Format} & \textbf{Description} \\
 \midrule
-ALL  & \cmd{ALL}  & Show all available digits, up to a maximum of $n$ trailing zeros. The default; very forgiving. With \cbflag[s]{TRL0} set, the default, zeros fill the line when a value has more digits than fit. \\
-FIX  & \cmd{FIX}  & Fixed point with $n$ decimals after the radix. \\
-SCI  & \cmd{SCI}  & Scientific, $n+1$ significant digits. \\
-ENG  & \cmd{ENG}  & Engineering: scientific with the exponent always a multiple of 3.\label{disp:eng} \\
-SIG  & \cmd{SIG}  & Significant digits, falling back to SCI/ENG when trailing zeros become awkward. \\
-UNIT & \cmd{UNIT} & SI-prefix notation (k, M, G, m, $\mu$, n, $\ldots$). With \cbflag[s]{1024⒏} \set, use binary (kibi/mebi/$\ldots$) prefixes; long-integer values are flagged with the prefix {\zz}:. \\
+\cmd{ALL} & Show as many digits as fit. A number below $10^{-n}$, or too large for the line, is shown with a power of ten, in SCI form, or in ENG form with \rbcmd[s]{ENGOVR}; with $n=0$ only when digits would be lost. The default is ALL~3, so 0.001 stays as it is and 0.0005 becomes $5\times10^{-4}$. With \cbflag[s]{TRL0} set, the default, a value rounded to fit the line keeps the zeros at its end. \\
+\cmd{FIX} & Fixed point with $n$ decimals after the radix. \\
+\cmd{SCI} & Scientific, $n+1$ significant digits. \\
+\cmd{ENG} & Engineering: scientific with the exponent always a multiple of 3.\label{disp:eng} \\
+\cmd{SIG} & Significant digits, falling back to SCI/ENG when trailing zeros become awkward. \\
+\cmd{UNIT} & SI-prefix notation (k, M, G, m, $\mu$, n, $\ldots$). With \cbflag[s]{1024⒏} \set, use binary (kibi/mebi/$\ldots$) prefixes; long-integer values are flagged with the prefix {\zz}:. \\
 \bottomrule
 \end{tabularx}
 
-\gmenu{INFO} \cmd{DF\#} extracts the display format to \X, \mcmd{DF} restores it.
+On the third page of \gmenu{INFO}, \mcmd{DF\#} (\key{F3}) extracts the display
+format to \X, and \mcmd{DF} (\fkey{} \key{F3}) restores it.
 
 The number of digits is set by \scmd{DSP} (or the menu shortcuts in
 \fmenu{DISP}). Independently, \scmd{SDIGS} sets the number of
@@ -139,8 +140,11 @@ Some rough guidance:
 \begin{itemize}[leftmargin=*,nosep]
 \item \srbcmd[3]{ALL} is the safe default. It shows as many digits as fit.
 With \cbflag[s]{TRL0} set, the default, a value with more digits than
-fit fills the line with zeros. The zeros mark stored digits beyond the
-last one shown. With \cbflag[c]{TRL0} clear, they are dropped.
+fit is rounded to the line and keeps the zeros at its end:
+$1+10^{-30}$ shows as \screenRes{1.000\,000\,000\,000\,000\,000\,0}, so
+the zeros tell you the value is not exactly 1. With \cbflag[c]{TRL0}
+clear, it shows as \screenRes{1.}, the same as an exact 1. A value that
+fits, such as 0.25, shows the same either way.
 \item \srbcmd{FIX} pins the number of decimals: good for currency
 ($n=2$) or engineering quantities measured in fixed units.
 \item \srbcmd{SCI} or \srbcmd{ENG} are best when the magnitude varies
