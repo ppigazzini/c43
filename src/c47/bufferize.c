@@ -945,6 +945,20 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     return *integerDigits + (*number == 'e' ? atoi(number + 1) : 0);
   }
 
+  static char *nimDmsDigit(char *text, char digit, int16_t count, bool_t radixMark) {  // the count-th D.MS digit after the degree mark, then the minute mark after the second digit and, with radixMark, the radix mark after the fourth
+    *(text++) = digit;
+    if(count == 2) {
+      text = stringCopy(text, STD_RIGHT_SINGLE_QUOTE);
+    }
+    else if(count == 4 && radixMark) {
+      *(text++) = RADIX34_MARK_STRING[0];
+      if(RADIX34_MARK_STRING[1] != 1) {  // a radix mark of two bytes
+        *(text++) = RADIX34_MARK_STRING[1];
+      }
+    }
+    return text;
+  }
+
   const char *nimDmsMark(void) {  // the marks after the cursor in a D.MS entry: all three with no radix mark, minutes and seconds until two digits follow it, then seconds
     const char *marks = STD_DEGREE STD_RIGHT_SINGLE_QUOTE STD_RIGHT_DOUBLE_QUOTE;
     if(nimNumberPart == NP_INT_10 || nimNumberPart == NP_COMPLEX_INT_PART) {
@@ -959,16 +973,7 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
       int16_t shown = 0;
       char *t = stringCopy(tail, STD_DEGREE);
       for(int16_t i = degrees; i < count && (shown < 4 || i >= 0); i++, shown++) {  // the zeros the exponent puts in front fill the minutes and seconds only
-        *(t++) = (i < 0 ? '0' : digits[i]);
-        if(shown == 1) {
-          t = stringCopy(t, STD_RIGHT_SINGLE_QUOTE);
-        }
-        else if(shown == 3 && i + 1 < count && i + 1 >= 0) {
-          *(t++) = RADIX34_MARK_STRING[0];
-          if(RADIX34_MARK_STRING[1] != 1) {  // a radix mark of two bytes
-            *(t++) = RADIX34_MARK_STRING[1];
-          }
-        }
+        t = nimDmsDigit(t, (i < 0 ? '0' : digits[i]), shown + 1, i + 1 < count && i + 1 >= 0);  // the radix mark only when a digit follows it
       }
       if(shown == 1 || shown == 3) {  // a lone digit is the tens of the minutes or of the seconds
         *(t++) = '0';
@@ -2461,15 +2466,7 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
         #if defined(OPTION_DRG_CFG)
           if(dms) {
             if(buffer[source] != '/') {  // a later bar is no D.MS digit
-              displayBuffer[dest++] = buffer[source];
-              dmsDigits++;
-              if(dmsDigits == 2) {
-                strcpy(displayBuffer + dest, STD_RIGHT_SINGLE_QUOTE);
-                dest += 2;
-              }
-              else if(dmsDigits == 4) {
-                displayBuffer[dest++] = '.';
-              }
+              dest = nimDmsDigit(displayBuffer + dest, buffer[source], ++dmsDigits, true) - displayBuffer;
             }
             continue;
           }
