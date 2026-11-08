@@ -88,7 +88,8 @@ Special case (PMT $= 0$): $N = \ln(-FV/PV)\,/\,\ln(1+i_p)$.\\
 Special case ($i_p \approx 0$): $N = -(PV + FV)/\text{PMT}$.
 
 For \vr{I\%/a} the calculator iterates on $i_p$ via Equation~(1) (a
-39-digit Newton--Raphson with Brent fallback in current firmware), then
+Brent solver with Newton--Raphson steps, at 51 digits; 39 on the original
+DM42), then
 converts back:
 \[
 \text{\vr{I\%/a}} \;=\;
@@ -357,15 +358,15 @@ required payment changes slightly.
 
 \section{Cash flow problems}
 
-\begin{c47box}
-The \menu{CASHFL} menu (reachable from the parent statistics menu
-in the firmware) is a reserved placeholder in current C47/R47:
+\begin{note}
+The \menu{CASHFL} menu (in \menu{FIN}, beside \menu{TVM}) is a
+reserved placeholder in current C47/R47:
 the menu node exists, but its item list is empty and the
 \cmd{CASHFL} verb itself is marked
-\texttt{itemToBeCoded}\footnote{Verified against the c43 master
-HEAD \texttt{0a6761300} (2026-05-18): \texttt{menu\_CASHFL[] =
-\{ \}} in \texttt{src/c47/softmenus.c:955}, and the CASHFL row in
-\file{src/c47/items.c} carries \texttt{itemToBeCoded}.}.
+\texttt{itemToBeCoded}\footnote{Verified against the release
+00.109.05.00b2 (\texttt{4b11ea3e0}): \texttt{menu\_CASHFL[] =
+\{ \}} in \texttt{src/c47/softmenus.c:1081}, and the CASHFL row in
+\file{src/c47/items.c:5021} carries \texttt{itemToBeCoded}.}.
 Net-present-value, internal-rate-of-return and modified-IRR verbs
 (\cmd{NPV} / \cmd{IRR} / \cmd{MIRR}) do not exist in the current
 firmware. Until \menu{CASHFL} is populated, irregular cash-flow
@@ -374,7 +375,7 @@ problems, e.g.\ the HP\,10bII+ tutorial Examples 8--10
 register-stored sequence of cash flows for present-value sums,
 and the level-payment TVM machinery (this chapter) for everything
 that fits the constant-payment model.
-\end{c47box}
+\end{note}
 
 \section{TVM clearing}
 

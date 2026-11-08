@@ -9,59 +9,74 @@ four different ways to do it. The example is taken from
 
 \section{The example}
 
-\begin{itemize}[nosep]
-\item $0.5 + 0.75\ii$ (rectangular)
-\item $1.5\,\measuredangle\,30^\circ$ (polar, degrees)
-\item $2\,\measuredangle\,\pi/4$ (polar, radians)
-\end{itemize}
+\begin{rpntrace}[dense]{add three complex numbers, result: \screenNum{4.338∡0.737ʳ}}
+0.5+0.75i & 0.500+0.750i  &                &              & & rectangular \\
+1.5∡30°   & 1.500∡30.000° & 0.500+0.750i   &              & & polar, degrees \\
+2∡π/4     & 2.000∡0.785ʳ  & 1.500∡30.000°  & 0.500+0.750i & & polar, radians \\
++         & 3.471∡0.673ʳ  & 0.500+0.750i   &              & \\
++         & 4.338∡0.737ʳ  &                &              &
+\end{rpntrace}
 
-The expected sum, displayed in rectangular form, is roughly
-\shows{3.213 + 2.914\ii}; in polar with degrees, roughly
-$4.338\,\measuredangle\,42.206^\circ$; in polar with radians, roughly
-$4.338\,\measuredangle\,0.737\,\mathrm{rad}$.
+\noindent The input column holds the three numbers, not keystrokes:
+how to key them is what the four methods below differ in. The values
+are as the display gives them with \srbcmd[3]{FIX} after Method~1,
+each number in the form it was entered in. The sum is \shows{3.213 + 2.914\ii} in
+rectangular form, $4.338\,\measuredangle\,42.206^\circ$ in polar with
+degrees and $4.338\,\measuredangle\,0.737\,\mathrm{rad}$ in polar with
+radians.
 
 There are at least four routes to the same answer. They are all
 equivalent: the choice is a matter of personal style.
 
-\section{Method 1: via the mode settings in the \menu{TRG} and \menu{CPX} menus}
+\section{Method 1: via the mode settings in the \gmenu{TRG} and \gmenu{CPX} menus}
 
 Set the calculator mode to match the format of the number you are
 about to enter, then assemble with \fcmd{COMPLEX}.
 
 \begin{keyseq}
 \begin{enumerate}[leftmargin=*,nosep]
-\item \gmenu{CPX}, set \mcmd{RECT}; \gmenu{TRG}, set \mcmd{DEG}.
-\item 0.5 \key{ENTER} 0.75 \fcmd{COMPLEX}\\
-{\to} rectangular complex $0.5 + 0.75\ii$ on the stack.
+\item \gmenu{CPX}, set \mcmd{RECT}; \gmenu{TRG}, set \mcmd{DEG}, so
+that ADM is degrees when the second number is entered.
+\item \keysIn{0.5 \pcmd{ENTER} 0.75 \fcmd{COMPLEX}} gives
+\screenRes{0.500+0.750\ii}.
 \item \gmenu{CPX}, set \mcmd{POLAR}.
-\item 1.5 \key{ENTER} 30 \fcmd{COMPLEX}\\
-{\to} polar complex $1.5\,\measuredangle\,30^\circ$ below the first.
-\item Switch ADM to radians (\cmd{RAD}).
-\item 2 \fcmd{\pi} 4 \key{$\div$} \fcmd{COMPLEX}\\
-{\to} polar complex $2\,\measuredangle\,\pi/4$ below the others.
-\item \key{$+$} twice to sum.
+\item \keysIn{1.5 \pcmd{ENTER} 30 \fcmd{COMPLEX}} gives
+\screenRes{1.500∡30.000°}.
+\item Switch ADM to radians (\rbcmd[s]{RAD}).
+\item \keysIn{2 \fcmd{\pi} 4 \pcmd{÷} \fcmd{COMPLEX}} gives
+\screenRes{2.000∡0.785ʳ}.
+\item \pcmd{+} twice to sum, which gives
+\screenRes{4.338∡0.737ʳ}.
 \end{enumerate}
 \end{keyseq}
 
+\noindent Before the sum, the three values are in \Z, \Y\ and \X,
+each in the form it was entered in: changing \mcmd{POLAR} or the ADM
+does not change a number already on the stack.
+
 You will end up with a polar-radian display because the third operand
-was polar-radian. To re-cast the result, use \cmd{{\toAngle}DEG}
-(or \cmd{{\rightarrow}RECT}).
+was polar-radian. \@\mcmd{{\toAngle}DEG} in \gmenu{TRG} converts the
+angle to degrees and keeps the polar form, giving
+\screenRes{4.338∡42.206°}; \pcmd{DRG} pressed twice gets there as well,
+from radians through grads to degrees. \gcmd{→R} converts the number to
+rectangular form, giving \screenRes{3.213+2.914\ii}.
 
-\section{Method 2: via the \menu{TRG} menu}
+\section{Method 2: via the \gmenu{TRG} menu}
 
-\menu{TRG} provides the conversion verbs without leaving the
+\gmenu{TRG} provides the conversion verbs without leaving the
 calculator's current mode. Particularly useful with mixed-format input:
 
 \begin{keyseq}
 \begin{enumerate}[leftmargin=*,nosep]
 \item in \gmenu{CPX}, select rectangular mode using \gkey{F5}
-\item in \gmenu{TRG}, locate \cmd{{\rightarrow}R}, \cmd{{\toAngle}DEG},
-\cmd{{\toAngle}RAD}, \cmd{{\toAngle}MUL\pi} (all in \menu{TRG});
-\item 0.5 \key{ENTER} 0.75 \fcmd{COMPLEX}.
-\item 1.5 \key{ENTER} 30 \mcmd{{\toAngle}DEG} \fcmd{COMPLEX}.
-\item 2 \key{ENTER} .25 \mcmd{{\toAngle}MUL\pi} \fcmd{COMPLEX}.
-\item \key{$+$} twice to sum.
-\item Convert with \cmd{{\toAngle}DEG}, \cmd{{\rightarrow}RECT} as desired.
+\item in \gmenu{TRG}, locate \mcmd{{\rightarrow}R}, \mcmd{{\toAngle}DEG},
+\mcmd{{\toAngle}RAD}, \mcmd{{\toAngle}MUL\pi};
+\item \keysIn{0.5 \pcmd{ENTER} 0.75 \fcmd{COMPLEX}}.
+\item \keysIn{1.5 \pcmd{ENTER} 30 \mcmd{{\toAngle}DEG} \fcmd{COMPLEX}}.
+\item \keysIn{2 \pcmd{ENTER} .25 \mcmd{{\toAngle}MUL\pi} \fcmd{COMPLEX}}.
+\item \pcmd{+} twice to sum, which gives \screenRes{4.338∡0.234ⱦ}.
+\item Convert as desired: \mcmd{{\toAngle}DEG} for the angle in degrees,
+\gcmd{→R} for the rectangular form.
 \end{enumerate}
 \end{keyseq}
 
@@ -70,8 +85,8 @@ It is worth knowing which of the two things
 to a bare real it attaches a unit and leaves the number alone, which is
 the use above. Applied to a value that already carries an angle tag it
 \emph{converts}: a $\theta$ tagged as $0.25$ radians becomes
-$0.0796\,\pi$. The same holds for \cmd{{\toAngle}DEG} and
-\cmd{{\toAngle}RAD}.
+$0.0796\,\pi$. The same holds for \mcmd{{\toAngle}DEG} and
+\mcmd{{\toAngle}RAD}.
 
 The last complex entry step is interesting: because the angle is tagged as a
 multiple of \pi, the constructor honours the tag regardless of the
@@ -87,36 +102,41 @@ keys and softkey labels are drawn.
 
 \begin{keyseq}
 \begin{enumerate}[leftmargin=*,nosep]
-\item 0.5 \fcmd{\ii} 0.75 \key{ENTER}.
-\item 1.5 \fcmd{\ii⊚} 30 \key{ENTER}, with the angular mode set to
-\cmd{DEG}.
-\item 2 \fcmd{\ii⊚} .25 \key{ENTER}, with the angular mode set to
-\cmd{MUL\pi}.
-\item \key{$+$} twice to sum.
+\item \keysIn{0.5 \fcmd{\ii} 0.75 \pcmd{ENTER}}.
+\item \keysIn{1.5 \fcmd{\ii⊚} 30 \pcmd{ENTER}}, with the angular mode set to
+\rbcmd[s]{DEG}.
+\item \keysIn{2 \fcmd{\ii⊚} .25 \pcmd{ENTER}}, with the angular mode set to
+\rbcmd[s]{MUL\pi}.
+\item \pcmd{+} twice to sum.
 \end{enumerate}
 \end{keyseq}
 
-\section{Method 4: a custom \cmd{MyMenu}}
+\section{Method 4: a custom \mmenu{MyMenu}}
 
-The most pragmatic answer: pin the six functions you actually use to
-\cmd{MyMenu} once and never hunt them again.
+The most pragmatic answer: put the six functions Method~1 uses on one
+row of \mmenu{MyMenu} once, so that its steps need neither \gmenu{CPX}
+nor \gmenu{TRG}.
 
 \begin{keyseq}
 \begin{enumerate}[leftmargin=*,nosep]
-\item Make sure \cmd{MyMenu} is open (\key{EXIT} repeatedly, or
-long-press \gkey{} if \flag{KEY.LP} is set).
+\item Make sure \mmenu{MyMenu} is open (\pcmd{EXIT} repeatedly, or on
+the R47 long-press \gkey{} if \cbflag[s]{KEY.LP} is \set).
 \item \gcmd{ASN}, navigate to or spell each of \cmd{DEG}, \cmd{RAD},
-\cmd{RECT}, \cmd{POLAR}, \pi, \cmd{COMPLEX}, and assign each to one
-of \key{F1}--\key{F6}.
-\item \cmd{SAVEAUT} so the menu survives a reset.
+\cmd{RECT}, \cmd{POLAR}, \cmd{\pi}, \cmd{COMPLEX}, and assign them to
+\key{F1}--\key{F6}, in place of the functions there by default.
+\item \mcmd{SAVEAUT} so the menu survives a reset.
 \end{enumerate}
 \end{keyseq}
 
-Now the entire exercise is six softkey presses plus number entry.
+Method~1 is then eight presses of these softkeys (\mcmd{RECT},
+\mcmd{DEG}, \mcmd{COMPLEX}, \mcmd{POLAR}, \mcmd{COMPLEX}, \mcmd{RAD},
+\mcmd{\pi}, \mcmd{COMPLEX}) plus the number entry, \pcmd{ENTER},
+\pcmd{÷} and \pcmd{+}, with no menu change. \cmd{\pi} and \cmd{COMPLEX} are f-shifted keys
+as well; on the row they save the \fkey{} press.
 
 \section{Common complex operations}
 
-Once the value is on the stack, the \menu{CPX} menu (\gmenu{CPX}) provides:
+Once the value is on the stack, the \gmenu{CPX} menu provides:
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
@@ -130,7 +150,7 @@ Once the value is on the stack, the \menu{CPX} menu (\gmenu{CPX}) provides:
 \cmd{Re{\swap}Im} & swap real and imaginary parts \\
 \cmd{{\rightarrow}RECT}, \cmd{{\rightarrow}POLAR} & switch display format \\
 \cmds{C{\rightarrow}R}{\CC{\rightarrow}\RR}    & strip imaginary part if zero \\
-\cmd{Re$=$0?}, \cmd{Im$=$0?}, \cmd{Re$\neq$0?}, \cmd{Im$\neq$0?} & component tests (in \menu{TEST} menu) \\
+\cmd{Re$=$0?}, \cmd{Im$=$0?}, \cmd{Re$\neq$0?}, \cmd{Im$\neq$0?} & component tests (in \mmenu{TEST} menu) \\
 \bottomrule
 \end{tabularx}
 
@@ -145,7 +165,7 @@ numbers, no conversion needed.
 
 \section{Complex roots: more than one}
 
-\mcmd{\sqrtX} on a complex returns the principal square root. For
+\pcmd{\sqrtX} on a complex returns the principal square root. For
 the full set of $n$th roots, the equation solver is the simplest
 approach: write the equation $x^n - a = 0$, set up an estimate that
 hints at the desired root, and let \cmd{cpxSlv} find it. Repeated
@@ -175,19 +195,19 @@ but you type a polar complex with the angle in radians (\cmds{i⊚}{\ii⊚}
 of $\pi/4$), the calculator interprets $\pi/4$ as
 $45^\circ \cdot \pi/180 \approx 0.785^\circ$, not as a 45-degree
 angle. Either switch ADM beforehand, or tag the angle, but tag the
-right number: \cmd{{\toAngle}RAD} applies to the $0.785$ you typed,
-while \cmd{{\toAngle}MUL\pi} applies to $0.25$, the multiple
+right number: \mcmd{{\toAngle}RAD} applies to the $0.785$ you typed,
+while \mcmd{{\toAngle}MUL\pi} applies to $0.25$, the multiple
 itself.
 
-\paragraph{The {\jj} surprise.} If \flag{CPX\jj} is
-\texttt{SET}, the imaginary unit is displayed as {\jj}. The
+\paragraph{The {\jj} surprise.} With \rbcmd[s]{CPX\jj}
+selected, the imaginary unit is displayed as {\jj}. The
 constructor verb is still called \cmds{i}{\ii} (the keyboard label may show
 {\jj} on a C47 with engineering bezel) and the value is the
 same; only the display changes.
 
 \paragraph{Polar-radian display when you wanted polar-degrees.} The
 last-used unit \enquote{wins}. If your last polar input was in radians, the
-sum will display in radians. Use \cmd{{\toAngle}DEG} after the sum
+sum will display in radians. Use \mcmd{{\toAngle}DEG} after the sum
 to re-cast.
 
 \section{Seeing it all on the stack}
@@ -199,10 +219,10 @@ it sits on the stack:
 \texttt{;} is annotation, not keystrokes,
 see \autoref{ch:programming}.)}}
 
-\begin{quote}\ttfamily
-0.5 {\ii} 0.75 ENTER       ; rectangular \\
-ENTER \cmd{{\rightarrow}POLAR} \cmd{{\toAngle}DEG} ; polar-deg copy on top \\
-ENTER \cmd{{\toAngle}RAD}            ; polar-rad copy on top \\
+\begin{quote}
+\keysIn{0.5 \fcmd{\ii} 0.75 \pcmd{ENTER}}\quad ; rectangular \\
+\keysIn{\pcmd{ENTER} \mcmd{{\rightarrow}P} \mcmd{{\toAngle}DEG}}\quad ; polar-deg copy on top \\
+\keysIn{\pcmd{ENTER} \mcmd{{\toAngle}RAD}}\quad ; polar-rad copy on top
 \end{quote}
 
 \noindent The stack now shows the same complex value three times in
@@ -224,40 +244,40 @@ adiabatic equation $A = \sqrt{I^2 t}/94$.
 
 \begin{example}
 \noindent\textbf{Engineering display setup} (R47):
-\begin{quote}\ttfamily
-DISP F5 SIG 3        ; 3 significant digits \\
-\uparrow F2 CPX$j$ F4 CPXmul F6 MULT$\cdot$  ; complex format \enquote{1.234+j$\cdot$4.567} \\
-TRG F1 DEG           ; angles in degrees \\
-CPX F5 RECT          ; rectangular output
+\begin{quote}
+\keysIn{\fmenu{DISP} \mcmd{SIG} 3}\quad ; 3 significant digits \\
+\keysIn{\key{\uparrow} \mcmd{CPX\jj} \mcmd{CPXmul} \mcmd{MULT·}}\quad ; complex format \enquote{1.234+j$\cdot$4.567} \\
+\keysIn{\gmenu{TRG} \mcmd{DEG}}\quad ; angles in degrees \\
+\keysIn{\gmenu{CPX} \mcmd{RECT}}\quad ; rectangular output
 \end{quote}
 
 \textbf{Source impedance at 132\,kV} (4.619 $\Omega\;\measuredangle\;84.29°$):
-\begin{quote}\ttfamily
-132 EEX 3 ENTER\quad 3 $\sqrt{x}$ $\div$\quad 16.5 EEX 3 $\div$\quad 10 ATAN COMPLEX
+\begin{quote}
+\keysIn{132 \pcmd{EEX} 3 \pcmd{ENTER}\quad 3 \pcmd{\sqrtX} \pcmd{÷}\quad 16.5 \pcmd{EEX} 3 \pcmd{÷}\quad 10 \gcmd{ATAN} \fcmd{COMPLEX}}
 \end{quote}
 
 \textbf{Referred to 33\,kV} ($Z_{s33} = Z/n^2$ with $n = 132/33$):
-\begin{quote}\ttfamily
-132 ENTER 33 $\div$\quad $x^2$\quad $\div$\quad STO 'zs33'
+\begin{quote}
+\keysIn{132 \pcmd{ENTER} 33 \pcmd{÷}\quad \pcmd{x²}\quad \pcmd{÷}\quad \pcmd{STO} 'zs33'}
 \end{quote}
 $\to 0.02872 + \jj\!\cdot\!0.2872\;\Omega$.
 
 \textbf{Transformer impedance} ($Z_t = (Z\%/100)\,V^2/S$ at
 33\,kV, with angle from $X/R$):
-\begin{quote}\ttfamily
-33 EEX 3\quad $x^2$\quad 80 EEX 6 $\div$\quad 11 \%\quad 28.67 ATAN COMPLEX\quad STO 'zt33'
+\begin{quote}
+\keysIn{33 \pcmd{EEX} 3\quad \pcmd{x²}\quad 80 \pcmd{EEX} 6 \pcmd{÷}\quad 11 \fcmd{\%}\quad 28.67 \gcmd{ATAN} \fcmd{COMPLEX}\quad \pcmd{STO} 'zt33'}
 \end{quote}
 $\to 1.497\;\Omega\;\measuredangle\;88.00°$.
 
 \textbf{Fault current at 33\,kV} ($I = (V/\sqrt{3})/(Z_s + Z_t)$):
-\begin{quote}\ttfamily
-RCL 'zs33'\quad +\quad 33 EEX 3 ENTER\quad 3 $\sqrt{x}$ $\div$\quad x{\swap}y$\div$\quad |x|
+\begin{quote}
+\keysIn{\pcmd{RCL} 'zs33'\quad \pcmd{+}\quad 33 \pcmd{EEX} 3 \pcmd{ENTER}\quad 3 \pcmd{\sqrtX} \pcmd{÷}\quad \pcmd{x{\swap}y} \pcmd{÷}\quad \fcmdi{"|x"|}{|x|}}
 \end{quote}
 $\to 10\,670\,\text{A}$.
 
 \textbf{Minimum cable area}:
-\begin{quote}\ttfamily
-$x^2$\quad 0.5 $\times$\quad $\sqrt{x}$\quad 94 $\div$
+\begin{quote}
+\keysIn{\pcmd{x²}\quad 0.5 \pcmd{\times}\quad \pcmd{\sqrtX}\quad 94 \pcmd{÷}}
 \end{quote}
 $\to 80.27\,\text{mm}^2$. Round up to the next standard cable:
 95\,mm$^2$.
@@ -270,12 +290,12 @@ $\to 80.27\,\text{mm}^2$. Round up to the next standard cable:
 rectangular.
 \item Calculations are correct regardless of display format; polar
 and rectangular can be mixed freely.
-\item A tagged angle as input to \cmd{COMPLEX} is interpreted as the
+\item A tagged angle as input to \fcmd{COMPLEX} is interpreted as the
 complex argument, and the result inherits the tag's angular display
 mode for polar display.
-\item For per-unit (p.u.) calculations one would use \cmdi{FIX}{FIX\,3}
-instead of \cmdi{SIG}{SIG\,3}; the example is in absolute units to
-exercise \cmd{SIG} formatting.
+\item For per-unit (p.u.) calculations one would use \srbcmd[3]{FIX}
+instead of \srbcmd[3]{SIG}; the example is in absolute units to
+exercise \mcmd{SIG} formatting.
 \end{itemize}
 
 (C47 keystrokes for the same problem differ slightly. Consult

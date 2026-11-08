@@ -364,8 +364,8 @@ Keycaps (`\key`, `\fkey`, `\gkey`, `\mkey`, `\mvia`) are *drawn* by
 `c47design.sty` and *declared* by `c47names.sty` — the meaning is
 shared with the application notes, the appearance is ours alone. The
 `keyseq` environment is `c47design.sty`'s outright, as are the
-firmware-font glyph macros (`\rsym`, `\rsymN`, `\rsymT`) in
-`c47glyphs.sty`. All are covered below.
+firmware-font faces and fallbacks in `c47glyphs.sty`. All are covered
+below.
 
 ## The style framework — what the .sty files do
 

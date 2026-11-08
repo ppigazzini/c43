@@ -13,3 +13,8 @@
 # them out one #define at a time, so no firmware name matches the
 # placeholder.
 SBxxx
+
+# Notation legend, not a name: ch. 1 draws a flag softkey as
+# \cbflag{FLAG} to show what a check box looks like. FLAG is a
+# metavariable, as NAME is in menu-ignore.txt.
+FLAG
