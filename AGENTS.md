@@ -228,12 +228,12 @@ that file, and a run driven from a memory of it produces a result nobody can tru
 
 ## 12. Git and the merge request history
 
-- **A draft is its author's to fold.** While a merge request is a draft, the author of its commits may fold fixup, amend and reword commits in at any time,
+- **A draft is its author's to fold until review starts.** While a merge request is in first draft, before review comments, the author may fold fixup, amend and reword commits in at any time,
   with `git rebase --autosquash --rebase-merges --keep-base <target>`, and push with `--force-with-lease`. State the new head in the merge request. This applies
-  to manual and AI-assisted work alike, since both can happen in the same commit. The rules below apply once the merge request is marked ready.
+  to manual and AI-assisted work alike, since both can happen in the same commit. The rules below apply once the merge request is marked ready for the first time.
 - **Commits are not rewritten until the reviewer approves the merge request, and then only to fold in the fixups.** Commits are added during review, and the reviewer
   reads one history from the first reading to the last. A correction to a commit belongs in that commit, and a new decision is a commit of its own.
-- **The kind of commit follows from what the correction is.** The test is whether the original commit would have been written so, had the point been known then.
+- **The kind of commit follows from what the correction is.** The test is whether the original commit would have been written so, if the point had been known then.
 
 | The correction | Commit with |
 |---|---|
