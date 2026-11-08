@@ -970,6 +970,9 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
           }
         }
       }
+      if(shown == 1 || shown == 3) {  // a lone digit is the tens of the minutes or of the seconds
+        *(t++) = '0';
+      }
       if(shown < 2) {
         t = stringCopy(t, STD_RIGHT_SINGLE_QUOTE);
       }
