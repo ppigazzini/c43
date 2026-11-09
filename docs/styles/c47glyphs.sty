@@ -146,8 +146,8 @@
 
     % tables for \subc and \supc
     \directlua{ 
-      subtable = {["+"] = "₊", ["-"] = "₋", ["−"] = "₋"}
-      suptable = {["+"] = "Ⅺ", ["-"] = "Ⅻ", ["−"] = "Ⅻ"}
+      subtable = {["-"] = utf8.char(0x208b)}
+      suptable = {["-"] = utf8.char(0x216b)}
     }
     % Redirect uppercase and lowercase letters and digits
     \newcommand{\newfontsub}[2]{\newunicodechar{#1}{%
@@ -167,7 +167,11 @@
     }
 
     \newfontchars{0x2080}{0x0030}{10}{sub} % subscript digits
+    \newfontchars{0x208a}{0x002b}{1}{sub} % subscript +
+    \newfontchars{0x208b}{0x2212}{1}{sub} % subscript -
     \newfontchars{0x2160}{0x0030}{10}{sup} % superscript digits
+    \newfontchars{0x216a}{0x002b}{1}{sup} % superscript +
+    \newfontchars{0x216b}{0x2212}{1}{sup} % superscript -
     \newfontchars{0x2482}{0x0061}{26}{sup} % superscript a-z
     \newfontchars{0x249c}{0x0061}{26}{sub} % subscript a-z
     \newfontchars{0x24b6}{0x0041}{26}{sup} % superscript A-Z
