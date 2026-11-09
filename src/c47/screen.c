@@ -1167,6 +1167,19 @@ void execTimerApp(uint16_t timerType) {
         int keyStateCode = (getSystemFlag(FLAG_ALPHA) ? 3 : 0) + ((LongPressM == RBX_M124) ? 1 : longpressDelayedkey3 ? 1 : 2);
         funcParam = (char *)getUserKeyLabelString(currentKeyCode * 6 + keyStateCode);
 
+#if defined(OPTION_EEX_PREFIX)
+        if(JM_auto_longpress_enabled == -MNU_EEXPFX) {   //JM EEX SI prefix menu opens on the timeout, no preview label and no NOP stage, as the R47 f/g key long press
+          JM_auto_longpress_enabled = 0;
+          longpressDelayedkey2 = 0;
+          longpressDelayedkey3 = 0;
+          hideFunctionName();
+          showSoftmenu(-MNU_EEXPFX);
+          screenUpdatingMode = SCRUPD_AUTO;
+          refreshScreen(1216);
+          return;
+        }
+#endif // OPTION_EEX_PREFIX
+
         if(calcMode == CM_NORMAL && programRunStop == PGM_STOPPED && (isArrowUp(currentKeyCode))) {
           aimBuffer[0] = 0;
           fnSkip(0);
@@ -2855,7 +2868,11 @@ void createSubstrings(uint8_t number) {
 
     if(getRegisterDataType(REGISTER_X) == dtReal34) {
       clearRegisterLine(REGISTER_X, true, true);
-      if(getSystemFlag(FLAG_FRACT)) {
+      #if defined(OPTION_DRG_CFG)
+        if(getSystemFlag(FLAG_FRACT) && getRegisterAngularMode(REGISTER_X) != amDMS) {
+      #else // !OPTION_DRG_CFG
+        if(getSystemFlag(FLAG_FRACT)) {
+      #endif // OPTION_DRG_CFG
         fractionToDisplayString(REGISTER_X, tmpString);
       }
       else {
@@ -2867,7 +2884,7 @@ void createSubstrings(uint8_t number) {
     }
     else if(getRegisterDataType(REGISTER_X) == dtComplex34) {
       clearRegisterLine(REGISTER_X, true, true);
-      complex34ToDisplayString(REGISTER_COMPLEX34_DATA(REGISTER_X), tmpString, &numericFont, SCREEN_WIDTH - prefixWidth, NUMBER_OF_DISPLAY_DIGITS, LIMITEXP, FRONTSPACE, LIMITIRFRAC, getComplexRegisterAngularMode(REGISTER_X),  getComplexRegisterPolarMode(REGISTER_X) == amPolar);
+      complex34ToDisplayString(REGISTER_COMPLEX34_DATA(REGISTER_X), tmpString, &numericFont, SCREEN_WIDTH - prefixWidth, NUMBER_OF_DISPLAY_DIGITS, LIMITEXP, FRONTSPACE, LIMITIRFRAC, getComplexRegisterAngularMode(REGISTER_X),  getComplexRegisterPolarMode(REGISTER_X) == amPolar, getRegisterExpStep(REGISTER_X));
       w = stringWidth(tmpString, &numericFont, false, true);
       showString(prefix, &standardFont, noShiftOffset, Y_POSITION_OF_REGISTER_X_LINE + 6, vmNormal, true, true);
       showString(tmpString, &numericFont, SCREEN_WIDTH - w, Y_POSITION_OF_REGISTER_X_LINE, vmNormal, false, true);
@@ -4217,69 +4234,9 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         }
 
         else if(regist == NIM_REGISTER_LINE && calcMode == CM_NIM) {
-          if(lastIntegerBase != 0) {
-            lastBase[0] = '#';
-            if(lastIntegerBase > 9) {
-              lastBase[1] = '1';
-              lastBase[2] = '0' + (lastIntegerBase - 10);
-              lastBase[3] = 0;
-            }
-            else {
-              lastBase[1] = '0' + lastIntegerBase;
-              lastBase[2] = 0;
-            }
-            wLastBaseNumeric  = stringWidth(lastBase, &numericFont,  true, true);
-            wLastBaseStandard = stringWidth(lastBase, &standardFont, true, true);
-          }
-          else if(aimBuffer[0] != 0 && aimBuffer[strlen(aimBuffer)-1]=='/') {
-            char *lb = lastBase;
-
-            uint32_t iDigit = 1;                     // smallest power of ten above lastDenominator, as pow(10, log10+1) computed it, without libm
-            while(iDigit <= lastDenominator) {
-              iDigit *= 10;
-            }
-            uint32_t iDigit1;
-            while(iDigit >= 10) {
-              iDigit1 = iDigit / 10;
-              if(lastDenominator >= iDigit1) {
-                //printf("%i %i %i\n",lastDenominator, iDigit, iDigit1);
-                *(lb++) = STD_SUB_0[0];
-                *(lb++) = STD_SUB_0[1] + (lastDenominator % iDigit) / (iDigit1);
-              }
-              iDigit = iDigit1;
-            }
-
-    //        if(lastDenominator >= 100000) {
-    //          *(lb++) = STD_SUB_0[0];
-    //          *(lb++) = STD_SUB_0[1] + (lastDenominator / 100000);
-    //        }
-    //        if(lastDenominator >= 10000) {
-    //          *(lb++) = STD_SUB_0[0];
-    //          *(lb++) = STD_SUB_0[1] + (lastDenominator % 100000 / 10000);
-    //        }
-    //        if(lastDenominator >= 1000) {
-    //          *(lb++) = STD_SUB_0[0];
-    //          *(lb++) = STD_SUB_0[1] + (lastDenominator % 10000 / 1000);
-    //        }
-    //        if(lastDenominator >= 100) {
-    //          *(lb++) = STD_SUB_0[0];
-    //          *(lb++) = STD_SUB_0[1] + (lastDenominator % 1000 / 100);     // 210 % 1000 / 100 ==> 210/100 = 2
-    //        }
-    //        if(lastDenominator >= 10) {
-    //          *(lb++) = STD_SUB_0[0];
-    //          *(lb++) = STD_SUB_0[1] + (lastDenominator % 100 / 10);       // 50 % 100 / 10  ==> 50 / 10 = 5
-    //        }
-    //        *(lb++) = STD_SUB_0[0];
-    //        *(lb++) = STD_SUB_0[1] + (lastDenominator % 10);
-
-            *(lb++) = 0;
-            wLastBaseNumeric  = stringWidth(lastBase, &numericFont,  true, true);
-            wLastBaseStandard = stringWidth(lastBase, &standardFont, true, true);
-          }
-          else {
-            wLastBaseNumeric  = 0;
-            wLastBaseStandard = 0;
-          }
+          nimHint(lastBase);
+          wLastBaseNumeric  = stringWidth(lastBase, &numericFont,  true, true);
+          wLastBaseStandard = stringWidth(lastBase, &standardFont, true, true);
 
           displayBaseMode(regist);
           //printStringToConsole(nimBufferDisplay,"XX: nimBufferDisplay:","\n");
@@ -4350,6 +4307,9 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
 /*Main type dtReal34 FLAG_FRACT*/
         else if(getSystemFlag(FLAG_FRACT)
                     && (    getRegisterDataType(regist) == dtReal34
+                         #if defined(OPTION_DRG_CFG)
+                           && getRegisterAngularMode(regist) != amDMS            // a D.MS angle keeps its degrees, minutes and seconds
+                         #endif // OPTION_DRG_CFG
                          && (
                                 real34CompareAbsLessThan(REGISTER_REAL34_DATA(regist), const34_1e6)
                              || real34IsZero(REGISTER_REAL34_DATA(regist))
@@ -5125,6 +5085,9 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
           }
 #endif //OPTION_VECTOR
 
+          else if(getRegisterExpFixed(regist)) {                     // temporary ENG active on this register: TE on the left, a permanent label that any fleeting TI above overrides
+            prefixWidth = setPrefix(prefix, "TE", indent);
+          }
 
           if(prefixWidth > 0 && temporaryInformation != TI_VIEW_REGISTER) {
             if(regist == REGISTER_X) {
@@ -5139,7 +5102,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
           }
                                                                       //JM EE ^
 
-          real34ToDisplayString(REGISTER_REAL34_DATA(regist), getRegisterAngularMode(regist), tmpString, &numericFont, SCREEN_WIDTH - prefixWidth, NUMBER_OF_DISPLAY_DIGITS, LIMITEXP, FRONTSPACE, FULLIRFRAC);
+          real34ToDisplayString(REGISTER_REAL34_DATA(regist), getRegisterTag(regist), tmpString, &numericFont, SCREEN_WIDTH - prefixWidth, NUMBER_OF_DISPLAY_DIGITS, LIMITEXP, FRONTSPACE, FULLIRFRAC);
 
           w = stringWidth(tmpString, &numericFont, false, true);
           lineWidth = w;
@@ -5209,7 +5172,9 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
           else if(temporaryInformation == TI_STORCL && regist == REGISTER_X) {
             viewStoRcl(prefix, &prefixWidth);
           }
-
+          else if(getRegisterExpFixed(regist)) {                     // temporary ENG active on this register: TE on the left, a permanent label that any fleeting TI above overrides
+            prefixWidth = setPrefix(prefix, "TE", indent);
+          }
 
           if(prefixWidth > 0) {
             if(regist == REGISTER_X) {
@@ -5223,7 +5188,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
             }
           }
                                                                        //JM EE ^
-          complex34ToDisplayString(REGISTER_COMPLEX34_DATA(regist), tmpString, &numericFont, SCREEN_WIDTH - prefixWidth, NUMBER_OF_DISPLAY_DIGITS, LIMITEXP, FRONTSPACE, FULLIRFRAC, getComplexRegisterAngularMode(regist),  getComplexRegisterPolarMode(regist) == amPolar);
+          complex34ToDisplayString(REGISTER_COMPLEX34_DATA(regist), tmpString, &numericFont, SCREEN_WIDTH - prefixWidth, NUMBER_OF_DISPLAY_DIGITS, LIMITEXP, FRONTSPACE, FULLIRFRAC, getComplexRegisterAngularMode(regist),  getComplexRegisterPolarMode(regist) == amPolar, getRegisterExpStep(regist));
 
           w = stringWidth(tmpString, &numericFont, false, true);
           lineWidth = w;
@@ -5839,46 +5804,38 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
   }
 
   static void _showAngularModeGlyph(angularMode_t angularMode, const font_t *font, uint32_t x, uint32_t y) {
-    switch(angularMode) {
-      case amMultPi: {
-        showString(STD_SUP_pir, font, x, y, vmNormal, true, true);
-        break;
-      }
-      case amRadian: {
-        showString(STD_SUP_BOLD_r, font, x, y, vmNormal, true, true);
-        break;
-      }
-      case amGrad: {
-        showString(STD_SUP_BOLD_g, font, x, y, vmNormal, true, true);
-        break;
-      }
-      case amDegree: {
-        showString(STD_DEGREE, font, x, y, vmNormal, true, true);
-        break;
-      }
-      case amSecond: {
-        showString("s", font, x, y, vmNormal, true, true);
-        break;
-      }
-      default: {
-      }
-    }
+    #if defined(OPTION_DRG_CFG)
+      showString(angularMode == amDMS ? nimDmsMark() : angularUnitGlyph(angularMode), font, x, y, vmNormal, true, true);  // a D.MS entry shows the mark the next digit takes
+    #else // !OPTION_DRG_CFG
+      showString(angularUnitGlyph(angularMode), font, x, y, vmNormal, true, true);
+    #endif // OPTION_DRG_CFG
   }
 
 
   void displayNim(const char *nim, const char *lastBase, int16_t wLastBaseNumeric, int16_t wLastBaseStandard) {
     int16_t w;
-    angularMode_t xangularMode = getRegisterAngularMode(REGISTER_X);
+    bool_t showLastBase = lastIntegerBase != 0 || (aimBuffer[0] != 0 && aimBuffer[strlen(aimBuffer)-1] == '/');
+    angularMode_t xangularMode = (getRegisterDataType(REGISTER_X) == dtReal34) ? getRegisterAngularMode(REGISTER_X) : amNone;
+    #if defined(OPTION_DRG_CFG)
+      if(nimPolarAngularMode != amNone && nimComplexPart()) {
+        xangularMode = nimPolarAngularMode;  // a polar entry shows the unit DRG chose for its angle
+      }
+    #else // !OPTION_DRG_CFG
+      if(showLastBase) {
+        xangularMode = amNone;  // the base or the denominator takes the place of the unit
+      }
+    #endif // OPTION_DRG_CFG
     if(stringWidth(nim, &numericFont, true, true) + wLastBaseNumeric <= SCREEN_WIDTH - 16) { // 16 is the numeric font cursor width
       xCursor = showString(nim, &numericFont, 0, Y_POSITION_OF_NIM_LINE - checkHPoffset, vmNormal, true, true);
       yCursor = Y_POSITION_OF_NIM_LINE;
       cursorFont = &numericFont;
 
-      if(lastIntegerBase != 0 || (aimBuffer[0] != 0 && aimBuffer[strlen(aimBuffer)-1]=='/')) {
-        showString(lastBase, &numericFont, xCursor + 16, Y_POSITION_OF_NIM_LINE - checkHPoffset, vmNormal, true, true);
+      uint32_t xUnit = xCursor + 16;
+      if(showLastBase) {
+        xUnit = showString(lastBase, &numericFont, xCursor + 16, Y_POSITION_OF_NIM_LINE - checkHPoffset, vmNormal, true, true);
       }
-      else if((getRegisterDataType(REGISTER_X) == dtReal34) && (xangularMode < amNone)) {
-        _showAngularModeGlyph(xangularMode, &numericFont, xCursor + 16, Y_POSITION_OF_NIM_LINE - checkHPoffset);
+      if(xangularMode < amNone) {
+        _showAngularModeGlyph(xangularMode, &numericFont, xUnit, Y_POSITION_OF_NIM_LINE - checkHPoffset);
       }
     }
     else if(stringWidth(nim, &standardFont, true, true) + wLastBaseStandard <= SCREEN_WIDTH - 8) { // 8 is the standard font cursor width
@@ -5886,11 +5843,12 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
       yCursor = Y_POSITION_OF_NIM_LINE + 6;
       cursorFont = &standardFont;
 
-      if(lastIntegerBase != 0 || (aimBuffer[0] != 0 && aimBuffer[strlen(aimBuffer)-1]=='/')) {
-        showString(lastBase, &standardFont, xCursor + 8, Y_POSITION_OF_NIM_LINE + 6, vmNormal, true, true);
+      uint32_t xUnit = xCursor + 8;
+      if(showLastBase) {
+        xUnit = showString(lastBase, &standardFont, xCursor + 8, Y_POSITION_OF_NIM_LINE + 6, vmNormal, true, true);
       }
-      else if((getRegisterDataType(REGISTER_X) == dtReal34) && (xangularMode < amNone)) {
-        _showAngularModeGlyph(xangularMode, &standardFont, xCursor + 8, Y_POSITION_OF_NIM_LINE + 6);
+      if(xangularMode < amNone) {
+        _showAngularModeGlyph(xangularMode, &standardFont, xUnit, Y_POSITION_OF_NIM_LINE + 6);
       }
     }
     else {
@@ -5912,11 +5870,12 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         yCursor = Y_POSITION_OF_NIM_LINE + 18;
         cursorFont = &standardFont;
 
-        if(lastIntegerBase != 0 || (aimBuffer[0] != 0 && aimBuffer[strlen(aimBuffer)-1] == '/')) {
-          showString(lastBase, &standardFont, xCursor + 8, Y_POSITION_OF_NIM_LINE + 18, vmNormal, true, true);
+        uint32_t xUnit = xCursor + 8;
+        if(showLastBase) {
+          xUnit = showString(lastBase, &standardFont, xCursor + 8, Y_POSITION_OF_NIM_LINE + 18, vmNormal, true, true);
         }
-        else if((getRegisterDataType(REGISTER_X) == dtReal34) && (xangularMode < amNone)) {
-          _showAngularModeGlyph(xangularMode, &standardFont, xCursor + 8, Y_POSITION_OF_NIM_LINE + 18);
+        if(xangularMode < amNone) {
+          _showAngularModeGlyph(xangularMode, &standardFont, xUnit, Y_POSITION_OF_NIM_LINE + 18);
         }
       }
     }
@@ -6681,6 +6640,8 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
 // PIXEL etc.:    screenHoldsDrawnPixels keeps a CLLCD, PIXEL, POINT or AGRAPH screen blank. snapSkipRefresh keeps the raw screen.
 // testSuite:     TESTSUITE_BUILD freezes the clock across fnSNAP (testClockFrozen) so stored capture hashes hold.
 void fnSNAP(uint16_t unusedButMandatoryParameter) {
+  const bool_t showPage = (currentMenu() == -MNU_SHOW && temporaryInformation != TI_WHO && !screenHoldsDrawnPixels);  //the WHO screen uses the SHOW menu as well
+
   if(!SNAP_PROPER_OK) {
     return;
   }
@@ -6698,7 +6659,7 @@ void fnSNAP(uint16_t unusedButMandatoryParameter) {
     testClockFrozen = true;           // the capture carries the date and time, so the test build reads a fixed clock and the stored hashes stay put
   #endif // TESTSUITE_BUILD
   if(!snapSkipRefresh && !screenHoldsDrawnPixels) {   //--snapskiprefresh, or a screen a program drew, keeps the raw graphic screen
-    if(currentMenu() == -MNU_SHOW) {                  //a SHOW page: repaint the page on screen so the capture keeps its top line, as f+DISP does; the longpress preview clears the SHOW TI, so test the menu, not SHOWMODE
+    if(showPage) {                                    //a SHOW page: repaint the page on screen so the capture keeps its top line, as f+DISP does; the longpress preview clears the SHOW TI, so test the menu, not SHOWMODE
       recallShowStatus();
       fnC47Show(ITM_NOP);
     }
@@ -6727,7 +6688,7 @@ void fnSNAP(uint16_t unusedButMandatoryParameter) {
     fnP_All_Regs(PRN_STK); //print stack
   }
   xcopy(tamBuffer, ss, TAM_BUFFER_LENGTH);      //Backup the TamBuffer, in case we are in a TAM screen when doing screenshot
-  if(currentMenu() == -MNU_SHOW && !screenHoldsDrawnPixels) {   //fnP_All_Regs above formats the registers through the SHOW display buffer; repaint the page so the screen the release refresh leaves is the clean SHOW page, not the register print's TSV text
+  if(showPage) {                                    //fnP_All_Regs above formats the registers through the SHOW display buffer; repaint the page so the screen the release refresh leaves is the clean SHOW page, not the register print's TSV text
     recallShowStatus();
     fnC47Show(ITM_NOP);
   }

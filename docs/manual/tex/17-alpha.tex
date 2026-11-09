@@ -213,9 +213,8 @@ letters.
 \section{The C47 font: characters, encoding, and \enquote{not quite Unicode}}
 
 The on-screen character rendering, on the calculator, in the
-desktop simulator, and on this manual's own typography for quoted
-display strings (see the \texttt{\textbackslash rsym}/\texttt{\textbackslash rsymN}/%
-\texttt{\textbackslash rsymT} macros in the preamble), comes from a
+desktop simulator, and for the calculator's characters in this
+manual, comes from a
 custom TrueType font family shipped with the firmware:
 \texttt{C47\_\_StandardFont.ttf}, \texttt{C47\_\_NumericFont.ttf}, and
 \texttt{C47\_\_TinyFont.ttf}. The family defines 707 glyphs spanning
@@ -247,18 +246,18 @@ classified as follows:
 \toprule
 \textbf{Count} & \textbf{Class} \\
 \midrule
-1   & diacritic mismatch (\texttt{ķ} rendered as \texttt{k̂}) \\
-1   & \texttt{ℐ} rendered as double-struck capital I \\
-1   & \texttt{∜} (fourth root) rendered as $x$\textsuperscript{th} root \\
-1   & \texttt{⇀} short-armed arrow \\
-1   & \texttt{⇄} (rightwards-leftwards harpoons) drawn in HP \enquote{swap} style \\
-1   & \texttt{ẝ} misused as the f-shift indicator \\
-1   & \texttt{Ϳ} (Coptic \enquote{yot}) misused as $x$-under-root \\
-1   & \texttt{Ȳ} ($y$-under-root proxy) \\
+1   & diacritic mismatch (\uglyph{ķ} rendered as \texttt{k̂}) \\
+1   & \uglyph{ℐ} rendered as double-struck capital I \\
+1   & \uglyph{∜} (fourth root) rendered as $x$\textsuperscript{th} root \\
+1   & \uglyph{⇀} short-armed arrow \\
+1   & \uglyph{⇄} (rightwards-leftwards harpoons) drawn in HP \enquote{swap} style \\
+1   & \uglyph{ẝ} misused as the f-shift indicator \\
+1   & \uglyph{Ϳ} (Coptic \enquote{yot}) misused as $x$-under-root \\
+1   & \uglyph{Ȳ} ($y$-under-root proxy) \\
 10  & superscript Arabic digits in the Roman-numeral block (I--X) \\
 27  & unassigned Unicode codepoints overloaded with C47 glyphs \\
-57  & reassignments (e.g.\ $\Delta$/$\nabla$ glyphs over \texttt{⇉}/\texttt{⇋}) \\
-114 & similar meaning, different rendering (e.g.\ \texttt{Ⓩ} as a $Z$-superscript) \\
+57  & reassignments (e.g.\ $\Delta$/$\nabla$ glyphs over \uglyph{⇉}/\uglyph{⇋}) \\
+114 & similar meaning, different rendering (e.g.\ \uglyph{Ⓩ} as a $Z$-superscript) \\
 \midrule
 217 & total \\
 \bottomrule
@@ -281,12 +280,3 @@ legends and on-screen display render with the host's default font
 substitutions, visibly garbled to anyone familiar with the
 actual calculator.
 \end{itemize}
-
-\begin{tip}
-This manual uses the C47 font for display-mimic strings via the
-LaTeX macros \texttt{\textbackslash rsym\{…\}} (Standard),
-\texttt{\textbackslash rsymN\{…\}} (Numeric) and
-\texttt{\textbackslash rsymT\{…\}} (Tiny). Build with LuaLaTeX (the
-engine this manual uses) for the macros to take effect; pdfLaTeX
-silently falls back to typewriter.
-\end{tip}

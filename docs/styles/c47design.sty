@@ -303,23 +303,23 @@
 % something with a descender. A symmetric rule then enforces a uniform
 % minimum size, and because it is now symmetric about the *centred* ink,
 % the padding above and below comes out equal.
-\providecommand{\cdesign@rfontman}{}
+\providecommand{\cdesign@rfontmnu}{}
 \providecommand{\cdesign@rfontkey}{}
 \newif\ifcdesign@rfontkey@selected \cdesign@rfontkey@selectedfalse
 \newcommand{\keysfont}[1]{\csname cdesign@keysfont@#1\endcsname}
 \newcommand{\cdesign@keysfont@hard}{%
-  \renewcommand{\cdesign@rfontman}{\rfontman}%
+  \renewcommand{\cdesign@rfontmnu}{\rfontmnu}%
   \renewcommand{\cdesign@rfontkey}{\rfontkey}%
 }
 \newcommand{\cdesign@keysfont@std}{%
-  \renewcommand{\cdesign@rfontman}{\footnotesize\sffamily}%
-  \renewcommand{\cdesign@rfontkey}{\footnotesize\sffamily}%
+  \renewcommand{\cdesign@rfontmnu}{\sffamily}%
+  \renewcommand{\cdesign@rfontkey}{\sffamily}%
 }
 \keysfont{std}
 
 \newsavebox{\cdesign@sb}
 \newcommand{\cdesign@legend}[1]{%
-  \sbox\cdesign@sb{\cdesign@rfontman\let\cnminus\cdesign@minus@cap\cnsetname{#1}}%
+  \sbox\cdesign@sb{\footnotesize\cdesign@rfontmnu\let\cnminus\cdesign@minus@cap\cnsetname{#1}}%
   \raisebox{\dimexpr(\dp\cdesign@sb-\ht\cdesign@sb)/2\relax}{\usebox\cdesign@sb}%
   \rule[-1.35mm]{0pt}{2.7mm}}
 \newcommand{\cdesign@legendb}[1]{%
@@ -328,7 +328,7 @@
   \rule[-1.35mm]{0pt}{2.7mm}}
 \newcommand{\cdesign@legendk}[1]{%
   \cdesign@rfontkey@selectedtrue%
-  \sbox\cdesign@sb{\cdesign@rfontkey\let\cnminus\cdesign@minus@cap\cnsetname{#1}}%
+  \sbox\cdesign@sb{\footnotesize\cdesign@rfontkey\let\cnminus\cdesign@minus@cap\cnsetname{#1}}%
   \raisebox{\dimexpr(\dp\cdesign@sb-\ht\cdesign@sb)/2\relax}{\usebox\cdesign@sb}%
   \rule[-1.35mm]{0pt}{2.7mm}%
   \cdesign@rfontkey@selectedfalse}
@@ -386,12 +386,12 @@
 \newcommand{\cdesign@cap@tikz}[2]{%
   \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
     $\vcenter{\hbox{%
-      \tikz{\node[cdesign@keybase, draw=#1, font=\cdesign@rfontkey,
+      \tikz{\node[cdesign@keybase, draw=#1, font=\cdesign@rfontkey\footnotesize,
         fill=white, text=#1] (n) {\cdesign@legendk{#2}};}}}$}}
 \newcommand{\cdesign@alpha@tikz}[2]{%
   \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
     $\vcenter{\hbox{%
-      \tikz{\node[cdesign@keybase, draw=#1, font=\cdesign@rfontkey,
+      \tikz{\node[cdesign@keybase, draw=#1, font=\cdesign@rfontkey\footnotesize,
         fill=#1, text=white] (n) {\cdesign@legendk{#2}};}}}$}}
 \newcommand{\cdesign@badge@tikz}[2]{%
   \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
@@ -401,13 +401,13 @@
 \newcommand{\cdesign@mcap@tikz}[1]{%
   \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
     $\vcenter{\hbox{%
-      \tikz{\node[cdesign@keybase, draw=menuline, font=\cdesign@rfontman,
+      \tikz{\node[cdesign@keybase, draw=menuline, font=\cdesign@rfontmnu\footnotesize,
         fill=menufill, text=keyink] (m)
         {\cdesign@legend{#1}};}}}$}}
 \newcommand{\cdesign@rcap@tikz}[1]{%
   \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
     $\vcenter{\hbox{%
-      \tikz{\node[cdesign@keybase, draw=keyink, font=\cdesign@rfontman,
+      \tikz{\node[cdesign@keybase, draw=keyink, font=\cdesign@rfontmnu\footnotesize,
         fill=rmenufill, text=lcdbg] (r)
         {\cdesign@legend{#1}};}}}$}}
 
@@ -506,6 +506,9 @@
 \newcommand{\cdesign@long}{%
   \cdesign@nocopy{\kern1.2pt\raisebox{0.15ex}{%
     \color{soft}\fontsize{6.4}{7}\selectfont\sffamily LONG}}}
+\newcommand{\cdesign@sub}[1]{%
+  \cdesign@nocopy{\kern1.2pt\raisebox{-0.5ex}{%
+    \color{soft}\fontsize{6.4}{7}\selectfont\sffamily #1}}}
 
 % \texorpdfstring comes from hyperref, which this package must not
 % require -- a note or a test document may legitimately not load it.

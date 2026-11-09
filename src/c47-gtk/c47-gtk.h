@@ -75,6 +75,7 @@
   gboolean drawScreen        (GtkWidget *widget, cairo_t *cr, gpointer data);
   void     copyScreenToClipboard(void);
   void     copyMenuToClipboard  (void);
+  void     copyRegisterXImageToClipboard(void);
 
   /**
    * Decodes one byte of the HP 82240 byte stream into the print-out window.

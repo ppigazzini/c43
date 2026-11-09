@@ -122,16 +122,22 @@ gboolean drawScreen(GtkWidget *widget, cairo_t *cr, gpointer data) {
 }
 
 
-// Puts the rows from topRow down of the screen on the clipboard as an image
-static void copyScreenRowsToClipboard(void *topRow) {
-  const int top = GPOINTER_TO_INT(topRow);
+typedef struct {
+  int first;
+  int count;
+} screenBand_t;
+
+
+// Puts a band of screen rows on the clipboard as an image
+static void copyScreenBandToClipboard(void *screenBand) {
+  const screenBand_t *band = screenBand;
   GtkClipboard *clipboard = gtk_clipboard_get(GDK_SELECTION_CLIPBOARD);
   gtk_clipboard_clear(clipboard);
   gtk_clipboard_set_text(clipboard, "", 0); //JM FOUND TIP TO PROPERLY CLEAR CLIPBOARD: https://stackoverflow.com/questions/2418487/clear-the-system-clipboard-using-the-gtk-lib-in-c/2419673#2419673
 
   g_mutex_lock(&screenMutex);
   cairo_surface_t *imageSurface = cairo_image_surface_create_for_data((unsigned char *)screenData, CAIRO_FORMAT_RGB24, SCREEN_WIDTH, SCREEN_HEIGHT, screenStride * 4);
-  GdkPixbuf *pixbuf = gdk_pixbuf_get_from_surface(imageSurface, 0, top, SCREEN_WIDTH, SCREEN_HEIGHT - top);
+  GdkPixbuf *pixbuf = gdk_pixbuf_get_from_surface(imageSurface, 0, band->first, SCREEN_WIDTH, band->count);
   cairo_surface_destroy(imageSurface);
   g_mutex_unlock(&screenMutex);
   gtk_clipboard_set_image(clipboard, pixbuf);
@@ -140,15 +146,38 @@ static void copyScreenRowsToClipboard(void *topRow) {
 
 
 void copyScreenToClipboard(void) {
-  guiRunSync(copyScreenRowsToClipboard, GINT_TO_POINTER(0));
+  screenBand_t band = {0, SCREEN_HEIGHT};
+  guiRunSync(copyScreenBandToClipboard, &band);
 }
 
 
 void copyMenuToClipboard(void) {
+  screenBand_t band = {170, SCREEN_HEIGHT - 170};
   if(!SNAP_MENUS_OK) {
     return;
   }
-  guiRunSync(copyScreenRowsToClipboard, GINT_TO_POINTER(170));
+  guiRunSync(copyScreenBandToClipboard, &band);
+}
+
+
+// The X register band to the clipboard, the bold numericFont band fnSNAPX writes to disk. BOLD is forced, the band repainted, grabbed, and the flag put back.
+void copyRegisterXImageToClipboard(void) {
+  const bool_t boldWasSet = getSystemFlag(FLAG_BOLD);
+  screenBand_t band = {Y_POSITION_OF_REGISTER_X_LINE - (getRegisterDataType(REGISTER_X) == dtString ? 0 : 3), Y_POSITION_OF_MENU_TOP - Y_POSITION_OF_REGISTER_X_LINE};
+
+  if(!SNAP_REGISTERS_OK) {
+    return;
+  }
+  setSystemFlag(FLAG_BOLD);
+  screenUpdatingMode = SCRUPD_AUTO;
+  refreshScreen(165);
+  lcd_refresh();                                // the grab takes screenData, which gets the bold line when it is pushed
+  guiRunSync(copyScreenBandToClipboard, &band);
+  if(!boldWasSet) {
+    clearSystemFlag(FLAG_BOLD);
+    screenUpdatingMode = SCRUPD_AUTO;           // force a full repaint, else the X line stays bold on screen
+    refreshScreen(166);
+  }
 }
 
 

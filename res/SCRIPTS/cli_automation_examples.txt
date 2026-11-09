@@ -430,3 +430,23 @@ The f or g shift in a capture (--snapkeepshift):
     ./t47 --reset --snapkeepshift -e 'press ENTER; press @f; snap fk'                             (fk.bmp has the f at the top left; without the option, none)
     ./t47 --reset --snapkeepshift -e 'nim 1; press @f; snap fk; press "@k 04"; puts "X=[reg X]"'  (2.718, eˣ, so f survived the snap; without the option 0, ln 1)
   The marker in the second line is what tells a kept shift from a cleared one, so a test of the shift glyph needs no picture viewer to be decisive.
+
+The ←ENG and ENG→ keys scale the power of ten shown for X and leave the global format alone:
+  They are on the DISP menu g row, ←ENG at @g F1 and ENG→ at @g F2, with CLENG at @g F3, and all three also answer to the bare commands ←eng, eng→ and cleng.
+  The first press brings X to the nearest multiple of three at or below its own power of ten, and steps one further, in the key's direction, when X already sits
+  on a multiple of three. Each press after that steps by three, ←ENG up and ENG→ down. Only X is scaled, the other registers keep the set format, and CLENG
+  clears the scaling. A complex number is scaled on both rectangular parts or on the polar magnitude, with the angle left alone.
+  A long integer of 34 digits or fewer, or a base ten short integer, is converted to a real first and then scaled. A longer long integer, or a short
+  integer in another base, is refused with Out of range and X is left unchanged.
+    ./t47 --reset --exec 'nim 1500000.; press ENTER; menu DISP; press @g; press F1; snapx x1'                                            (0.001 5×10⁹; 1500000 is on 10⁶, so ←ENG steps up off it)
+    ./t47 --reset --exec 'pfx 2; nim 123456.; menu DISP; press @g; press F1; snapx x2'                                                  (123.456 k, PFX shows the SI prefix)
+    ./t47 --reset --exec 'all 0; nim 123456.; nim 123456.; cc; menu CPX; press @g; press F2; menu DISP; press @g; press F1; snapx x3'     (174.593 1×10³ ∡ 45.000 00°, magnitude scaled, angle left)
+    ./t47 --reset --exec 'reg X 1500000; ←eng; puts "X=[reg X]"'                                       (real34 1500000, the long integer converted, then ←ENG scales it)
+    ./t47 --reset --exec 'reg X 99999999999999999999999999999999999; ←eng; puts "X=[reg X]"'          (35 digits, Out of range, X the long integer left unchanged)
+  snapx captures the X line alone, 400 by 39.
+
+Driving the TVM solver by key (menu TVM, store then solve):
+  The bottom row is F1 n, F2 I/a, F3 PV, F4 PMT, F5 FV, and the f row adds @f F2 i%, @f F4 pp/a, @f F5 cp/a. Enter a value and press a variable's key to store it, which arms
+  the solver. Press a variable's key with nothing entered to solve for it. A solve with no answer stops on an error and the X it leaves is not a result.
+    ./t47 --reset --exec 'menu TVM; nim 10; press F2; nim 1000; chs; press F3; nim 200; press F4; nim 0; press F5; nim 1; press @f; press F4; nim 1; press @f; press F5; press F1; puts "n=[reg X]"'
+    (7.272540897341719083319903674960022, ln2/ln1.1, for I/a 10, PV -1000, PMT 200, FV 0, pp/a cp/a 1; store the five knowns, then press the sixth to solve it)
