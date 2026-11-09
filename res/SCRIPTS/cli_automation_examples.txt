@@ -144,6 +144,16 @@ Register / named variable / flag write and read (complex values in braces; strin
   ./t47 --reset -e 'reg X 0123456789; puts "X=[reg X]"'                                  (123456789, a long integer)
   ./t47 --reset -e 'reg X ABCDEFGHIJ; puts "X=[reg X]"'                                  (ABCDEFGHIJ, a string)
 
+The as-displayed rounded number of a real X (disprealx), where reg X returns the stored value:
+  reg X returns register X as stored, all 34 digits, so a format set with DSP, FIX, SCI or ENG is not visible in it. disprealx returns the X line as the screen shows it
+  under the format in force. snapx captures that same line as a picture; disprealx returns it as text. It takes no argument and uses register X only. A non-real X, a long
+  integer or a complex among them, returns nothing.
+  ./t47 --reset -e 'fix 2; nim 1; nim 3; ÷; puts "disp=[disprealx] reg=[reg X]"'         (disp=0.33, reg=0.3333333333333333333333333333333333)
+  ./t47 --reset -e 'sci 4; nim 1; nim 3; ÷; puts "disp=[disprealx]"'                     (disp=3.3333e-1, the same value under SCI 4)
+  A pending temporary screen, the --reset splash among them, is kept off the X line for the reading, so disprealx called first after a reset returns 0. and not the splash.
+  Use the .d function to convert any convertable number to real, prior to using disprealx.
+  Use disprealx to assert what the user sees for a real X after a format change, and reg X to assert the stored value to 34 digits.
+
 Complex values (braces do NOT make one: reg X {1 + ix2} and var xx {1 + ix2} both store the TEXT; no command builds a complex matrix):
   ./t47 --reset -e 'nim 0; nim 1; cc'                                                    (0 + ix1, CC takes Y as the real part and X as the imaginary)
   ./t47 --reset -e 'nim 1; chs; xeq √Ϳ'                                                  (0 + ix1, the root of minus one; COMPLEX is NOT the imaginary unit)
@@ -154,9 +164,9 @@ Complex values (braces do NOT make one: reg X {1 + ix2} and var xx {1 + ix2} bot
 Distribution functions take their parameters from the stat registers, not from the stack:
   Only the value goes in X. The Weibull pdf reads the shape from Q and the scale from S, so a scripted call writes those two with reg and keys in the value alone.
   The normal pdf reads the mean from M and the standard deviation from S. Which registers a distribution uses differs from one distribution to the next.
-  ./t47 --reset --exec 'reg S 1.5; reg Q 2.5; nim 2; weibl⒫; puts "f=[reg X]"'      (0.3294099600746249339120285341074746)
-  ./t47 --reset --exec 'reg S 1; reg Q 0.5; nim 1e-30; weibl⒫; puts "f=[reg X]"'    (499999999999999.5000000000000002500)
-  ./t47 --reset --exec 'reg M 10; reg S 2; nim 12; norml⒫; puts "f=[reg X]"'        (0.1209853622595716748989150964677803)
+  ./t47 --reset --exec 'reg S 1.5; reg Q 2.5; nim 2; weibl⒫; puts "f=[reg X]"'          (0.3294099600746249339120285341074746)
+  ./t47 --reset --exec 'reg S 1; reg Q 0.5; nim 1e-30; weibl⒫; puts "f=[reg X]"'        (499999999999999.5000000000000002500)
+  ./t47 --reset --exec 'reg M 10; reg S 2; nim 12; norml⒫; puts "f=[reg X]"'            (0.1209853622595716748989150964677803)
   The p in Weibl⒫ is a parenthesised letter that no keyboard types, so copy the name out of --dslcommands, typed with a subscript p the run stops
   at invalid command name. reg X returns all 34 digits of the result, which is what a comparison against an independently computed value needs.
 
