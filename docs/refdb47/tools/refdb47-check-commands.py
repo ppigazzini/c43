@@ -880,6 +880,49 @@ _SHORTHANDS = glyph_shorthands(_GLYPHS_STY, _FONTS_TSV)
 _SHORTHAND_RE = re.compile(r"\\([A-Za-z]+)(?![A-Za-z])")
 
 
+def script_glyphs(fonts: Path) -> dict[str, dict[str, str]]:
+    """The characters \\supc{} and \\subc{} of c47glyphs.sty stand for.
+
+    Each takes plain characters, \\supc{-1} for the superscript minus and
+    one, and sets the calculator's own glyph for each, the STD_SUP_* or
+    STD_SUB_* row of fonts.h. A name is compared in rejig's canonical
+    form, so the glyph is read from that column: Ⅻ Ⅱ is the ⁻¹ of
+    Σx⁻¹. Both minus signs, the ASCII one and U+2212, are the minus, as
+    in the macros' own tables.
+    """
+    out: dict[str, dict[str, str]] = {"sup": {}, "sub": {}}
+    if not fonts.exists():
+        return out
+    names = {"MINUS": "-", "PLUS": "+"}
+    with fonts.open(encoding="utf-8") as f:
+        for row in csv.DictReader((l for l in f if not l.startswith("#")),
+                                  delimiter="\t"):
+            m = re.fullmatch(r"STD_(SUP|SUB)_([0-9A-Za-z]|MINUS|PLUS)",
+                             row["macro"])
+            glyph = row["rejig_canonical"] or row["utf8"]
+            if m and glyph:
+                out[m.group(1).lower()][names.get(m.group(2), m.group(2))] = glyph
+    for table in out.values():
+        if "-" in table:
+            table["−"] = table["-"]
+    return out
+
+
+_SCRIPTS = script_glyphs(_FONTS_TSV)
+_SCRIPT_RE = re.compile(r"\\(sup|sub)c\{([^{}]*)\}")
+
+
+def _expand_scripts(arg: str) -> str:
+    """\\supc{-1} as ⁻¹; a character the table lacks keeps the call, so
+    the name lands in UNRESOLVED rather than matching a wrong one."""
+    def one(m: re.Match) -> str:
+        table = _SCRIPTS[m.group(1)]
+        if all(c in table for c in m.group(2)):
+            return "".join(table[c] for c in m.group(2))
+        return m.group(0)
+    return _SCRIPT_RE.sub(one, arg)
+
+
 def canonicalise(arg: str) -> tuple[str, bool]:
     """Return ``(canonical_form, fully_resolved)``.
 
@@ -892,6 +935,9 @@ def canonicalise(arg: str) -> tuple[str, bool]:
     # glyphs, \\klVECIII for v̅₃; a note writes a name with them.
     arg = _KL_RE.sub(lambda m: _KL_MACROS.get(m.group(1), m.group(0)), arg)
     # The shorthands of c47glyphs.sty, \\jj for ⅉ in CPX\\jj, likewise.
+    # \\supc{} and \\subc{}, the calculator's super- and subscripts, before
+    # the shorthands, which would take \\supc for a name of their own.
+    arg = _expand_scripts(arg)
     arg = _SHORTHAND_RE.sub(lambda m: _SHORTHANDS.get(m.group(1), m.group(0)), arg)
     # Split on $...$ math chunks, canonicalise each chunk, join.
     parts = re.split(r"\$([^$]*)\$", arg)
