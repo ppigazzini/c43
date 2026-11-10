@@ -112,7 +112,7 @@ The unary verbs:
 \toprule
 \textbf{Cmd} & \textbf{Effect} \\
 \midrule
-\cmd{[M]$^{-1}$} & matrix inverse (on $X$) \\
+\cmd{[M]\supc{-1}} & matrix inverse (on $X$) \\
 \cmd{[M]⊤} & transpose \\
 \cmdi{"|M"|}{|M|} & determinant (synonym: \cmd{>DET<}) \\
 \cmd{ENORM}      & Euclidean / Frobenius norm (square root of the
@@ -399,9 +399,9 @@ which makes it a fair test of a machine (\hpFAH, p.~121). Put it in
 
 \begin{keyseq}
 \begin{enumerate}[leftmargin=*,nosep]
-\item \keysIn{\pcmd{RCL} 'Mat\_A' \fmkey{||\,x\,||$_p$}
+\item \keysIn{\pcmd{RCL} 'Mat\_A' \fmkey{||\,x\,||\subc{p}}
 \fmkey{RNORM}} gives \screenRes{121}.
-\item \keysIn{\pcmd{RCL} 'Mat\_A' \pcmd{1/x} \fmkey{||\,x\,||$_p$}
+\item \keysIn{\pcmd{RCL} 'Mat\_A' \pcmd{1/x} \fmkey{||\,x\,||\subc{p}}
 \fmkey{RNORM}} gives \screenRes{44.333\,333\,333\,333\,333\,333}.
 \item \keysIn{\pcmd{\times}} gives \screenRes{5\,364.333\,333\,333\,333\,333\,3}.
 \end{enumerate}
@@ -575,7 +575,7 @@ turns to the second \fmenu{MATX} page, with \mcmd{cross} and
 \begin{enumerate}[leftmargin=*,nosep]
 \item \keysIn{\pcmd{RCL} 'V1' \pcmd{RCL} 'V2' \key{↑} \fmkey{cross}}
 gives \screenRes{[-10\ \ 5\ \ -10]}.
-\item \keysIn{\fmkey{||\,x\,||$_p$} \fmkey{ENORM}} gives
+\item \keysIn{\fmkey{||\,x\,||\subc{p}} \fmkey{ENORM}} gives
 \screenRes{15.}, the area.
 \end{enumerate}
 \end{keyseq}
@@ -710,7 +710,7 @@ exposed via \cmd{MVAR}.
 locate a value in the indexed matrix \\
 \cmd{M.SQR?}          & test whether the matrix in $X$ is square \\
 \cmd{M.SQRT}          & matrix square root \\
-\mcmd{[A]}, \mcmd{[A$^{-1}$]} (ELEC) & symmetrical-component
+\mcmd{[A]}, \mcmd{[A\supc{-1}]} (ELEC) & symmetrical-component
 (Fortescue) transformation matrices (\autoref{sec:elec}) \\
 \cmd{zyx{\rightarrow}M}, \cmd{M{\rightarrow}zyx} & convert a 3-element stack
 triplet to a 3$\times$1 matrix and back: the bridge between

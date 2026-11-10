@@ -58,10 +58,10 @@ g & \cmd{n{\Sigma}} & \cmd{{\Sigma}x\supc{3}} & \cmd{{\Sigma}x\supc{4}} & \cmd{P
 \end{tabular}
 \end{center}
 
-\noindent \cmd{{\Sigma}x$^{-1}$} is $\sum 1/x$, \cmd{{\Sigma}xy$^{-1}$}
+\noindent \cmd{{\Sigma}x\supc{-1}} is $\sum 1/x$, \cmd{{\Sigma}xy\supc{-1}}
 is $\sum x/y$. Page~2 of \gmenu{PLOT} has the logarithmic sums
 ($\sum \ln x$, $\sum \ln^2 x$, $\sum x \ln y$ and the like),
-\cmd{{\Sigma}x²y}, \cmd{{\Sigma}x²y$^{-1}$} and \cmd{CL{\Sigma}}.
+\cmd{{\Sigma}x\supc{2}y}, \cmd{{\Sigma}x\supc{2}y\supc{-1}} and \cmd{CL{\Sigma}}.
 
 The means menu offers arithmetic ($\bar{x}$), geometric ($\bar{x}_g$),
 harmonic ($\bar{x}_h$), quadratic ($\bar{x}_\mathrm{rms}$), and
@@ -186,7 +186,7 @@ Each distribution offers four verbs, derived from the menu prefix
 \texttt{Xxx}: the density \cmd{Xxx⒫} (PDF), the left-tail
 cumulative \cmd{Xxx$\blacktriangleleft$} ($\Pr[X \le x]$), the right-tail
 cumulative \cmd{Xxx$\blacktriangleright$} ($\Pr[X \ge x]$), and the
-inverse \cmd{Xxx$^{-1}$} (quantile of a probability). The standard
+inverse \cmd{Xxx\supc{-1}} (quantile of a probability). The standard
 normal $N(0,1)$ has the additional historical synonym $\Phi$ for
 its left CDF. The parametrised sub-menus
 (\mmenu{Binom:}, \mmenu{Cauch:}, \mmenui{chi2@$\chi^2$:}{$\chi^2$:},
@@ -233,14 +233,14 @@ Weibl: & $\lambda$=$S$, $k$=$Q$ & Weibull (continuous) \\
 Find the 97.5th percentile of $N(0,1)$ (the famous $z = 1.96$):
 
 \begin{example}
-\noindent\keysIn{0.975} \mcmd{Φ$^{-1}$} (\key{F6} of \mmenui{Φ:}{$\Phi$:})\quad gives $1.95996\ldots$.
+\noindent\keysIn{0.975} \mcmd{Φ\supc{-1}} (\key{F6} of \mmenui{Φ:}{$\Phi$:})\quad gives $1.95996\ldots$.
 
 \medskip\noindent For one-sided tests at $\alpha = 0.05$, take
 $\Phi^{-1}(0.95) = 1.6449$.
 
 \medskip\noindent For a $t$-distribution with $\nu = 10$ degrees of
 freedom, store $10$ into $M$ first (\keysIn{10 \pcmd{STO} M}), then the
-same call \cmd{t$^{-1}$(p)} of $0.975$ gives $2.228$.
+same call \cmd{t\supc{-1}(p)} of $0.975$ gives $2.228$.
 \end{example}
 
 \subsection{Example: binomial tail}
@@ -281,11 +281,11 @@ $\alpha = 0.05$ significance level (upper tail), what is the
 critical value?
 
 \begin{example}
-\noindent\keysIn{9 \pcmd{STO} M\quad 0.95} \mcmd{($\chi^2$)$^{-1}$}\quad gives $16.92$.
+\noindent\keysIn{9 \pcmd{STO} M\quad 0.95} \mcmd{(χ\supc{2})\supc{-1}}\quad gives $16.92$.
 
 \medskip\noindent The same calculator instance evaluates the
 upper-tail probability of an observed $X = 12$ as
-12 \cmd{$\chi^2$\_$\Phi$R(x)} $= 0.2133$.
+12 \cmd{χ\supc{2}\_ΦR(x)} $= 0.2133$.
 \end{example}
 
 \noindent So a test statistic exceeding $16.92$ rejects the null at
@@ -309,7 +309,7 @@ integer; the range is taken from $X$. The seed is set by \cmd{SEED}
 (integer in $X$); state is preserved across save/load.
 
 For draws from named distributions, set the parameters first, then
-call the distribution's \cmd{Xxx$^{-1}$} on a uniform random:
+call the distribution's \cmd{Xxx\supc{-1}} on a uniform random:
 
 \begin{quote}\ttfamily
 0 STO M  1 STO S    ; \(\mu=0, \sigma=1\) \\

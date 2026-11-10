@@ -54,7 +54,7 @@ functional area.
 \textbf{Cmd} & \textbf{Effect} \\
 \midrule
 \cmd{$+$}, \cmd{-}, \cmd{$\times$}, \cmd{$\div$} & basic arithmetic \\
-\cmd{1/x}, \cmd{x²}, \mcmd{$\sqrt{}$}, \cmd{$\sqrt[3]{}$}, \cmd{$\sqrt[x]{y}$} & root functions \\
+\cmd{1/x}, \cmd{x\supc{2}}, \mcmd{$\sqrt{}$}, \cmd{$\sqrt[3]{}$}, \cmd{$\sqrt[x]{y}$} & root functions \\
 \cmd{yˣ}, \cmd{10ˣ}, \cmd{ⅇˣ}, \cmd{ⅇˣ-1} & power and exp \\
 \cmd{LN}, \cmd{LOG}, \cmd{LB}, \cmd{LN(1+x)} & logarithms \\
 \cmd{LOG⒳y} & log base $X$ of $Y$ \\
@@ -99,7 +99,7 @@ functional area.
 \cmd{erf}, \cmd{erfc} & error function \\
 \cmd{J⒴(x)}, \cmd{Y⒴(x)} & Bessel: subscripted \emph{y} because the order is taken from $Y$, not for the usual $\nu$ \\
 \cmd{$\zeta$(x)} & Riemann zeta (real arg) \\
-\cmd{W$^{-1}$}, \cmd{W} & Lambert $W$ \\
+\cmd{W\supc{-1}}, \cmd{W} & Lambert $W$ \\
 \cmd{AGM} & arithmetic-geometric mean \\
 \cmd{sn(u,m)}, \cmd{cn(u,m)}, \cmd{dn(u,m)} & Jacobi elliptic \\
 \cmd{K(m)}, \cmd{E(m)}, \cmd{F(ϕ,m)}, \cmd{E(ϕ,m)}, \cmd{Ζ(ϕ,m)}, \cmd{$\Pi$(n,m)} & elliptic integrals \\
@@ -136,7 +136,7 @@ functional area.
 \cmd{M.DIM}, \cmd{42DIM\#} & set / query dimensions \\
 \cmd{M.EDIT}, \cmd{M.EDITN} & open editor \\
 \cmd{INDEX} & set indexed matrix \\
-\cmd{[M]$^{-1}$}, \cmd{[M]⊤} & inverse, transpose \\
+\cmd{[M]\supc{-1}}, \cmd{[M]⊤} & inverse, transpose \\
 \cmd{M.LU}, \cmd{M.QR} & decompositions \\
 \cmd{EIGVAL}, \cmd{EIGVEC} & eigenvalues / vectors \\
 \cmd{SIM\_EQ} & solve $A x = b$ \\
@@ -171,8 +171,8 @@ functional area.
 \cmd{RootF}, \cmd{HypF}, \cmd{ParabF}                        & root, hyperbolic, parabolic \\
 \cmd{CauchF}, \cmd{GaussF}                                  & Cauchy, Gaussian \\
 \cmd{HISTOX}, \cmd{HISTOY}, \cmd{PLSTAT}, \cmd{ASSESS}    & plotting helpers \\
-\cmd{Norml⒫}, \cmd{Norml◭}, \cmd{Norml◮}, \cmd{Norml$^{-1}$}   & normal PDF / CDF lower / CDF upper / inverse \\
-\cmd{$\chi^2$\_p(x)}, \cmd{$\chi^2$\_$\Phi$L(x)}, \cmd{$\chi^2$\_$\Phi$R(x)}, \cmd{(\(\chi^2\))$^{-1}$} & chi-squared family \\
+\cmd{Norml⒫}, \cmd{Norml◭}, \cmd{Norml◮}, \cmd{Norml\supc{-1}}   & normal PDF / CDF lower / CDF upper / inverse \\
+\cmd{χ\supc{2}\_p(x)}, \cmd{χ\supc{2}\_ΦL(x)}, \cmd{χ\supc{2}\_ΦR(x)}, \cmd{(χ\supc{2})\supc{-1}} & chi-squared family \\
 $\dots$ & 16 distributions in total, see \menu{DISTR} \\
 \bottomrule
 \end{tabularx}
@@ -243,7 +243,7 @@ $\dots$ & 16 distributions in total, see \menu{DISTR} \\
 \midrule
 \cmd{Time→ℸ}, \cmd{Date→ⅅ} & system clock $\to$ tagged \\
 \cmd{x→ⅅ}, \cmd{ⅅ→x}, \cmd{ⅅ→J}, \cmd{J→ⅅℸ} & date $\leftrightarrow$ real / Julian day \\
-\cmd{H.MS→ℸ}, \cmd{ℸ→zyx}, \cmd{.ms}, \cmd{.ms$^{-1}$} & time conversions \\
+\cmd{H.MS→ℸ}, \cmd{ℸ→zyx}, \cmd{.ms}, \cmd{.ms\supc{-1}} & time conversions \\
 \cmd{HR→}, \cmd{HMS→} & legacy HP-41 forms \\
 \cmd{WDAY}, \cmd{WOY}, \cmd{LEAP?} & weekday / week-of-year / leap test \\
 \cmd{HOUR}, \cmd{MINUTE}, \cmd{SECOND}, \cmd{DAY}, \cmd{MONTH}, \cmd{YEAR} & component access \\

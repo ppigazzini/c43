@@ -45,10 +45,10 @@ the range $(-\pi, \pi]$ and is tagged in the current ADM.
 \cmd{ⅇˣ-1} & accurate $\mathrm{e}^x - 1$ for small $x$ (\mmenuatf{EXP}{F5}):\newline
   \keysIn{0.001 \mcmd{ⅇˣ-1}} gives \screenRes{0.001\,000\,500\,166\,708\,341\,7} \\
 \cmd{yˣ}  & general power \\
-\cmd{$\sqrt{x}$}, \cmd{x²}, \cmd{1/x} & on the primary keyboard \\
-\cmd{x³} & cube, $x^3$ (\mmenuat{EXP}{F1}): \keysIn{2 \mcmd{x³}} gives \screenRes{8} \\
-\cmd{√(1+x²)} & $\sqrt{1+x^2}$ in one step (\mmenuat{EXP}{F3}):\newline
-  \keysIn{3 \mcmd{√(1+x²)}} gives \screenRes{3.162\,277\,660\,168\,379\,332\,0} \\
+\cmd{$\sqrt{x}$}, \cmd{x\supc{2}}, \cmd{1/x} & on the primary keyboard \\
+\cmd{x\supc{3}} & cube, $x^3$ (\mmenuat{EXP}{F1}): \keysIn{2 \mcmd{x\supc{3}}} gives \screenRes{8} \\
+\cmd{√(1+x\supc{2})} & $\sqrt{1+x^2}$ in one step (\mmenuat{EXP}{F3}):\newline
+  \keysIn{3 \mcmd{√(1+x\supc{2})}} gives \screenRes{3.162\,277\,660\,168\,379\,332\,0} \\
 \cmd{\cubertX} & cube root, real for a negative real $x$ (\mmenuatf{EXP}{F1}):
   \keysIn{27 \pcmd{CHS} \mcmd{\cubertX}} gives \screenRes{-3} \\
 \fcmd{\xthrtY} & $\sqrt[x]{y}$, the $X$-th root of $Y$, on the \pcmd{yˣ} key and at
@@ -169,7 +169,7 @@ into ZYX while the result triplet returns to ZYX without overwriting.
 \subsection{Symmetrical-component matrices}
 
 For workflows that prefer explicit matrices, the \mmenu{ELEC} menu's
-softkeys \mcmd{[A]} and \mcmd{[A$^{-1}$]} push the standard
+softkeys \mcmd{[A]} and \mcmd{[A\supc{-1}]} push the standard
 transformation matrices (positive-sequence convention, middle cell $A_{22}=a$):
 \[
 A = \begin{bmatrix}1 & 1 & 1\\ 1 & a & a^2\\ 1 & a^2 & a\end{bmatrix},
@@ -250,7 +250,7 @@ quickly toggle the angular display and complex output format
 without leaving the ELEC menu.
 \item \cmd{$\parallel$} (parallel-impedance, $XY/(X{+}Y)$) accepts
 real or complex inputs, useful when paralleling two impedances.
-\item Matrix inversion is reachable as \cmd{[M]$^{-1}$} (same as
+\item Matrix inversion is reachable as \cmd{[M]\supc{-1}} (same as
 the keyboard \cmd{1/x} on a matrix).
 \end{itemize}
 
@@ -302,7 +302,7 @@ means $1.3$ decimal: the sexagesimal interpretation is lost.
 This is the reason \cmd{.ms} needs both NIM and X variants.
 \end{note}
 
-\subsection{The \cmd{.d} and \cmd{.ms$^{-1}$} extractors}
+\subsection{The \cmd{.d} and \cmd{.ms\supc{-1}} extractors}
 
 \begin{description}[style=nextline,leftmargin=1.5em]
 \item[\cmd{.d}] Strip the tag from any tagged angle or Time and
@@ -312,14 +312,14 @@ For non-degree angle sub-types (RAD, GRAD, MUL$\pi$) the result is
 in those units. Convert with \cmd{{\Rightarrow}DEG} or
 \cmd{{\Rightarrow}D.MS} first if you specifically want decimal
 degrees.
-\item[\cmd{.ms$^{-1}$}] Encode any tagged angle as sexagesimal-coded
+\item[\cmd{.ms\supc{-1}}] Encode any tagged angle as sexagesimal-coded
 decimal (DMSdecimal), independent of the original sub-type.
-The angle \screenRes{1°30’\,0.00”} with \mcmd{.ms$^{-1}$}\mviag{\gmenu{TRG}}{F4}
+The angle \screenRes{1°30’\,0.00”} with \mcmd{.ms\supc{-1}}\mviag{\gmenu{TRG}}{F4}
 gives \screenRes{1.3}. A decimal-degree angle is re-coded as well:
-\keysIn{1.5 \mcmd{{\toAngle}DEG}}\mviaf{\gmenu{TRG}}{F1} \mcmd{.ms$^{-1}$} gives
+\keysIn{1.5 \mcmd{{\toAngle}DEG}}\mviaf{\gmenu{TRG}}{F1} \mcmd{.ms\supc{-1}} gives
 \screenRes{1.3}, since $1.5° = 1°30'$. A radian angle is converted to
 D.MS, then encoded: \keysIn{0.0262 \mcmd{{\toAngle}RAD}}\mviaf{\gmenu{TRG}}{F2}
-\mcmd{.ms$^{-1}$} gives \screenRes{1.304\,14} ($0.0262^{\mathrm{r}} =
+\mcmd{.ms\supc{-1}} gives \screenRes{1.304\,14} ($0.0262^{\mathrm{r}} =
 1°30'04.14''$).
 \end{description}
 
@@ -416,8 +416,8 @@ still run, but newer documentation favours the explicit
 \item the error function: \cmd{erf}, \cmd{erfc};
 \item Bessel functions: \cmd{J⒴(x)}, \cmd{Y⒴(x)};
 \item Riemann's $\zeta$: \cmd{{\zeta}(x)};
-\item the Lambert $W$ function: \cmd{W⒫} and inverse \cmd{W$^{-1}$};
-\item the Gudermannian and inverse: \cmd{g⒟}, \cmd{g\_d$^{-1}$};
+\item the Lambert $W$ function: \cmd{W⒫} and inverse \cmd{W\supc{-1}};
+\item the Gudermannian and inverse: \cmd{g⒟}, \cmd{g\_d\supc{-1}};
 \item Jacobi elliptic functions: \cmd{sn(u,m)}, \cmd{cn(u,m)},
 \cmd{dn(u,m)}, the amplitude \cmd{am(u,m)} (inverse of $F(\phi,m)$);
 \item elliptic integrals: \cmd{K(m)}, \cmd{E(m)}, \cmd{F(ϕ,m)},
@@ -491,10 +491,10 @@ enforces, which are not always the ones the mathematics allows.
   Principal branch; a real $x<-1/\mathrm{e}$ needs \cbflag[s]{CPXRES} \\
 \cmd{W⒨} & $-1/\mathrm{e}\le x\le 0$, real &
   Lower branch; a non-zero imaginary part is rejected \\
-\cmd{W$^{-1}$} & $\mathbb{C}$ &
+\cmd{W\supc{-1}} & $\mathbb{C}$ &
   Inverse of $x\,\mathrm{e}^{x}$; unrestricted \\
 \cmd{g⒟} & $\mathbb{C}$ & $\pm\infty$ maps to $\pm\pi/2$ \\
-\cmd{g\_d$^{-1}$} & $\mathbb{C}$; real $|x|<\pi/2$ &
+\cmd{g\_d\supc{-1}} & $\mathbb{C}$; real $|x|<\pi/2$ &
   A real argument outside the interval raises a domain error; the
   complex path is unchecked \\
 \cmd{FIB} & $\mathbb{C}$ &
@@ -583,13 +583,13 @@ A book table that says \enquote{\,$\mathrm{sn}(u, k=0.5) = 0.70421$\,} is
 \emph{not} reproduced directly by \keysIn{0.5 \pcmd{ENTER} 0.8 \mcmd{sn(u,m)}} on the
 calculator: that gives \screenRes{0.690\,934\,850\,866\,438\,761\,3}, because the calculator treats
 0.5 as $m$. The correct keystroke for the book example is
-\keysIn{0.5 \pcmd{x²} 0.8 \mcmd{sn(u,m)}}, which gives
+\keysIn{0.5 \pcmd{x\supc{2}} 0.8 \mcmd{sn(u,m)}}, which gives
 \screenRes{0.704\,212\,141\,547\,167\,436\,1} as expected.
 
 \noindent A useful mnemonic when comparing to the literature:
 $\,m = k^2 = e^2 = 1 - (b/a)^2$ where $e$ is the ellipse's
 eccentricity and $a$, $b$ are its semi-axes. To pre-square,
-type \cmd{x²} between the literature's $k$ value and the
+type \cmd{x\supc{2}} between the literature's $k$ value and the
 elliptic function call.
 
 \paragraph{Perimeter of an ellipse.} An ellipse with $a = 5$, $b = 1$
