@@ -176,8 +176,8 @@
     \newcommand{\supc}[1]{%
       \directlua{
         local chars = "#1"
-        for i = 1, string.len(chars) do
-          tex.sprint(suptable[string.sub(chars, i, i)])
+        for _, c in utf8.codes(chars) do
+          tex.sprint(suptable[utf8.char(c)])
         end
       }%
     }
@@ -185,8 +185,8 @@
     \newcommand{\subc}[1]{%
       \directlua{
         local chars = "#1"
-        for i = 1, string.len(chars) do
-          tex.sprint(subtable[string.sub(chars, i, i)])
+        for _, c in utf8.codes(chars) do
+          tex.sprint(subtable[utf8.char(c)])
         end
       }%
     }
