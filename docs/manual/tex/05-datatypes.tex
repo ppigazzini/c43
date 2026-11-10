@@ -310,11 +310,8 @@ Two more types are worth knowing about:
 \item \emph{Configuration} (\mcmd{TYPE} = 9): a snapshot of all
 settings, flags, key assignments and so on, stored via \cmd{STOCFG}
 into a register or named variable, and restored by \cmd{RCLCFG}.
-Each configuration carries an integer \enquote{slot} so that you can keep
-several around (\cmdi{STOCFG}{STOCFG\,35} stores in slot 35; \cmdi{RCLCFG}{RCLCFG\,35}
-restores from there). The shipped sample program
-\texttt{HP35fun.p47} uses this mechanism to switch the calculator
-into a classical 9-digit, 4-stack-level HP-35 look-alike.
+Several can be kept, one per register: \cmdi{STOCFG}{STOCFG\,35} stores
+into register 35, and \cmdi{RCLCFG}{RCLCFG\,35} restores from there.
 
 \item \emph{Virtual compound} (notional \enquote{triplet} across \X, \Y,
 \Z): extended-accuracy fused multiply--add. The \mmenu{XFCNS} menu
