@@ -43,7 +43,7 @@ lists every one with extended descriptions.
 \midrule
 \flag{ALPHA}       & CLR & Alpha input mode is active. \\
 \flag{ALP.IN}      & CLR & Alpha entry buffer non-empty. \\
-\flag{ASLIFT}      & SET & Automatic stack-lift on next entry. \\
+\roflag{ASLIFT}      & SET & Automatic stack-lift on next entry. \\
 \flag{eRPN}        & SET & Entry-RPN; \key{ENTER} pushes without duplicating. \\
 \flag{SSIZE8}      & SET & Eight-level stack. \\
 \flag{NUM}         & CLR & Alpha numlock active. \\
@@ -83,11 +83,11 @@ lists every one with extended descriptions.
 \midrule
 \flag{AUTOFF}      & SET & Auto-shutdown after 10 minutes of inactivity. \\
 \flag{AUTXEQ}      & CLR & Auto-execute a program at power-on. \\
-\flag{LOWBAT}      & CLR & System: low battery detected. \\
-\flag{USB}         & CLR & System: USB power present. \\
+\roflag{LOWBAT}      & CLR & System: low battery detected. \\
+\roflag{USB}         & CLR & System: USB power present. \\
 \flag{IGN1ER}      & CLR & Suppress the next error and self-clear. \\
-\flag{INTING}      & CLR & System: integrator running. \\
-\flag{SOLVING}     & CLR & System: solver running. \\
+\roflag{INTING}      & CLR & System: integrator running. \\
+\roflag{SOLVING}     & CLR & System: solver running. \\
 \flag{⎙EN}    & CLR & Printer enabled. \\
 \flag{⎙ACT}   & CLR & Printer active (printing in progress). \\
 \flag{⎙NORM}  & CLR & Printer mode normal (clear together with ⎙TRACE = manual). \\

@@ -139,7 +139,7 @@ binary operator (\pcmd{+}, \pcmd{-}, \pcmd{\times}, \pcmd{÷},
 
 Numeric literals \emph{lift} the stack: typing a number after a
 completed operation pushes existing \X\ up to \Y\ and writes the new
-value into \X. Programs and a careful look at \cbflag[s]{ASLIFT} (the
+value into \X. Programs and a careful look at \roflag[?]{ASLIFT} (the
 \enquote{automatic stack-lift} flag) reveal the details, but for everyday
 work you can treat the stack as a magic store that always has the
 right intermediate value at \X\ when you need it.
@@ -429,14 +429,15 @@ with the display showing exactly four registers.
 
 \subsection{Automatic stack-lift}
 
-The flag \cbflag[s]{ASLIFT} controls whether the next number entry will
+The flag \roflag[?]{ASLIFT} controls whether the next number entry will
 push the stack up or overwrite \X. \emph{ASLIFT} is an internal
-book-keeping flag. A program can test it with \cmd{FS?} to learn
+book-keeping flag, displayed in the catalog with a subscript \tamval[0] or \tamval[1].
+A program can test it with \cmd{FS?} to learn
 whether the next number will lift the stack or replace \X, but it
 cannot set or clear it: \cmd{CF} on it stops with
 \msg{This system flag is write protected}.
 
-The simulator currently shows the status of the \emph{ASLIFT} flag in the battery
+The simulator currently shows the status of the \roflag[?]{ASLIFT} flag in the battery
 status indicator position.
 
 \section{Roll, swap, and other rearrangements}

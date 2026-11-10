@@ -290,6 +290,14 @@
   \fi}
 \newcommand{\cbflag}[2][c]{\mflagi{#2@\texttt{#2\cb[?]}}{#2\cb[#1]}}
 
+\def\glyphs@tamro@c{\tamsub[0]}
+\def\glyphs@tamro@s{\tamsub[1]}
+\newcommand{\ro}[1][c]{%
+  \if?\detokenize{#1}\relax{\tamsub}%
+  \expandafter\else\csname glyphs@tamro@#1\endcsname%
+  \fi}
+\newcommand{\roflag}[2][c]{\mflagi{#2@\texttt{#2\ro[?]}}{#2\ro[#1]}}
+
 \def\glyphs@tamrb@c{\,◯}
 \def\glyphs@tamrb@s{\,⦿}
 \newcommand{\rb}[1][c]{%
