@@ -11,6 +11,7 @@
 \usepackage{longtable}
 \usepackage{booktabs}
 
+\definecolor{soft}{HTML}{6B6A65}      % de-emphasised annotation
 \newcommand{\nog}{\textcolor{soft}{\sffamily\textendash}}
 
 \begin{document}
@@ -28,10 +29,9 @@ C47\_\_StandardFont.ttf instead of being dropped. This works in roman, in sans a
 Two routes remain for the cases the fallback does not cover.
 
 \begin{itemize}
-  \item \verb|\rsym{X}| sets one glyph in the calculator font at a size matched to the text
-        around it: \rsym{ℓ} \rsym{⎙} \rsym{▢}.
-  \item \verb|\rsym{\char"NNNN}| reaches a code point Unicode does not assign, which no
-        keyboard types: \rsym{\char"0378{}} \rsym{\char"242A{}} \rsym{\char"2435{}}.
+  \item \verb|\rsym{X}| doesn't exist anymore.
+  \item \verb|\char"NNNN| reaches a code point Unicode does not assign, which no
+        keyboard types: \char"0378 \char"242A \char"2435.
 \end{itemize}
 
 The block from 0x0450 is assigned to Cyrillic letters in Unicode, and this font draws the

@@ -162,7 +162,7 @@ For workflows that prefer explicit matrices, the \menu{ELEC} menu's
 softkeys \mcmd{[A]} and \mcmd{[A$^{-1}$]} push the standard
 transformation matrices (positive-sequence convention, middle cell $A_{22}=a$):
 \[
-A = \begin{pmatrix}1 & 1 & 1\\ 1 & a & a^2\\ 1 & a^2 & a\end{pmatrix},
+A = \begin{bmatrix}1 & 1 & 1\\ 1 & a & a^2\\ 1 & a^2 & a\end{bmatrix},
 \qquad
 A^{-1}\,V_{012} = V_{ABC},
 \qquad V_{012} = \tfrac{1}{3} A\,V_{ABC}.
@@ -253,24 +253,23 @@ a small family of converters; which one to use depends on whether
 the value semantically represents a clock time, an elapsed duration,
 or an angle.
 
-\subsection{The HP-compatible aliases: \cmd{HR} and \cmd{HMS}}
+\subsection{The HP-compatible aliases: \cmd{HR{\rightarrow}} and \cmd{HMS{\rightarrow}}}
 
 The \menu{CONV} \menu{Misc:} menu surfaces the HP-42S-style direct
-conversions. The arrow direction reflects which way the conversion
-goes:
+conversions. Each is named after the format it converts from:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \cmd{HMS$\to$HR}: decode HMS-coded decimal to decimal hours.
-\texttt{1.3 HMS$\to$HR} $\to 1.5$ (1\,h\,30\,min = 1.5\,h).
-\item \cmd{HR$\to$HMS}: encode decimal hours to HMS-coded decimal.
-\texttt{1.5 HR$\to$HMS} $\to 1.3$.
+\item \cmd{HMS{\rightarrow}}: decode HMS-coded decimal to decimal hours.
+1.3 \cmd{HMS{\rightarrow}} gives 1.5 (1\,h\,30\,min = 1.5\,h).
+\item \cmd{HR{\rightarrow}}: encode decimal hours to HMS-coded decimal.
+1.5 \cmd{HR{\rightarrow}} gives 1.3.
 \end{itemize}
 
 Both forms work from NIM, from X, and inside programs.
 
-\subsection{The \cmd{.ms} polymorphic key}
+\subsection{The \cmd{.ms} sexagesimal polymorphic key}
 
-In Normal mode, the \cmd{.ms} key is multi-purpose:
+In Normal mode, the \cmd{.ms} key is multi-purpose and should be seen as a generic sexagesimal entry key. Both time and angle are similarly expressed in sexagesimal, and \cmd{.ms} leverages this similarity by entering sexagesimal digits and tagging them as time on the first press, and angle on the second:
 
 \begin{tabular}{@{}lll@{}}
 \toprule
@@ -383,7 +382,7 @@ even when an angle was wanted, NIM and X gave different answers for
 identical input, and \cmd{.ms} could not be programmed with
 \texttt{hh.mmss} input. Old programs written in that style should
 still run, but newer documentation favours the explicit
-\menu{CLK} verbs or the \cmd{HR}/\cmd{HMS} aliases for clarity.
+\menu{CLK} verbs or the \cmd{HR{\rightarrow}}/\cmd{HMS{\rightarrow}} aliases for clarity.
 
 \section{Special functions}
 
@@ -747,7 +746,7 @@ result code 200 indicating that the conjugate root has been confirmed.
 \item[\cmd{realSlv} / \cmd{realSlv$^x_y$}] Real root finder for
 use inside programs.
 
-\item[\cmd{∫f\,d$\square$}] Numerical integrator using the limits
+\item[\cmd{∫f\,d}] Numerical integrator using the limits
 \vr{$\downarrow$Lim} and \vr{$\uparrow$Lim} and the accuracy
 \vr{ACC}. \flag{INTING} is the system flag while integration is in
 progress.

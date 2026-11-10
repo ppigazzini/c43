@@ -70,7 +70,7 @@ $G$, Khinchin, \dots). Regardless of the definition width, each constant
 is recalled at 34-digit width into a register. 
 \item Keystroke programmable with tests, flags, looping, branching,
 structured programming, local registers, and local flags.
-\item User-customisable keyboard (\flag{USER} mode) and softkey
+\item User-customisable keyboard (\cbflag{USER} mode) and softkey
 menus (\mmenu{HOME}, \mmenu{MyMenu}, \mmenu{P.FN}, \mmenu{My\alpha}, plus
 user-defined ones), permanently visible across the bottom of the
 screen rather than recalled on demand.
@@ -159,7 +159,7 @@ physical shift key twice in succession; a third tap cycles back to
 unshifted.  This also impacts the way a C47 accesses the shifted
 functions \emph{above} these two shift keys on the R47, \mmenu{HOME}
 and \mmenu{MyMenu}; they become long presses of \fkey{} and \gkey{},
-governed by \flag{KEY.LP}. The full set of shift-layout options
+governed by \cbflag[s]{KEY.LP}. The full set of shift-layout options
 (including the \enquote{blank key} variants that free up one shift slot) is described
 in \autoref{ch:custom}.
 \end{c47box}
@@ -218,9 +218,9 @@ prominent exceptions are the preferences menu and the trigonometric
 menu.
 
 \fmenu{MODE} on C47 shows the trigonometric display-mode verbs  % keys-ok: C47 legend, named here to contrast with the R47's PREF
-(\mcmd{DEG} / \mcmd{RAD} / \mcmd{GRAD}) on its first page; on R47 those
+(\rbcmd[s]{DEG} / \rbcmd{RAD} / \rbcmd{GRAD}) on its first page; on R47 those
 are in \gmenu{TRG} instead, and \fmenu{PREF} starts directly with
-\mcmd{DMCP} / \mcmd{ActUSB} / \mcmd{eRPN}.
+\mcmd{DMCP} / \mcmd{ActUSB} / \cbflag[s]{eRPN}.
 
 Both calculators have a dedicated \gmenu{TRG} label on the faceplate,
 leading to the corresponding \mmenu{TRG} menu, but they are
@@ -323,9 +323,13 @@ not obvious, the menu and the softkey follow:
 \mcmd{{\toAngle}MUL\pi}\mviaf{\gmenu{TRG}}{F5} means
 \enquote{open \mmenu{TRG} with the \gkey{} shift, then press \fpkey{F5}}.
 \item[{\renewcommand{\cnameindexmenumenu}[1]{}\mmenu{MENU}}] Similar to the previous one, for a menu.
-\item[\mkey{VALUE\tamsub}] Some {softkeys} select a value, 
-and their {labels} show the current value. In the manual, the small
-\textsf{\tamsub} stands for that current value.
+\item[\mkey{VALUE\tamsub}] Some softkeys select a value, 
+and their {labels} show the current value. In the manual, the
+\tamval\ after the label stands for that current value.
+\item[\mkey{CHOICE\rb}] Some softkeys are members of a radio button group,
+usually shown \set\ or \clear\ according to their default state.
+\item[\cbflag{FLAG}] A flag is a check box, also usually shown \set\ 
+or \clear\ according to its default state.
 \item[\texttt{NAME}] On-screen calculator text. This can refer to
 named identifiers, commands, functions, settings, variables,
 registers, flags, or status-bar indicators.
@@ -346,7 +350,7 @@ full.
 
 \textbf{An item can have two names.} A catalog entry has a full name
 and a short label that fits above a softkey, and the two need not
-match: \cmd{ASSIGN} is the name you pick from the catalog,
+match: \ccmd{ASSIGN}{FCNS} is the name you pick from the catalog,
 \mcmd{ASN} the label the display prints for it. Both name the same
 item, and this manual uses whichever one appears in the place under
 discussion.
@@ -380,7 +384,7 @@ The R47 is uncompromisingly RPN\@. If you have never used an RPN
 calculator before, read \autoref{sec:rpn-primer} (the RPN primer) first
 and then come back. The short version: RPN takes operands first,
 operators afterwards. \@\keysIn{3 4 +} computes \shows{3+4}; \keysIn{3
-\mcmd{ENTER} 4 +} on the R47 does the same. The stack is a small bag of
+\pcmd{ENTER} 4 +} on the R47 does the same. The stack is a small bag of
 intermediate results that the calculator manages for you.
 
 \section{Getting help while you read}
