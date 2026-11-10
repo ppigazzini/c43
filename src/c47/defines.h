@@ -69,6 +69,7 @@
 #define OPTION_ATEXT                   //                   // ATEXT: the string in a register, displayed from the PIXEL position
 #define OPTION_ATEXT_FONTS             //                   // GRFNT, GRFNT#: the ATEXT font (requires OPTION_ATEXT)
 #define OPTION_LP_DP_TIMING            //                   // LP%, DP% long press and double press timing in percent
+#define OPTION_DRG_CFG                 //                   // DRG menu: A.DEG to A.MULπ choose the units DRG steps through, NIMDRG sets DRG in NIM, A.AUTO makes the unit ADM
 #define OPTION_ELLIPTIC                //                   // Elliptic functions
 #define OPTION_BESSEL                  //                   // Bessel functions
 #define OPTION_ORTHO                   //                   // Orthogonal-polynomials menu (ORTHO)
@@ -82,6 +83,7 @@
 #define OPTION_DEVPROFILES             //                   // Dev profile shortcuts (JM, RJ, HP35)
 #define OPTION_IR_PRINTING             //                   // Enable printing everywhere
 #define OPTION_STRUCTURED_PGM          //                   // STRUCT: IF/ELSE/ENDIF, DO/WHILE/ENDDO, FOR/NEXT, REPEAT/UNTIL; 63 nesting levels, 18 FOR loops, 255 numbers
+#define OPTION_EEX_PREFIX              //                   // EEX SI prefix menu on the EEX key in NIM, and the centi deci deca hecto items
 
 #undef  OPTION_VECTOR_EDIT  //NOT AN OPTION. TEST, TO REMOVE, TO PHASE OUT. Enable vector editing in matrix editor: to be removed altogether?
 
@@ -317,13 +319,15 @@
     #define OPTION_DEVPROFILES           // ✓   360 bytes // Without any dev profile shortcuts, and no JM, RJ & HP35
             #undef  OPTION_SAMPLEPGMS    // ✓   200 bytes // All hardware without Load programming sample programs testPgms
     #define OPTION_STOPWATCH             // ✓  1432 bytes // Without STOPW
-    #define OPTION_EDIT_X                // ✓  3240 bytes // Without number editing in X-register. Not complete EDIT removal.
-    #define OPTION_EDIT_PEM              // ✓  1808 bytes // Without number and function parameter editing in PEM. Not complete EDIT removal.
+    #define OPTION_EDIT_X                // ✓  1560 bytes // Without number editing in X-register. Not complete EDIT removal.
+    #define OPTION_EDIT_PEM              // ✓  1368 bytes // Without number and function parameter editing in PEM. Not complete EDIT removal.
     #define OPTION_LONGPRESS_CFG         // ✓  1248 bytes // Logic for longpress assignment to the f/g key
     #define OPTION_INFSUMS               // ?   400 bytes // Infinity sum with the early stop; the plain programmable sum and product stay
     #define OPTION_ATEXT                 // ✓   504 bytes // ATEXT: the string in a register, displayed from the PIXEL position
     #define OPTION_ATEXT_FONTS           // ✓   592 bytes // GRFNT, GRFNT#: the ATEXT font
     #define OPTION_LP_DP_TIMING          // ✓   296 bytes // LP%, DP% long press and double press timing in percent
+    #define OPTION_DRG_CFG               // ✓  2304 bytes // DRG menu: A.DEG to A.MULπ choose the units DRG steps through, NIMDRG sets DRG in NIM, A.AUTO makes the unit ADM
+    #define OPTION_EEX_PREFIX            // ✓   288 bytes // EEX SI prefix menu on the EEX key, and the centi deci deca hecto items
   //Large packages developed for DM42/DM42n. Could arguably work on DM42.
             #undef  OPTION_CUBIC_159     // ✓  2880 bytes // C47 SLVC function is 159 digits internally
             #undef  OPTION_SQUARE_159    // ✓  2656 bytes // C47 SLVQ function is 159 digits internally
@@ -794,9 +798,9 @@
 #define REAL34_WIDTH_TEST 0 // For debugging real34 ALL 0 formating. Use UP/DOWN to shrink or enlarge the available space. The Z register holds the available width.
 
 //Norm_Key_00_VAR, using -1 output for not applicable, purposely out of range
-#define Norm_Key_00_key   (calcModel == USER_C47 ? 0 :             calcModel == USER_DM42 ? 0 :             calcModel == USER_R47f_g ? -1 : calcModel == USER_R47bk_fg ? 10 :       calcModel == USER_R47fg_bk ? 11 : -1)
+#define Norm_Key_00_key   (getNormKey00Key())
 #define Norm_Key_00_keyID (calcModel == USER_C47 ? 21 :            calcModel == USER_DM42 ? 21 :            calcModel == USER_R47f_g ? -1 : calcModel == USER_R47bk_fg ? 35 :       calcModel == USER_R47fg_bk ? 36 : -1)
-#define Norm_Key_00_item_in_layout  (calcModel == USER_C47 ? ITM_SIGMAPLUS : calcModel == USER_DM42 ? ITM_SIGMAPLUS : calcModel == USER_R47f_g ? -1 : calcModel == USER_R47bk_fg ? ITM_NULL : calcModel == USER_R47fg_bk ? ITM_NULL : -1)
+#define Norm_Key_00_item_in_layout  (getNormKey00ItemInLayout())
 #define isR47FAM          ((bool_t)(calcModel == USER_R47f_g || calcModel == USER_R47bk_fg || calcModel == USER_R47fg_bk || calcModel == USER_R47fg_g))
 
 #define shortcutProfile   (calcModel == USER_C47 ? USER_C47 : isR47FAM ? USER_R47 : 0)
@@ -944,7 +948,8 @@
 #define ERROR_NEXT_WITHOUT_FOR                    72
 #define ERROR_INVALID_COUNTER_REGISTER            73
 #define ERROR_STEP_OF_ZERO                        74
-#define LAST_ERROR_MESSAGE                        74
+#define ERROR_NOT_INITIALIZED                     75
+#define LAST_ERROR_MESSAGE                        75
 
 //Status output messages for time consuming tasks, to keep user informed
 #define LOADING_STATE_FILE                       100
@@ -1144,8 +1149,9 @@
 #define FLAG_AUTOVALID                        0x8070 //49
 #define FLAG_M_ALL                            0x8072 //50
 #define FLAG_PL_2L                            0x8073 //51
+#define FLAG_TOPFX                            0x8074 //52
 
-#define NUMBER_OF_SYSTEM_FLAGS                 64+51 // We can have a maximum of 128 system flags
+#define NUMBER_OF_SYSTEM_FLAGS                 64+52 // We can have a maximum of 128 system flags
 
                                                      // only used as bit count for setting change detection
 #define SETTING_AMODE                         0x0080 // current angle mode
@@ -1155,6 +1161,7 @@
 #define SETTING_WATCHICON                     0x0084 // the bit controlling the watch face icon
 #define SETTING_SIOICON                       0x0085 // the bit controlling the serial i/o activity icon
 #define SETTING_PRINTERICON                   0x0086 // the bit controlling the IR printer icon
+#define SETTING_FDIGS                         0x0087 // fraction almost equal param
 
 
 // FLGS and STATUS SCREENS
@@ -1801,6 +1808,16 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define DF_DMY                                     0
 #define DF_YMD                                     1
 #define DF_MDY                                     2
+
+// DRG configuration: bit n for angularMode_t n, then the switches of the DRG menu
+#define DRG_NIM_BIT                                5   // NIMDRG: DRG during number input chooses the unit and leaves the input open
+#define DRG_AUTO_ADM_BIT                           6   // AUTADM: the unit DRG lands on becomes ADM
+#define DRG_CONFIG_DEFAULT                         ((1 << amRadian) | (1 << amGrad) | (1 << amDegree))
+
+// DMCP date format
+#define SYS_MDY                                    0
+#define SYS_DMY                                    1
+#define SYS_YMD                                    2
 
 // Curve fitting 10 bits
 #define CF_LINEAR_FITTING                          1
@@ -2462,7 +2479,7 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 
 #define PROBMENU                             showingProbMenu()
 
-#define BASEMODEACTIVE                       (!PROBMENU && (lastIntegerBase != 0 || softmenu[softmenuStack[0].softmenuId].menuItem == -MNU_BASE || dispBase > 0))
+#define BASEMODEACTIVE                       (baseModeActive())
 
 #define XXFNMODEACTIVE                       (!SHOWMODE && !GRAPHMODE && softmenu[softmenuStack[0].softmenuId].menuItem == -MNU_XXFCNS && calcMode != CM_NIM &&\
                                              ( (getRegisterDataType(REGISTER_X) == dtReal34 || getRegisterDataType(REGISTER_X) == dtLongInteger) ||\
@@ -2479,29 +2496,24 @@ static inline uint8_t regCtoKS(const int16_t regC) {
                                                 (calcMode == CM_NORMAL && getRegisterDataType(REGISTER_X) == dtLongInteger)) \
                                               )
 #define inputAngleMode3r(r)                  ((registerIsNoAngle(r+1) && registerIsNoAngle(r+2)) ? (!registerIsNoAngle(r) ? getRegisterAngularMode(r) : amNone) : amNone)
-#define registerIsNoAngle(r)                 ((getRegisterDataType(r  ) == dtReal34 && getRegisterAngularMode(r) == amNone) || getRegisterDataType(r) == dtLongInteger)
 #define registerIsAngle(r)                   ( getRegisterDataType(r  ) == dtReal34 && !registerIsNoAngle(r))
 #define inputIsNoAngle3r(r)                  ( registerIsNoAngle(r  )   || !registerIsNoAngle(r+1)  || !registerIsNoAngle(r+2))
 #define inputAngleError3r(r)                 (!registerIsNoAngle(r+1)   || !registerIsNoAngle(r+2))
-#define isXFNregisterValid3r(r)              ((getRegisterDataType(r  ) == dtReal34 || getRegisterDataType(r  ) == dtLongInteger) &&\
-                                              (getRegisterDataType(r+1) == dtReal34 || getRegisterDataType(r+1) == dtLongInteger) &&\
-                                              (getRegisterDataType(r+2) == dtReal34 || getRegisterDataType(r+2) == dtLongInteger) &&\
-                                              !inputAngleError3r(r))
 #define isXFNShowing(r)                      (menu(0) == -MNU_SHOW && menu(1) == -MNU_XXFCNS && isXFNregisterValid3r(r))
 
 
 
-#define SHOWMODE                             (calcMode == CM_NORMAL && (temporaryInformation == TI_SHOW_REGISTER || temporaryInformation == TI_SHOW_REGISTER_BIG || temporaryInformation == TI_SHOW_REGISTER_SMALL || temporaryInformation == TI_SHOW_REGISTER_TINY || temporaryInformation == TI_SHOWNOTHING))
+#define SHOWMODE                             (showModeActive())
 #define GRAPHMODE                            (calcMode == CM_PLOT_STAT || calcMode == CM_GRAPH)
 
-#define SNAP_REGISTERS_OK                    (currentMenu() != -MNU_SHOW && calcMode == CM_NORMAL && !tam.mode)  // X register capture
-#define SNAP_MENUS_OK                        (currentMenu() != -MNU_SHOW && calcMode == CM_NORMAL && !tam.mode)  // menu capture
+#define SNAP_REGISTERS_OK                    (currentMenu() != -MNU_SHOW)                                        // X register capture, any mode bar a SHOW page
+#define SNAP_MENUS_OK                        (currentMenu() != -MNU_SHOW)                                        // menu capture, any mode bar a SHOW page
 #define SNAP_PROPER_OK                       true                                                                // full screen snap: valid in every mode
 
 #define COMPLEX_UNIT                         (getSystemFlag(FLAG_CPXj)   ? STD_op_j  : STD_op_i)  //Do not change back to single byte character - code must also change accordingly
 #define PRODUCT_SIGN                         (getSystemFlag(FLAG_MULTx)  ? STD_CROSS : STD_DOT)
 
-#define RADIX34_MARK_CHAR                    (gapChar1Radix[0] == ',' || (gapChar1Radix[0] == STD_WCOMMA[0] && gapChar1Radix[1] == STD_WCOMMA[1]) ? ',' : '.') //map comma and wide comma to comma, and dot and period and wdot and wperiod to period
+#define RADIX34_MARK_CHAR                    (getRadix34MarkChar())
 #define RADIX34_MARK_STRING                  (gapChar1Radix)
 #define RADIX34_MARK_SUPSTRING               (gapChar1Radix[0] == ',' || (gapChar1Radix[0] == STD_WCOMMA[0] && gapChar1Radix[1] == STD_WCOMMA[1]) ? STD_SUP_COMMA : STD_SUP_DOT) //map to 2 SUP characters
 #define RADIX34_MARK_DEC_ITM                 (RADIX34_MARK_CHAR == '.' ? ITM_PERIOD : ITM_COMMA)
@@ -2509,22 +2521,12 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 
 #define groupingGap                          ((uint8_t)(grpGroupingLeft)) //ADD HERE THE CONDITIONS FOR NIL SEPS
 
-#define Lt                                   (gapItemLeft  == 0 ? (char*) "\1\1\0" : (char*)indexOfItems[gapItemLeft ].itemSoftmenuName) // Actual separator character
-#define Rt                                   (gapItemRight == 0 ? (char*) "\1\1\0" : (char*)indexOfItems[gapItemRight].itemSoftmenuName) // Actual separator character
+#define Lt                                   (gapItemLeft  == 0 ? (char*) STD_NOCHAR_NOCHAR : (char*)indexOfItems[gapItemLeft ].itemSoftmenuName) // Actual separator character
+#define Rt                                   (gapItemRight == 0 ? (char*) STD_NOCHAR_NOCHAR : (char*)indexOfItems[gapItemRight].itemSoftmenuName) // Actual separator character
 #define Rx                                   ((char*)indexOfItems[gapItemRadix].itemSoftmenuName) // Actual separator character
-#define gapChar1Left                         (Lt[0] != 0 && Lt[1] == 0 && Lt[2] == 0 ? \
-                                                ( Lt[0] == ','  ? (char*) ",\1\0"  :   \
-                                                  Lt[0] == '.'  ? (char*) ".\1\0"  :   \
-                                                  Lt[0] == '\'' ? (char*) "\'\1\0" :   \
-                                                  Lt[0] == '_'  ? (char*) "_\1\0"  : Lt ) : Lt )  //set second character to skip character 0x01
-#define gapChar1Right                        (Rt[0] != 0 && (Rt[1] == 0 || (Rt[1] != 0 && Rt[2] == 0)) ? \
-                                                ( Rt[0] == ','  ? (char*) ",\1\0"  :   \
-                                                  Rt[0] == '.'  ? (char*) ".\1\0"  :   \
-                                                  Rt[0] == '\'' ? (char*) "\'\1\0" :   \
-                                                  Rt[0] == '_'  ? (char*) "_\1\0"  : Rt ) : Rt )  //set second character to skip character 0x01
-#define gapChar1Radix                        (Rx[0] != 0 && (Rx[1] == 0 || (Rx[1] != 0 && Rx[2] == 0)) ? \
-                                                ( Rx[0] == ','  ? (char*) ",\1\0"  :   \
-                                                  Rx[0] == '.'  ? (char*) ".\1\0"  : Rx ) : Rx )  //set second character to skip character 0x01
+#define gapChar1Left                         (getGapChar1Left())
+#define gapChar1Right                        (getGapChar1Right())
+#define gapChar1Radix                        (getGapChar1Radix())
 
 #define GROUPLEFT_DISABLED                   (GROUPWIDTH_LEFT == 0 || gapItemLeft == 0)
 #define GROUPRIGHT_DISABLED                  (GROUPWIDTH_RIGHT == 0 || gapItemRight == 0)
@@ -2532,9 +2534,9 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define SEPARATOR_RIGHT                      (gapChar1Right)
 
 #define gapItemFrac                          (gapItemLeft == 0 ? 0 : ITM_SPACE_4_PER_EM)          // Fractions only get to have narrow space or nothing
-#define SEPARATOR_FRAC                       (gapItemFrac  == 0 ? (char*) "\1\1\0" : (char*)indexOfItems[gapItemFrac].itemSoftmenuName) // Actual separator character
+#define SEPARATOR_FRAC                       (gapItemFrac  == 0 ? (char*) STD_NOCHAR_NOCHAR : (char*)indexOfItems[gapItemFrac].itemSoftmenuName) // Actual separator character
 
-#define checkHP                              (significantDigits <= 16 && displayStack == 1 && exponentLimit == 99 && Input_Default == ID_DP && (calcMode == CM_NORMAL || calcMode == CM_NIM))
+#define checkHP                              (checkHPMode())
 #define REPLACEFONT                          // Use HP 7-segment font
 #if defined(REPLACEFONT)
   #define DOUBLING_A                         15u // 16=is double; 14 is 1.75*; 12=1.5*; 10=1.25* (8 is the per unit norm horizontal factor, A/B)

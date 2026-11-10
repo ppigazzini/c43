@@ -97,8 +97,11 @@ the calculator runs Free42 again.
 \end{enumerate}
 
 The DM42 keys are physically fixed: they keep the legends of the
-DM42 hardware, which is why C47 and R47 ship with bezels in the
-first place. Removing the bezel is harmless and reversible.
+DM42 hardware. The C47 legends are on the bezel, which is bought
+separately. It is either placed on top of the DM42 faceplate or
+replaces it. A bezel placed on top can be taken off again. Removing
+the faceplate is not easily reversible, as it is hard to lift
+without bending it.
 
 \section{Resetting to factory defaults}
 
@@ -139,8 +142,8 @@ git clone --recurse-submodules --depth 1 --no-single-branch\\
 \end{quote}
 
 \noindent To check out a specific tagged release:
-\texttt{git fetch origin refs/tags/00.109.02.07b11} followed by
-\texttt{git switch tags/00.109.02.07b11}.
+\texttt{git fetch origin refs/tags/00.109.05.00b2} followed by
+\texttt{git switch tags/00.109.05.00b2}.
 
 If you got the source as an archive (no git), you still need the
 DMCP SDKs: clone them manually into the appropriate subfolder:
@@ -334,8 +337,8 @@ digits for specific subsystems:
 visible accuracy of every operation.
 \item \textbf{39\,/\,51 digits}: solver / integrator working precision
 (controllable via \cmd{SDIGS}).
-\item \textbf{75 digits}: experimental \enquote{high-precision} build for
-torture tests (App Note 012e).
+\item \textbf{75 digits}: working precision inside a number of
+functions, among them the quadratic solver \cmd{SLVQ}.
 \item \textbf{159 digits}: cubic solver \cmd{SLVC} and eigenvalue/vector
 routines \cmd{EIGVAL}/\cmd{EIGVEC} internal precision (\texttt{OPTION\_CUBIC\_159},
 \texttt{OPTION\_EIGEN\_159}).

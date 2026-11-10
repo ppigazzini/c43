@@ -31,6 +31,13 @@ instruction the reader cannot follow on the machine the book is about.
 `01-introduction.tex` states the manual is "written primarily from the
 R47's perspective".
 
+ALPHA -- the legend is the item of the alpha-mode f or g layer, which
+the faceplate does not print: `\\fkey{CASE DN}` where the R47 prints
+SST (≡▼) above the key. The `painted` column of keyboard.utf8.tsv
+(refdb47, from the key descriptions in gtkGui.c) marks the layers that
+are printed. Listed in a section of its own and not failed on, since a
+text written for alpha mode may name the key that way.
+
 A legend matching no keyboard at all is reported as UNKNOWN under
 `--strict`, which is meant to be usable as a gate. Two things had to
 happen before it could be:
@@ -41,7 +48,7 @@ happen before it could be:
   findings, nobody could run it, and real errors hid in the noise --
   `\\gkey{y$^x$}` among them, where `yˣ` is *primary* on the R47. See
   `_TEX_TO_LEGEND` below.
-* **Soft-keys are recognised structurally.** `F1`..`F6` name menu
+* **Softkeys are recognised structurally.** `F1`..`F6` name menu
   positions, not keyboard items, and are valid under all three macros
   (the three rows of a menu page). They are not in refdb47's keyboard
   table and never will be.
@@ -60,12 +67,18 @@ Exit codes:
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import csv
 import re
 import sys
 from pathlib import Path
 
-_KEY_RE = re.compile(r"\\(?:(key|fkey|gkey|lkey)|(pcmd|fcmd|gcmd|fmenu|gmenu)(i|s)?)\{")
+# A shift followed by a plain key, \fpkey{↓}, or the same after a menu
+# name, \atf{F1}, names the key's own label, not a shifted one: f or g
+# is pressed first, then the key labelled ↓ or F1. The fourth group
+# (fpkey, gpkey, atp, atf, atg) is therefore checked as \key.
+_KEY_RE = re.compile(r"\\(?:(key|fkey|gkey|lkey)|(pcmd|fcmd|gcmd|fmenu|gmenu)(i|s)?"
+                     r"|(fpkey|gpkey|atp|atf|atg))\{")
 
 # A command or a menu drawn as its key (c47names.sty, c43 !1906) asserts
 # the same legend as the key macro it draws with, so it is checked as
@@ -109,22 +122,26 @@ def _read_braced(s: str, open_idx: int) -> tuple[str, int] | None:
     return None
 
 
-# macro -> the keyboard layer it asserts
-# Each macro accepts a *set* of layers, because alpha and TAM entry are
-# modes, not extra shifts. `\fkey{i}` is right even though `i` sits on
-# f_shifted_aim rather than f_shifted: the reader still presses f, just
-# with alpha mode active. Same for `\fkey{X.EDIT}` and `\key{A}` --
-# the white letter labels live on primary_aim.
+# macro -> the keyboard layers it asserts
+# `\key` accepts the alpha and TAM layers too, because the white letter
+# labels live on primary_aim and TAM entry is a mode, not a shift.
+# `\fkey` and `\gkey` name the orange and blue label printed on the
+# faceplate, which is the f_shifted / g_shifted layer only. The alpha
+# f and g layers are not printed; a name found there is an ALPHA
+# finding (see _ALPHA_LAYER), never a match.
 _LAYER = {
     "key":  ("primary", "primary_aim", "primary_tam", "key_lbl_aim"),
-    "fkey": ("f_shifted", "f_shifted_aim"),
-    "gkey": ("g_shifted", "g_shifted_aim"),
+    "fkey": ("f_shifted",),
+    "gkey": ("g_shifted",),
     # A long press asserts the same legend `\key` does -- it is the same
     # physical key, held rather than tapped. What the hold *reaches* is
     # the long-press cycle (see ch.2), which is a flag setting rather
     # than a legend, so there is nothing extra to validate here.
     "lkey": ("primary", "primary_aim", "primary_tam", "key_lbl_aim"),
 }
+
+
+_ALPHA_LAYER = {"fkey": "f_shifted_aim", "gkey": "g_shifted_aim"}
 
 
 # TeX spellings of legends that refdb47 stores as Unicode. The manual
@@ -141,11 +158,13 @@ _TEX_TO_LEGEND = {
     r"\times":            "×",
     r"\div":              "÷",
     r"\Sigma":            "Σ",
+    r"\Delta":            "Δ",
     r"\alpha":            "α",
     r"\pi":               "π",
     r"\odot":             "⊚",
     r"\to":               "→",
     r"\#":                "#",
+    r"\%":                "%",
 }
 
 # Superscripts the manual sets in maths mode. `y$^x$` is the same key as
@@ -164,6 +183,24 @@ _ALIAS = {
     "eˣ":       "ⅇˣ",   # Euler's e is STD_EulerE (U+2147), not ASCII e
     "⏻":        "OFF",  # the R47 bezel prints the power symbol, the item is OFF
 }
+
+# The shorthand macros of c47glyphs.sty, `\\swap` for ⇄ or `\\power` for ⏻,
+# read from the style itself so a new one needs no change here. The name
+# checker takes them the same way; see glyph_shorthands there.
+_CHECK_COMMANDS = Path(__file__).resolve().parent / "refdb47-check-commands.py"
+
+
+def _load_shorthands() -> dict[str, str]:
+    spec = importlib.util.spec_from_file_location("refdb47_check_commands", _CHECK_COMMANDS)
+    if spec is None or spec.loader is None:
+        return {}
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod._SHORTHANDS
+
+
+_SHORTHANDS = _load_shorthands()
+_SHORTHAND_RE = re.compile(r"\{?\\([A-Za-z]+)(?![A-Za-z])\}?")
 
 _SUP_RE = re.compile(r"\^\{?([x2y])\}?")
 _TEX_RE = re.compile("|".join(re.escape(k) for k in
@@ -184,6 +221,8 @@ _SUBSUN_RE = re.compile(r"_\{?\\odot\}?")
 
 def normalise(arg: str) -> str:
     """Rewrite a TeX-typeset legend into the spelling refdb47 uses."""
+    arg = _SHORTHAND_RE.sub(
+        lambda m: _SHORTHANDS.get(m.group(1), m.group(0)), arg)
     arg = _SUBSUN_RE.sub("⊚", arg)
     arg = _BM_RE.sub(lambda m: m.group(1), arg)
     arg = _SUP_RE.sub(lambda m: _SUPERSCRIPT[m.group(1)], arg)
@@ -192,20 +231,27 @@ def normalise(arg: str) -> str:
     return _ALIAS.get(arg, arg)
 
 
-# `F1`..`F6` are soft-key positions, not keyboard items. All three macros
+# `F1`..`F6` are softkey positions, not keyboard items, and `Fn` is any one
+# of them. All three macros
 # take them -- `\fkey{F3}` is the f-shifted row of the open menu -- and
 # refdb47's keyboard table does not model them.
-_SOFTKEY_RE = re.compile(r"^F[1-6]$")
+_SOFTKEY_RE = re.compile(r"^F[1-6n]$")
 
 
 def legends(kbd_tsv: Path) -> dict[tuple[str, str], set[str]]:
-    """(family, layer) -> set of legends on that layer."""
+    """(family, layer) -> set of legends on that layer.
+
+    A layer's legends are its item names, and for a painted row also the
+    text the faceplate prints, `⇌⭣` beside SST."""
     out: dict[tuple[str, str], set[str]] = {}
     with kbd_tsv.open(encoding="utf-8") as f:
         for row in csv.DictReader(without_banner(f), delimiter="\t"):
-            name = row.get("item_softmenu_name") or ""
-            if name:
-                out.setdefault((row["family"], row["layer"]), set()).add(name)
+            names = {row.get("item_softmenu_name") or ""}
+            if row.get("painted") == "1":
+                names.add(row.get("legend") or "")
+            names.discard("")
+            if names:
+                out.setdefault((row["family"], row["layer"]), set()).update(names)
     return out
 
 
@@ -238,8 +284,8 @@ def comment_from(line: str) -> int:
     return len(line)
 
 
-def scan(tex: Path) -> list[tuple[int, str, str, bool]]:
-    out: list[tuple[int, str, str, bool]] = []
+def scan(tex: Path) -> list[tuple[int, str, str, bool, str]]:
+    out: list[tuple[int, str, str, bool, str]] = []
     for lineno, line in enumerate(tex.read_text(encoding="utf-8").splitlines(), 1):
         if _ALLOW_RE.search(line):
             continue
@@ -253,9 +299,12 @@ def scan(tex: Path) -> list[tuple[int, str, str, bool]]:
                 pos = m.end()
                 continue
             arg, after = braced
-            macro = m.group(1) or _AS_KEY[m.group(2)]
+            macro = m.group(1) or ("key" if m.group(4) else _AS_KEY[m.group(2)])
             if arg.strip():
-                out.append((lineno, macro, arg, m.start() >= cut))
+                # The name as written, for the report: \fpkey{SST} is
+                # checked as \key but reported as \fpkey.
+                name = m.group(1) or m.group(4) or m.group(2) + (m.group(3) or "")
+                out.append((lineno, macro, arg, m.start() >= cut, name))
             pos = after
     return out
 
@@ -292,12 +341,13 @@ def main(argv: list[str] | None = None) -> int:
 
     wrong = c47only = unknown = checked = 0
     commented_hits: list[tuple[str, int, str, str]] = []
+    alpha_hits: list[tuple[str, int, str, str, str]] = []
     fam = args.family
     for name in args.tex:
         path = Path(name)
-        for lineno, macro, raw, commented in scan(path):
+        for lineno, macro, raw, commented, name in scan(path):
             if commented:
-                commented_hits.append((str(path), lineno, macro, raw))
+                commented_hits.append((str(path), lineno, name, raw))
                 continue
             checked += 1
             want = _LAYER[macro]
@@ -315,21 +365,25 @@ def main(argv: list[str] | None = None) -> int:
             # Show the normalised legend when it differs, so a finding can
             # be matched against refdb47's table without decoding TeX.
             shown = f"{{{raw}}}" + (f" [{arg}]" if arg != raw else "")
+            alpha = _ALPHA_LAYER.get(macro)
+            if alpha and arg in leg.get((fam, alpha), ()):
+                alpha_hits.append((str(path), lineno, name, shown, alpha))
+                continue
             here = sorted(l for (f, l) in leg if f == fam and arg in leg[(f, l)])
             if here:
                 wrong += 1
-                print(f"WRONGSHIFT  {path}:{lineno}  \\{macro}{shown} — "
+                print(f"WRONGSHIFT  {path}:{lineno}  \\{name}{shown} — "
                       f"on {fam} this is {'/'.join(here)}, not {'/'.join(want)}")
                 continue
             elsewhere = sorted({f for (f, l) in leg
                                 if f != fam and arg in leg[(f, l)]})
             if elsewhere:
                 c47only += 1
-                print(f"C47ONLY  {path}:{lineno}  \\{macro}{shown} — "
+                print(f"C47ONLY  {path}:{lineno}  \\{name}{shown} — "
                       f"on {'/'.join(elsewhere)} only, absent from {fam}")
             elif args.strict:
                 unknown += 1
-                print(f"UNKNOWN  {path}:{lineno}  \\{macro}{shown}")
+                print(f"UNKNOWN  {path}:{lineno}  \\{name}{shown}")
 
     if commented_hits:
         print(f"\n# COMMENTED — inside a LaTeX comment, reported and not "
@@ -338,7 +392,13 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {f}:{ln}  \\{macro}{{{raw}}}")
         if len(commented_hits) > 20:
             print(f"  ... and {len(commented_hits) - 20} more")
+    if alpha_hits:
+        print(f"\n# ALPHA: the item of an alpha-mode layer, not printed on the "
+              f"faceplate, reported and not failed on ({len(alpha_hits)}):")
+        for f, ln, macro, shown, layer in alpha_hits:
+            print(f"  {f}:{ln}  \\{macro}{shown}: {layer}")
     print(f"STATS  checked {checked} legends, {len(commented_hits)} commented, "
+          f"{len(alpha_hits)} alpha-layer, "
           f"{wrong} wrong-shift, "
           f"{c47only} {fam}-absent" + (f", {unknown} unknown" if args.strict else ""))
     return 1 if (wrong or c47only or unknown) else 0

@@ -341,7 +341,7 @@ make AN00NN stdcrop
     caveat every line; say once which machine the keystrokes are for and point at the keyboard maps.
 
     \begin{warning}
-    A softmenu page is eighteen items: six unshifted, then six f-shifted, then six g-shifted.  Before drawing
+    A soft menu page is eighteen items: six unshifted, then six f-shifted, then six g-shifted.  Before drawing
     a softkey, check the menu array in \file{src/c47/softmenus.c} and use \cmd{mkey}, \cmd{fmkey} or
     \cmd{gmkey} to match.  Prose like "\menu{ADV} \cmd{PGMSLV}" reads as unshifted and is wrong:
     \cmd{PGMSLV} is on the f row.  Drawing the badges on AN0030 and AN0031 caught two errors that bare
@@ -525,6 +525,16 @@ make AN00NN stdcrop
 
     Captions are sentences, in \cmd{soft} grey, and they say what to look at.  "The DISP menu" is not a
     caption.  "The formats on the unshifted row, the fraction settings on the f row above" is.
+
+    \begin{warning}
+    A capture or a listing added in a revision is wrapped in a \cmd{DIFnomarkup} environment, or the redline
+    and the CI diff fail to build.  They mark up every insertion, the capture and listing macros are not in the
+    diff tool's safe set, and marked-up verbatim loses its braces and its \cmd{includegraphics} filename.  The
+    diff tool takes a \cmd{DIFnomarkup} environment whole instead, so the added block is left alone.  AN0017,
+    the display-formats note, is the worked example: its added figures are wrapped, and its preamble defines the
+    one-line guard that makes the environment a no-op in a normal build.  The fix sits in the note.  Never edit
+    \file{docs/tools/latexdiff-build.py}: it is shared by every note and the manual.
+    \end{warning}
 
     \subsection{Reproducing them}
 

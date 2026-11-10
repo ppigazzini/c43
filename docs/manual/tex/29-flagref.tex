@@ -16,6 +16,7 @@ lists every one with extended descriptions.
 \midrule
 \flag{1024$^n$}     & CLR & UNIT-mode prefixes are binary (Ki, Mi, ...) instead of decimal SI. \\
 \flag{ENGOVR}       & CLR & ALL/FIX/SIG overflow uses ENG ($\geq10^{20}$) instead of SCI. \\
+\flag{TRL0}         & SET & ALL and SIG fill the line with zeros when a value has more digits than fit (clear: they are dropped). \\
 \flag{LEAD.0}       & CLR & Show leading zeros in shortint bases 2/4/8/16. \\
 \flag{MULT$\times$} & SET & Use $\times$ as multiplication symbol; clear for $\cdot$. \\
 \flag{CPXmul}       & CLR & Show explicit complex multiplier in display. \\
@@ -56,12 +57,12 @@ lists every one with extended descriptions.
 \flag{IRFRAC}      & CLR & Irrational fractions mode (mutually exclusive with FRACT). \\
 \flag{PROPFR}      & SET & Proper (mixed) fractions; clear for improper. \\
 \flag{FRCYC}       & CLR & Full fraction-mode cycle includes off-state. \\
-\flag{TOPHEX}      & SET & Top-row keys enter A--F in \texttt{\#BASE} mode. \\
+\flag{KEYⓐ₋ⓕ}      & SET & Top-row keys enter A--F in \texttt{\#BASE} mode. \\
 \flag{CARRY}       & CLR & Carry bit (short-int arithmetic). \\
 \flag{OVERFL}      & CLR & Overflow flag (short-int arithmetic). \\
 \flag{CPXRES}      & SET & Complex results allowed from real inputs. \\
 \flag{SPCRES}      & SET & $\pm\infty$ and NaN propagate; do not raise errors. \\
-\flag{CONV$_{hp}$} & SET & Classic HP unit conversion buttons ($\to$). \\
+\flag{CONV$_{hp}$} & SET & Classic HP unit conversion keys ($\to$). \\
 \flag{CONV$_{us}$} & CLR & US unit preference (clear: UK). \\
 \flag{RP$_{hp}$}   & SET & Classic HP rect/polar ordering in $X,Y$. \\
 \flag{HP12C}       & CLR & HP-12C standard precision (2 decimals). \\

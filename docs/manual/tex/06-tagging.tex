@@ -10,7 +10,7 @@ with a value), \emph{constants} (named values pulled from a
 catalog), and \emph{unit conversions} (transformations between
 values of the same physical dimension expressed in different
 units). The three are not independent: angle tags
-(\cmd{DEG}, \cmd{RAD}, \cmd{GRAD}) \emph{are} unit markers, the
+(\rbcmd[s]{DEG}, \rbcmd{RAD}, \rbcmd{GRAD}) \emph{are} unit markers, the
 result of arithmetic between two tagged values is itself a unit
 conversion in disguise, and constants enter the stack as plain
 reals that then combine with tagged operands by the same rules.
@@ -25,45 +25,45 @@ numbers, 2D \& 3D vectors, dates, times).
 
 \subsection{Angle tags on reals}
 
-\cmd{$\Rightarrow$DEG}, \cmd{$\Rightarrow$RAD}, \cmd{$\Rightarrow$GRAD},
-\cmd{$\Rightarrow$D.MS}, and \cmd{$\Rightarrow$MUL$\pi$} attach an
-angle tag to the value in $X$. \menu{TRG} verbs honour the tag. A
-first press of a \cmd{DRG} verb on an untagged number tags it with
-the current ADM (equivalent to \texttt{$\Rightarrow$ADM}), i.e.\
+\mcmd{{\toAngle}DEG}, \mcmd{{\toAngle}RAD}, \mcmd{{\toAngle}GRAD},
+\mcmd{{\toAngle}D.MS}, and \mcmd{{\toAngle}MUL\pi} attach an
+angle tag to the value in \X. \gmenu{TRG} verbs honour the tag. A
+first press of a \pcmd{DRG} verb on an untagged number tags it with
+the current ADM (equivalent to \texttt{{\toAngle}ADM}), i.e.\
 the number is treated as if it had been entered in the ADM unit.
 
 \begin{c47box}
 \textbf{Where to find the tagging verbs in TRG.} Both layouts open
-a \menu{TRG} soft-menu, but the \texttt{$\Rightarrow$\textit{angle}} verbs
+a \mmenu{TRG} soft menu, but the \texttt{{\toAngle}\textit{angle}} verbs
 sit on different rows:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item On \textbf{C47}: \menu{TRG} bottom (unshifted) row carries the tagging verbs
-(\cmd{$\Rightarrow$DEG}, \cmd{$\Rightarrow$RAD},
-\cmd{$\Rightarrow$GRAD}, \cmd{$\Rightarrow$D.MS},
-\cmd{$\Rightarrow$MUL$\pi$}, \cmd{DRG}); the bare \cmd{DEG} /
-\cmd{RAD} / \cmd{GRAD} (untagged inputs to trig) live on
+\item On \textbf{C47}: \mmenu{TRG} bottom (unshifted) row carries the tagging verbs
+(\mcmd{{\toAngle}DEG}, \mcmd{{\toAngle}RAD},
+\mcmd{{\toAngle}GRAD}, \mcmd{{\toAngle}D.MS},
+\mcmd{{\toAngle}MUL\pi}, \mcmd{DRG}); the bare \mcmd{DEG} /
+\mcmd{RAD} / \mcmd{GRAD} (untagged inputs to trig) live on
 the top (\gkey{}) row.
-\item On \textbf{R47}: \menu{TRG} bottom (unshifted) row carries the bare
-\cmd{DEG} / \cmd{RAD} / \cmd{GRAD}; the tagging
-\texttt{$\Rightarrow$\textit{angle}} verbs are on the middle (\fkey{}) row.
+\item On \textbf{R47}: \mmenu{TRG} bottom (unshifted) row carries the bare
+\mcmd{DEG} / \mcmd{RAD} / \mcmd{GRAD}; the tagging
+\texttt{{\toAngle}\textit{angle}} verbs are on the middle (\fkey{}) row.
 \cmd{DRG} (the cycle verb) is on the keyboard:  use \pcmd{DRG}.
 \end{itemize}
 \end{c47box}
 
 \subsubsection{The motivating problem}
 
-Suppose your global ADM is set to \cmd{RAD}, but you have a value of
+Suppose your global ADM is set to \rbcmd[s]{RAD}, but you have a value of
 $30^\circ$ from a textbook. Without tagging, you would have to switch
-ADM to \cmd{DEG}, evaluate, and switch back; or convert the value to
-radians ($30 \pi/180$) and apply \cmd{SIN}. With tagging:
+ADM to \rbcmd[s]{DEG}, evaluate, and switch back; or convert the value to
+radians ($30 \pi/180$) and apply \fcmd{SIN}. With tagging:
 
-\begin{quote}\ttfamily
-30 $\Rightarrow$DEG SIN
+\begin{quote}
+\keysIn{30 \mcmd{{\toAngle}DEG} \fcmd{SIN}}
 \end{quote}
 
-\noindent gives \shows{0.5} regardless of the global ADM. The
-\cmd{$\Rightarrow$DEG} verb attaches a degree tag to $30$; \cmd{SIN}
+\noindent gives \screenRes{0.5} regardless of the global ADM. The
+\mcmd{{\toAngle}DEG} verb attaches a degree tag to $30$; \fcmd{SIN}
 sees a tagged angle and does the right thing.
 
 \subsubsection{What the tag does and does not do}
@@ -89,18 +89,18 @@ The tag does \emph{not} affect:
 
 \subsubsection{Untagging}
 
-\cmd{.d} strips any tag and returns a plain real.
-\cmd{{\to}REAL} (in the \menu{FCNS} menu) does the same. Use either
+\gcmd{.d} strips any tag and returns a plain real.
+\ccmd{{\rightarrow}REAL}{FCNS} does the same. Use either
 when you want to break out of the tag-honouring world and treat the
 value as a bare number.
 
 \subsection{Polar/rectangular tags on complex numbers and 2D/3D vectors}
 
 Complex numbers and 2D/3D vectors carry two tags: a polar/rectangular
-tag and (if polar) an angle-unit tag. The verbs \cmd{{\to}POLAR},
-\cmd{{\to}RECT} change the polar/rectangular tag without changing the
-underlying value. The \texttt{$\Rightarrow$\textit{angle}} verbs
-(\cmd{$\Rightarrow$DEG}, \cmd{$\Rightarrow$RAD}, \dots) have a richer
+tag and (if polar) an angle-unit tag. The verbs \cmd{{\rightarrow}POLAR},
+\cmd{{\rightarrow}RECT} change the polar/rectangular tag without changing the
+underlying value. The \texttt{{\toAngle}\textit{angle}} verbs
+(\cmd{{\toAngle}DEG}, \cmd{{\toAngle}RAD}, \dots) have a richer
 behaviour:
 
 \begin{itemize}[leftmargin=*,nosep]
@@ -121,46 +121,46 @@ The same verb does both, so you do not have to remember which.
 \subsection{Date and time tags}
 
 A tagged date is type 4; a tagged clock time or time interval is
-type 3. Date and date-time arithmetic (\cmds{D{\to}J}{$\mathbb{D}${\to}J},
-\cmds{DT{\to}J}{$\mathbb{D}\mathbb{T}${\to}J}, \cmds{J{\to}DT}{J{\to}$\mathbb{D}\mathbb{T}$},
-\cmds{D{\to}x}{$\mathbb{D}${\to}x}, \cmds{x{\to}D}{$x${\to}$\mathbb{D}$},
+type 3. Date and date-time arithmetic (\cmds{D{\rightarrow}J}{\DD{\rightarrow}J},
+\cmds{DT{\rightarrow}J}{\DD\TT{\rightarrow}J}, \cmds{J{\rightarrow}DT}{J{\rightarrow}\DD\TT},
+\cmds{D{\rightarrow}x}{\DD{\rightarrow}x}, \cmds{x{\rightarrow}D}{x{\rightarrow}\DD},
 \cmd{WDAY}, \cmd{WOY}, \cmd{LEAP?}) operates on tagged values; the
 same numeric value untagged is just a real.
 
 \subsubsection{Date input formats}
 
 A date is most easily entered as a coded real with
-\cmds{x{\to}D}{$x${\to}$\mathbb{D}$} or \cmd{.d}. The difference:
-\cmds{x{\to}D}{$x${\to}$\mathbb{D}$} does not consider the \cmd{YY} setting for
-2-digit input, and \cmd{.d} does. The exact format depends on the
+\cmds{x{\rightarrow}D}{x{\rightarrow}\DD} or \gcmd{.d}. The difference:
+\cmds{x{\rightarrow}D}{x{\rightarrow}\DD} does not consider the \mcmd{YY} setting for
+2-digit input, and \gcmd{.d} does. The exact format depends on the
 active date display:
 
 \begin{tabularx}{\textwidth}{lXX}
 \toprule
 \textbf{Display} & \textbf{Numeric input} & \textbf{Resulting date} \\
 \midrule
-\flag{YMD} (default) & \texttt{2026.0502} & 2026-05-02 \\
-\flag{DMY}           & \texttt{2.052026}  & 02.05.2026 \\
-\flag{MDY}           & \texttt{5.022026}  & 05/02/2026 \\
+\rbcmd[s]{YMD} (default) & \texttt{2026.0502} & 2026-05-02 \\
+\rbcmd{DMY}           & \texttt{2.052026}  & 02.05.2026 \\
+\rbcmd{MDY}           & \texttt{5.022026}  & 05/02/2026 \\
 \bottomrule
 \end{tabularx}
 
-The \cmd{YY} setting interacts with two-digit-year input: with
-\cmdi{YY}{YY\,2050}, \texttt{50} resolves to 1950 and \texttt{49} to 2049.
+The \mcmd{YY} setting interacts with two-digit-year input: with
+\scmd[2050]{YY}, \texttt{50} resolves to 1950 and \texttt{49} to 2049.
 \cmd{YY0} (the default) uses the rollover point based on the current
 year. \cmd{YYtrack} recomputes the rollover based on the end of
 century as determined by the last tracked full YYYY year conversion
-in \cmd{.d}. \cmd{YYoff} disables two-digit input entirely.
+in \gcmd{.d}. \cmd{YYoff} disables two-digit input entirely.
 
 \subsubsection{Time input formats}
 
 Time tags are produced by \gcmd{.ms} (in NIM) or
-\cmds{H.MS{\to}T}{H.MS{\to}$\mathbb{T}$} (on a closed real), with the input in
+\cmds{H.MS{\rightarrow}T}{H.MS{\rightarrow}\TT} (on a closed real), with the input in
 $h.mmss$ encoding. See \autoref{ch:numentry},
 Section \enquote{Times: hours/minutes/seconds vs.\ decimal hours}.
 
-The \menu{CONV} \menu{Misc:} menu offers the standard HP
-\cmd{HR{\to}HMS} / \cmd{HMS{\to}HR} direct conversions of coded
+The \fmenu{CONV} \mmenu{Misc:} menu offers the standard HP
+\mcmd{HR{\rightarrow}} / \mcmd{HMS{\rightarrow}} direct conversions of coded
 decimals without going via the Date and Time types, see also
 \autoref{sec:sex-and-time}.
 
@@ -173,16 +173,16 @@ operated on. The result keeps the common unit. Combining a tagged
 value with an untagged real treats the untagged operand as having
 the same unit.
 
-With ADM = \cmd{RAD}:
+With ADM = \rbcmd[s]{RAD}:
 
 \begin{example}
 \noindent
-\texttt{30 $\Rightarrow$DEG  60 $\Rightarrow$DEG +}\quad gives
+\keysIn{30 \mcmd{{\toAngle}DEG} 60 \mcmd{{\toAngle}DEG} \pcmd{+}}\quad gives
 \texttt{1.571r} tagged.
 
 \medskip\noindent
-\texttt{30 $\Rightarrow$DEG  $\pi$/3}\quad (where $\pi/3$ will be
-deemed to be ADM = radians); pressing \texttt{+} converts $30^\circ$
+\keysIn{30 \mcmd{{\toAngle}DEG}}\ $\pi/3$\quad (where $\pi/3$ will be
+deemed to be ADM = radians); pressing \pcmd{+} converts $30^\circ$
 to $\pi/6$ and sums to \texttt{1.571r} tagged. The result is tagged
 radians because the ADM was rad.
 \end{example}
@@ -194,7 +194,7 @@ A program that consumes tagged values has two reasonable strategies:
 \begin{itemize}[leftmargin=*,nosep]
 \item Trust the caller and use the value as it arrives (the tag is
 honoured by built-in verbs).
-\item Untag explicitly with \cmd{.d} to ensure consistent interpretation.
+\item Untag explicitly with \gcmd{.d} to ensure consistent interpretation.
 \end{itemize}
 
 The first is more flexible; the second is safer for programs that
@@ -206,7 +206,7 @@ result.
 Tagged values, when stored to a register or named variable, retain
 the tag. Recalling the value restores both the magnitude and the tag.
 This means tagged values can persist across save/load cycles via
-\cmd{SAVEAUT}/\cmd{LOADST}, a useful property for storing
+\mcmd{SAVEAUT}/\mcmd{LOADST}, a useful property for storing
 calibration constants in user-friendly units.
 
 \subsection{Untagging shortcuts}
@@ -215,8 +215,8 @@ calibration constants in user-friendly units.
 \toprule
 \textbf{Cmd} & \textbf{Effect} \\
 \midrule
-\cmd{.d} & Strip tag (exit fraction/\texttt{\#BASE} mode); dates/times/angles to plain real; complex with $\Im=0$ to real. \\
-\cmd{{\to}REAL} & Same effect as \cmd{.d}, available in the \menu{FCNS} menu. \\
+\gcmd{.d} & Strip tag (exit fraction/\texttt{\#BASE} mode); dates/times/angles to plain real; complex with $\Im=0$ to real. \\
+\ccmd{{\rightarrow}REAL}{FCNS} & Same effect as \gcmd{.d}. \\
 \bottomrule
 \end{tabularx}
 
@@ -231,7 +231,7 @@ and let the calculator handle the conversion.
 
 
 \begin{tip}
-The TRG menu's \texttt{$\Rightarrow$\textit{angle}} verbs are smarter
+The TRG menu's \texttt{{\toAngle}\textit{angle}} verbs are smarter
 than they look: applied to a polar complex, they re-interpret the
 angle in the new unit; applied to a rectangular complex, they convert
 it to polar in the chosen unit. One verb, two related effects.
@@ -239,12 +239,12 @@ it to polar in the chosen unit. One verb, two related effects.
 
 \section{Constants}\label{sec:constants}
 
-\gkey{+} or \menu{CNST} opens the constants menu, which exposes
-83 named values from $a_g$ (Gregorian year length) through $\pi$ and
+\gmenu{CNST} opens the constants menu, which exposes
+83 named values from $a_g$ (Gregorian year length) through \pi\ and
 $\tau$ to fundamental physical constants ($c$, $h$, $\hbar$, $k_B$,
 $N_A$, $G$, $\varepsilon_0$, $\mu_0$, $R_\infty$, etc.) stored at the
 precision each warrants (most CODATA values at 9 or 15 digits;
-mathematical constants such as $\pi$, $e$, and $\gamma$ at 39 digits).
+mathematical constants such as \pi, $e$, and \gamma\ at 39 digits).
 Constants picked from the menu are inserted as numeric values; in
 equations they must be prefixed with \texttt{\#} (e.g.\ \texttt{\#c}
 for the speed of light) to distinguish them from user variables.
@@ -273,27 +273,27 @@ $G$       & $6.674\times 10^{-11}$    & gravitational \\
 $\varepsilon_0$ & $8.854\times 10^{-12}$ As/Vm & vacuum permittivity \\
 $\mu_0$   & $1.257\times 10^{-6}$ Vs/Am & vacuum permeability \\
 $g_\oplus$ & $9.80665$ m/s$^2$        & standard Earth gravity \\
-$\pi$     & $3.14159\dots$           & \\
+\pi\     & $3.14159\dots$           & \\
 $\tau$    & $6.28318\dots$ ($=2\pi$)  & \\
 $\varphi$ & $1.61803\dots$            & golden ratio \\
 $\mathrm{e}$ & $2.71828\dots$         & Euler's $e$ \\
-$\gamma$  & $0.57721\dots$            & Euler--Mascheroni \\
+\gamma  & $0.57721\dots$            & Euler--Mascheroni \\
 \bottomrule
 \end{tabular}
 
-The full catalog (\cmd{CNST}, 83 entries) is indexed under the menu
+The full catalog (\gmenu{CNST}, 83 entries) is indexed under the menu
 reference in \autoref{ch:menuref}.
 
 \section{Unit conversions}\label{sec:unit-conversions}
 
-The \menu{CONV} menu groups built-in conversions by physical
+The \fmenu{CONV} menu groups built-in conversions by physical
 dimension. Each sub-menu holds a softkey row of bidirectional
-conversion keys; pressing one converts the value in $X$ according
+conversion keys; pressing one converts the value in \X\ according
 to the menu's directional convention.
 
 \subsection{The CONV menu}
 
-\menu{CONV} branches into one row of dimension-specific sub-menus
+\fmenu{CONV} branches into one row of dimension-specific sub-menus
 (\mmenu{Length:}, \mmenu{Mass:}, \mmenu{Volume:},
 \mmenu{Area:}, \mmenu{Speed:}, \mmenu{Energy:},
 \mmenu{Angle:}, \mmenu{Temp:}, \mmenu{Power:}), a
@@ -301,57 +301,57 @@ force-and-pressure sub-menu (\mcmd{F\&p:}), a miscellaneous
 bucket (\mmenu{Misc:}: HR/HMS, dB, percent), cooking units
 (\mmenu{Chef:}), the joke-but-real furlong/firkin/fortnight set
 (\mmenu{FFF+:}), and a user-customisable slot (\mmenu{Ymmv:}).
-The per-sub-menu key inventory is tabulated under \menu{CONV} in
+The per-sub-menu key inventory is tabulated under \mmenu{CONV} in
 \autoref{ch:menuref}.
 
-\subsection{Direction and the \flag{HPCONV} flag}
+\subsection{Direction and the \flag{CONV$_{hp}$} flag}
 
 Conversion keys are typeset as \mcmd{from\,$\leftrightarrow$\,to}
 in both the manual and on the softkey labels, but the direction
 the firmware takes when you press the key depends on flag
-\flag{HPCONV}:
+\cbflag[s]{CONV$_{hp}$}:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \flag{HPCONV} \emph{set} (the HP-style default): the key
+\item \cbflag[s]{CONV$_{hp}$} \set\ (the HP-style default): the key
 converts \emph{to} the unit on the side you press. Pressing
 \mcmd{km\,$\leftrightarrow$\,mi} after entering \texttt{8.5}
 gives \texttt{13.68\,km}, meaning \enquote{I want km}.
-\item \flag{HPCONV} \emph{clear}: the key converts \emph{from}
+\item \cbflag[c]{CONV$_{hp}$} \clear: the key converts \emph{from}
 the unit you press. Pressing the same key on the same input gives
 \texttt{13.68\,km}, meaning \enquote{I have miles}.
 \end{itemize}
 
 Both conventions produce the same numeric answer; only the mental
-model differs. Toggle the flag in the \cmd{CFLG} menu, see
+model differs. Toggle the flag in the \lmenu{CFLG} menu, see
 \autoref{ch:flagref} for the full flag entry.
 
 \subsection{Sexagesimal and time conversions}\label{sec:sex-and-time}
 
 The sexagesimal-coded decimal (`1.30' meaning 1\,h\,30\,min) is
 the HP-style historical representation of clock times and angles;
-the C47/R47 also offers the proper $\mathbb{T}$ (time) and
+the C47/R47 also offers the proper {\TT} (time) and
 angle-with-D.MS-tag data types. The \mmenu{Misc:} sub-menu of
-\menu{CONV} carries the HP-compatible direct converters
-(\cmd{HMS{\to}HR}, \cmd{HR{\to}HMS}) for working on the coded
+\fmenu{CONV} carries the HP-compatible direct converters
+(\mcmd{HMS{\rightarrow}}, \mcmd{HR{\rightarrow}}) for working on the coded
 decimal form. The detailed treatment of this family (the
-\cmd{.ms} polymorphic key, the \mmenu{CLK} time-of-day menu,
+\gcmd{.ms} sexagesimal polymorphic key, the \mmenu{CLK} time-of-day menu,
 conversion between the coded form and the typed forms) is
 in \autoref{ch:math}, section \enquote{Sexagesimal: hours, minutes,
 seconds and degrees}.
 
 \subsection{Custom conversion pairs}\label{sec:custom-conv-pairs}
 
-The \menu{CONV} tree pairs units the way its authors grouped them.
+The \fmenu{CONV} tree pairs units the way its authors grouped them.
 \mmenu{Length:} converts between metres and light-years,
 \mmenu{FFF+:} between metres and beard-seconds, but nothing in
 either goes from the one straight to the other. Any two conversions
 of the \emph{same} physical quantity can be joined into a pair of
-your own on the softkeys of \cmd{MyMenu}, or of a menu you created
+your own on the softkeys of \mmenu{MyMenu}, or of a menu you created
 yourself.
 
 The pairing is positional. A user menu holds eighteen assignments:
-six softkeys on each of its unshifted, \key{f}-shifted and
-\key{g}-shifted rows, and each row is read two keys at a time:
+six softkeys on each of its unshifted, \fkey{}-shifted and
+\gkey{}-shifted rows, and each row is read two keys at a time:
 \key{F1} with \key{F2}, \key{F3} with \key{F4}, \key{F5} with
 \key{F6}. Put one half of the conversion on a key and the other half
 on the key beside it \emph{in the same row} and the two become a
@@ -369,21 +369,21 @@ tree meet at all.
 
 \begin{keyseq}
 \begin{enumerate}[leftmargin=*,nosep]
-\item Open \menu{MyMenu} and pick two neighbouring free slots in one
-row. (To start from the default \menu{MyMenu} as AN0024 does, open
-\menu{KEYS}, drill into \mmenu{RESETS} and press \mcmd{MyM.R}.)
-\item Open \menu{CONV}, drill into \mmenu{Length:}, and use
-\mcmd{ASN} to put the light-year conversion on the first of the
+\item Open \mmenu{MyMenu} and pick two neighbouring free slots in one
+row. (To start from the default \mmenu{MyMenu} as AN0024 does, open
+\gmenu{KEYS}, drill into \mmenu{RESETS} and press \mcmd{MyM.R}.)
+\item Open \fmenu{CONV}, drill into \mmenu{Length:}, and use
+\gcmd{ASN} to put the light-year conversion on the first of the
 two slots.
-\item Open \menu{CONV} again, drill into \mmenu{FFF+:}, and
-\mcmd{ASN} the beard-second conversion onto the slot beside it.
+\item Open \fmenu{CONV} again, drill into \mmenu{FFF+:}, and
+\gcmd{ASN} the beard-second conversion onto the slot beside it.
 \end{enumerate}
 \end{keyseq}
 
-The two slots now read as one conversion: \mcmd{ly{\to}brds} one
-way, \mcmd{brds{\to}ly} the other. Every \menu{CONV} pair offers both
+The two slots now read as one conversion: \mcmd{ly{\rightarrow}brds} one
+way, \mcmd{brds{\rightarrow}ly} the other. Every \fmenu{CONV} pair offers both
 of its directions on adjacent softkeys, and which of the two you
-assign depends on which \flag{HPCONV} convention you keep (see
+assign depends on which \cbflag[?]{CONV$_{hp}$} convention you keep (see
 above); AN0024 gives a keystroke sequence for each setting.
 
 Four limits are worth knowing before building one:
@@ -393,15 +393,15 @@ Four limits are worth knowing before building one:
 thing: two lengths, two masses, two pressures. A length next to a
 mass is not a pair at all, and both keys go on behaving as
 they normally would.
-\item \textbf{User menus only.} \cmd{MyMenu} and menus you create
+\item \textbf{User menus only.} \mmenu{MyMenu} and menus you create
 yourself pair their keys this way. A conversion assigned to a
-physical key, or pressed where it is in the \menu{CONV} tree,
+physical key, or pressed where it is in the \fmenu{CONV} tree,
 always uses its own built-in partner.
 \item \textbf{Pressed keys only.} The pairing is resolved from the
 softkey you press, so a custom pair executed by a running program
 performs its built-in conversion instead of the custom one.
-\item \textbf{A few conversions are excluded.} The \cmd{dB→} pairs
-and \cmd{HMS→}\,/\,\cmd{HR→} are representation changes rather than
+\item \textbf{A few conversions are excluded.} The \cmd{dB{\rightarrow}} pairs
+and \cmd{HMS{\rightarrow}}\,/\,\cmd{HR{\rightarrow}} are representation changes rather than
 unit conversions; a handful of structural conversions (moments of
 area, linear mass density) are excluded as well, pending a quantity
 type of their own in the firmware.

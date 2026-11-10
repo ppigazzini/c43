@@ -113,11 +113,15 @@ NAME
 # U+229A, and the checker reads `_\odot` as that subscript. The
 # full-size ⊙ is STD_SUN at U+2299 and does not match, which is the
 # point.
+#
+# "ⅉ⊚" is the same key written with the \jj shorthand of c47glyphs.sty,
+# which sets the imaginary-unit glyph rather than the ASCII letter.
 j⊚
+ⅉ⊚
 
 # "from↔to" -- 06-tagging.tex:310, defining the notation the very next
 # sentence uses: "typeset as \cmdmenu{from↔to} in both the manual and
-# on the soft-key labels". A metavariable template, not a real menu
+# on the softkey labels". A metavariable template, not a real menu
 # item -- same role as NAME/LABEL above, just introduced inline rather
 # than in the §1.6 legend.
 from↔to
@@ -127,7 +131,7 @@ from↔to
 # "↔" alone is a real, bare firmware glyph (used generically across
 # conversion pairs, matching the ⇄tzyx reasoning above); no catalog
 # entry pins one specific pair to it, so km/mi is the author's own
-# annotation of which pair this particular soft-key is.
+# annotation of which pair this particular softkey is.
 km↔mi
 
 # Catalog-section paths, not commands. `\cmd{CAT}` alone is a real
@@ -144,14 +148,14 @@ CAT.MENUS
 CAT.PROGS
 CAT.VARS
 
-# Separator-glyph soft-keys, 04-numentry.tex §*Separator settings* and
+# Separator-glyph softkeys, 04-numentry.tex §*Separator settings* and
 # §*What determines the radix*. Every one of these firmware names
 # genuinely includes a trailing sample of the punctuation it inserts --
 # confirmed against items.utf8.tsv, e.g. ITM_GAPWIDPER_L/_R/_RX is
 # "WPER ➉" not "WPER", ITM_GAPSPC_L/_R is "SPC␣" not "SPC". The table
 # deliberately drops it: a second column ("Glyph") already spells out
 # in words what each row inserts ("wide period", "punctuation space"),
-# so repeating the sample character in the soft-key cap itself would be
+# so repeating the sample character in the softkey cap itself would be
 # redundant in the typeset table, not missing information. TICK' is the
 # narrow-tick row's own name (real spelling is "TICKʼ", a modifier
 # letter apostrophe glued on with no space -- WTICK's real name has a

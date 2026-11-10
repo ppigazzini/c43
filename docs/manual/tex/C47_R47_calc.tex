@@ -104,6 +104,7 @@
 \tcbuselibrary{breakable,skins}
 \usepackage{tikz}
 \usetikzlibrary{positioning,calc,shapes.geometric,arrows.meta,fit,backgrounds}
+\usepackage{circuitikz}
 \usepackage[
     pdftitle={C47 \& R47 Calculator: Owner's Manual},
     pdfauthor={The C47/R47 development team and contributors},
@@ -157,8 +158,65 @@
 %
 % Keep both hooks fragile (plain \newcommand, no optional argument):
 % see rule 1 at the top of c47names.sty for what happens otherwise.
-\renewcommand{\cnameindexcmd}[1]{\index[commands]{#1|hyperpage}}
-\renewcommand{\cnameindexmenu}[1]{\index[commands]{#1|hyperpage}}
+\renewcommand{\cnameindexcmd}[1]{\cnameindexname{#1}}
+\renewcommand{\cnameindexmenu}[1]{\cnameindexname{#1}}
+
+% The naming macros index a command by its argument as written, so one
+% command could fall apart over several index lines: an item with two
+% names (ASSIGN in the catalog, ASN on its softkey), one name in several
+% spellings ({\to}POLAR, $\to$POLAR, →POLAR), or a name with its argument
+% (FIX\,n beside FIX). tex/index-pairs.tex, generated from refdb47 and the
+% chapters by `make refdb47-index-pairs', maps each such spelling to one
+% entry, and gives the softkey label of a pair a "see" line that links to
+% it. A spelling not in the file is indexed as before. The lookup key is
+% the spelling detokenized, so a macro in it compares as text.
+%
+% A command entry is set as the text sets the command, in the typewriter
+% face through \cnsetname, so Mat_A has the narrow underscore of the text
+% and not the wide one of the roman face. The index sorts by the key and
+% prints \cnidxname of it. A \cmds key arrives as "sort@text" already;
+% the generated table carries every such key, so the plain write below
+% never sees one. The hook stays expandable, as rule 1 of c47names.sty
+% asks: a \cmd in a caption expands it at write time.
+\DeclareRobustCommand{\cnidxname}[1]{\texttt{\cnsetname{#1}}}
+\makeatletter
+\newcommand{\cnameindexname}[1]{%
+  \ifcsname cnidx@\detokenize{#1}\endcsname
+    \expandafter\@firstoftwo
+  \else
+    \expandafter\@secondoftwo
+  \fi
+  {\csname cnidx@\detokenize{#1}\endcsname}%
+  {\index[commands]{#1@\cnidxname{#1}|hyperpage}}}
+\makeatother
+% The entry written to the index is the sort key and an anchor that names
+% the entry by its id. The anchor is robust, so the index file receives
+% the call and not its expansion: every write of the entry is the same
+% text, whichever chapter or font environment it comes from, and makeindex
+% files all pages under one line. The anchor prints the entry text from
+% the table and puts a hypertarget on it for the "see" link.
+\DeclareRobustCommand{\cnidxanchor}[1]{%
+  \hypertarget{cnidx.#1}{\csname cnidxtext@#1\endcsname}}
+\newcommand{\cnameindexpaired}[2]{\index[commands]{#1@\cnidxanchor{#2}|hyperpage}}
+\newcommand{\cnameindexpair}[3]{%
+  \expandafter\def\csname cnidx@\detokenize{#1}\endcsname{\cnameindexpaired{#2}{#3}}}
+\newcommand{\cnameindexentry}[2]{\expandafter\def\csname cnidxtext@#1\endcsname{\cnidxname{#2}}}
+% \cnameindexsee{softkey sort}{softkey text}{entry id}: "ASN, see ASSIGN
+% (ASN)", the target a link. makeindex hands the encapsulation a page
+% number as its last argument, which a "see" line does not print.
+\newcommand{\cnidxsee}[2]{\emph{\seename} \hyperlink{cnidx.#1}{\csname cnidxtext@#1\endcsname}}
+\newcommand{\cnameindexsee}[3]{%
+  \AtBeginDocument{\index[commands]{#1@#2|cnidxsee{#3}}}}
+% \cnameindexseemany{label sort}{label}{id,id,...}: "NEW, see EQ.NEW,
+% M.NEW" for a softkey label several commands share, each target linked.
+\makeatletter
+\newcommand{\cnidxseemany}[2]{\emph{\seename}\def\cnidx@sep{ }%
+  \@for\cnidx@id:=#1\do{\cnidx@sep
+    \hyperlink{cnidx.\cnidx@id}{\csname cnidxtext@\cnidx@id\endcsname}%
+    \def\cnidx@sep{, }}}
+\makeatother
+\newcommand{\cnameindexseemany}[3]{%
+  \AtBeginDocument{\index[commands]{#1@\cnidxname{#2}|cnidxseemany{#3}}}}
 
 % A section title is written to the PDF bookmarks as plain text, and
 % hyperref has no way of knowing what a naming macro means, so the raw
@@ -236,17 +294,39 @@
 % index under PREF, not under a headword of its own -- otherwise one
 % menu scatters across as many headwords as it has pages, as RCL and
 % STO once did.
-\renewcommand{\cnameindexmenuname}[1]{\index[commands]{#1 (menu)|hyperpage}}
+% A menu whose name holds a glyph or TeX code takes the catalog's sort key
+% from index-pairs.tex (\cnameindexmenusort), as a command does; any other
+% menu indexes under its name, suffixed "(menu)".
+\makeatletter
+\newcommand{\cnameindexmenuany}[1]{%
+  \ifcsname cnidxm@\detokenize{#1}\endcsname \expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+  {\csname cnidxm@\detokenize{#1}\endcsname}%
+  {\index[commands]{#1 (menu)|hyperpage}}}
+\makeatother
+\newcommand{\cnameindexmenusort}[3]{\expandafter\def\csname cnidxm@\detokenize{#1}\endcsname{\index[commands]{#2@#3 (menu)|hyperpage}}}
+\renewcommand{\cnameindexmenuname}[1]{\cnameindexmenuany{#1}}
 \newcommand{\R}[1]{\texttt{R#1}}      % register R<n>
 \newcommand{\trishift}{\ensuremath{\rotatebox[origin=c]{90}{\(\circ\!\circ\!\circ\)}}}  % triple-shift glyph
 \newcommand{\bsmash}{\ensuremath{\Updownarrow}}    % stand-in glyph for HOME$\bsmash$/MyM$\bsmash$
 
 % The third index hook, filled here as the other two are above: a menu
 % named on a softkey indexes under the menu, not under the label.
-\renewcommand{\cnameindexmenumenu}[1]{\index[commands]{#1 (menu)|hyperpage}}
+\renewcommand{\cnameindexmenumenu}[1]{\cnameindexmenuany{#1}}
+% The index table, after every hook it fills.
+\input{index-pairs.tex}
 
+% ---- screenNum/screenStd: inline boxes using the R47 fonts ------------
+% and with 'lcdbg' background color
+\newcommand{\screenNum}[1]{%
+  \colorbox{lcdbg}{\textcolor{keyink}{\rfontnum#1}}%
+}
+\newcommand{\screenStd}[1]{%
+  \colorbox{lcdbg}{\textcolor{keyink}{\rfontstd#1}}%
+}
 % commands for formatting input and result
-\newcommand{\keys}[1]{\texttt{#1}}
+\newcommand{\keysIn}[1]{{\rfontman#1}}
+\newcommand{\screenKey}[1]{\screenNum{#1\hspace{1cm}}}
+\newcommand{\screenRes}[1]{\screenNum{\hspace{1cm}#1}}
 
 % ---- \rpntab: visible indent that survives PDF text extraction -------------
 % Use inside an rpncode environment at the start of a continuation line
@@ -263,7 +343,7 @@
 \newcommand{\rpntab}{\hspace*{2em}}
 
 % ---- \menuimage{NAME}[page][width]: refdb47 menu BMP/PNG sidecar -----------
-% NAME is the sanitized softmenu name as it appears in
+% NAME is the sanitized soft menu name as it appears in
 % RefDB47's output/tsv/menu_images.tsv (col 1). PAGE defaults to 1.
 % WIDTH defaults to 0.45\linewidth (a sensible inline size for the
 % 400x69 px monochrome PNG; ~70 mm in A4 DIV=12).
@@ -274,7 +354,7 @@
 % RefDB47's output/tsv/menu_images/NAME.1.png (regenerated by
 % `make refdb47-data`) into tex/figures/menus/. Then commit it.
 %
-% Note: dynamic softmenus (HOME, MyMenu, the catalog softmenus that
+% Note: dynamic soft menus (HOME, MyMenu, the catalog soft menus that
 % are populated at runtime) are NOT in the static export — the c43
 % dumper skips entries with numItems == 0 at compile time. There's
 % no PNG to stage for those.
@@ -749,6 +829,7 @@ Manual typeset \BuildDate.
 % from seeing the physical key. Chapter files are untouched by this --
 % they keep writing \key{ENTER}. See tex/c47design.sty.
 \keystyle{caps}
+\begin{cdesignfonts}
 \input{01-introduction.tex}
 \input{02-quickstart.tex}
 \input{03-stack.tex}
@@ -757,6 +838,8 @@ Manual typeset \BuildDate.
 \input{06-tagging.tex}
 \input{07-complex.tex}
 \input{08-fractions.tex}
+\end{cdesignfonts}
+
 \input{10-registers.tex}
 \input{11-mathfn.tex}
 \input{12-stats.tex}

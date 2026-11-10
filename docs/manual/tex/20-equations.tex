@@ -3,7 +3,7 @@
 % =============================================================================
 
 The R47 equation editor is reached from the \menu{EQN} menu via
-\mcmd{NEW} (\mmenuat{EQN}{F1}) and \mcmd{EDIT} (\mmenuat{EQN}{F2}).
+\mcmdi{EQ.NEW}{NEW} (\mmenuat{EQN}{F1}) and \mcmd{EDIT} (\mmenuat{EQN}{F2}).
 Equations are stored in named slots and
 support both the calculator's native function names (\cmd{SIN},
 \cmd{LN}, \mcmd{$\sqrt{}$}, \dots) and a generous set of textual
@@ -59,7 +59,7 @@ plots the left-hand side.
 
 \subsection{Naming an equation}
 
-The \mcmd{NEW} verb prompts for a name plus expression in one step,
+The \mcmdi{EQ.NEW}{NEW} verb prompts for a name plus expression in one step,
 separated by a colon:
 
 \begin{quote}\ttfamily
@@ -267,7 +267,7 @@ to bring the value onto the stack.
 \cmd{PGMPLT} (plotter) or \cmd{PGMDRV} (derivatives), then run it
 with the matching function on the unshifted row: \cmd{SOLVE},
 \cmd{∫f\,d}, the plot key, or \cmd{f'} / \cmdi{f""}{f"}.
-\cmd{i∏⒩} / \cmd{i∑⒩} are the
+\cmd{i\prodn} / \cmd{i\sumn} are the
 \enquote{iterated} product / summation operators. The older
 \texttt{f'(x)} and \texttt{f"(x)} have been withdrawn; calling one
 stops with \emph{Function has changed, please replace}.

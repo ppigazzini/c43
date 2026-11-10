@@ -100,11 +100,11 @@ from pathlib import Path
 # its row.
 TABLE_ENVS = ("tabularx", "tabular", "longtable")
 PICTURE_ENV = (
-    r"(?:picture|tikzpicture|DIFnomarkup|rpncode|example|ntable|ftable)"
+    r"(?:picture|tikzpicture|circuitikz|DIFnomarkup|rpncode|example|ntable|ftable)"
     r"[\w\d*@]*"
 )
 PICTURE_ENV_TABLES = (
-    r"(?:picture|tikzpicture|DIFnomarkup|tabularx|tabular|longtable|rpncode|example"
+    r"(?:picture|tikzpicture|circuitikz|DIFnomarkup|tabularx|tabular|longtable|rpncode|example"
     r"|ntable|ftable)"
     r"[\w\d*@]*"
 )
@@ -335,9 +335,15 @@ HIGHLIGHT = r"""%DIF The markup is a background, not a colour on the glyphs.
 %DIF does -- it lives in a package that is not here -- so a stub keeps
 %DIF the run going and the deletion legible. \providecommand touches
 %DIF nothing where the package is loaded after all.
+%DIF A key macro may compare its argument after expanding it in full
+%DIF (xstring's \IfStrEq, for the negative alpha), and a deleted
+%DIF \fcmd{$\bm{i}$} then expands \bm until TeX's parameter stack runs
+%DIF out. \protected keeps \bm whole there; \protect does not, \edef
+%DIF ignores it.
 \AtBeginDocument{%
   \providecommand{\boldsymbol}[1]{\mathbf{#1}}%
   \providecommand{\bm}[1]{\boldsymbol{#1}}%
+  \let\DIFbmorig\bm\protected\def\bm{\DIFbmorig}%
 }
 \usepackage{luacolor}
 \usepackage{lua-ul}
@@ -583,6 +589,33 @@ NOTE_FIXUPS = (
 
 
 
+def _unmark_hd(body: str) -> str:
+    """A table head cell with no marks inside: the new text only.
+
+    \\hd goes through \\lsc to \\MakeUppercase, and a mark inside its
+    argument runs the case change past the end of the cell. The rule in
+    NOTE_FIXUPS covers a head that is wholly new; a changed word inside
+    one, \\hd{UNIT 4} becoming \\hd{EPFX 4}, stopped AN0017 with "File
+    ended while scanning use of \\__text_expand_loop:w". The rows below
+    the head show the marks."""
+    out, i = [], 0
+    while (j := body.find(r"\hd{", i)) >= 0:
+        k, depth = j + 4, 1
+        while k < len(body) and depth:
+            depth += {"{": 1, "}": -1}.get(body[k], 0)
+            k += 1
+        arg = body[j + 4:k - 1]
+        if r"\DIF" in arg:
+            arg = re.sub(r"\\DIFdelbegin.*?\\DIFdelend\s?", "", arg, flags=re.S)
+            arg = re.sub(r"\\DIF(?:add|del)(?:begin|end)(?:FL)?\s?", "", arg)
+            arg = re.sub(r"\\DIFdel(?:FL)?\{[^{}]*\}", "", arg)
+            arg = re.sub(r"\\DIFadd(?:FL)?\{([^{}]*)\}", r"\1", arg)
+        out.append(body[i:j] + r"\hd{" + arg + "}")
+        i = k
+    out.append(body[i:])
+    return "".join(out)
+
+
 def run(cmd: list[str], cwd: Path | None = None, quiet: bool = True,
         env: dict | None = None):
     return subprocess.run(
@@ -599,7 +632,7 @@ def repo_root(start: Path) -> Path:
     return Path(out.stdout.strip())
 
 
-def normalise(tex_dir: Path, pattern: str = "*.tex") -> int:
+def normalise(tex_dir: Path, pattern: str = "*.tex", warn: bool = False) -> int:
     r"""Make a temporary copy safe for latexdiff, and count the files
     touched. The source is left as its author wrote it.
 
@@ -612,17 +645,64 @@ def normalise(tex_dir: Path, pattern: str = "*.tex") -> int:
       number from the command: the AN0032 Character Set stopped on 26
       "Missing number" errors. `\symbol{"007F}` is the same glyph and
       one command with one argument, so the markup goes around it.
+    * An accent such as `\.` takes the next character as its argument,
+      and latexdiff can close its markup between the two: `\Y\. That`
+      became `\DIFadd{\Y\. }That`, and the build stopped on "Argument
+      of \TU\. has an extra }". Written `\.{T}`, which renders the same,
+      the argument stays with its accent. See brace_accents below.
+
+    With `warn`, an accent whose argument follows a space is reported:
+    it renders, but rarely as meant.
     """
     n = 0
     for path in sorted(tex_dir.glob(pattern)):
         text = path.read_text(encoding="utf-8")
         fixed = re.sub(r'\\char"([0-9A-Fa-f]+)', r'\\symbol{"\1}',
                        text.replace("$$", DOUBLE_MATHS))
+        fixed = brace_accents(fixed, Path(path.parent.name, path.name)
+                              if warn else None)
         if fixed == text:
             continue
         path.write_text(fixed, encoding="utf-8")
         n += 1
     return n
+
+
+# The accents TeX writes as a backslash and one character. Each takes the
+# next character as its argument, after any spaces: `\. T` is a dot over
+# the T. Code listings and \verb are left alone, where a backslash and a
+# quote are the code's own.
+_ACCENT_RE = re.compile(r"(?<!\\)\\([.'`^\"~=])(\s*)([^\s{}\\%])")
+_VERBATIM_RE = re.compile(
+    r"\\begin\{(lstlisting|verbatim|Verbatim)\}.*?\\end\{\1\}|\\verb(.).*?\2",
+    re.DOTALL)
+
+
+def brace_accents(text: str, report: Path | None = None) -> str:
+    """The text with every accent's argument in braces, which renders
+    the same and keeps the two together in latexdiff's markup. With
+    `report`, an accent whose argument follows a space is printed as a
+    warning with its file and line."""
+    out, i = [], 0
+    for m in list(_VERBATIM_RE.finditer(text)) + [None]:
+        end = m.start() if m else len(text)
+        chunk = text[i:end]
+
+        def brace(a: re.Match) -> str:
+            if report is not None and a.group(2):
+                line = text.count("\n", 0, i + a.start()) + 1
+                start = text.rfind("\n", 0, i + a.start()) + 1
+                if "%" not in text[start:i + a.start()]:
+                    print(f"WARNING: {report}:{line}: \\{a.group(1)} takes "
+                          f"'{a.group(3)}' after a space as its argument, "
+                          f"so it puts an accent on that character")
+            return f"\\{a.group(1)}{{{a.group(3)}}}"
+
+        out.append(_ACCENT_RE.sub(brace, chunk))
+        if m:
+            out.append(m.group(0))
+            i = m.end()
+    return "".join(out)
 
 
 _TABLE_RE = re.compile(r"\\(begin|end)\{(" + "|".join(TABLE_ENVS) + r")\}")
@@ -944,7 +1024,7 @@ def main(argv: list[str] | None = None) -> int:
         n_old = normalise(old / where, pattern)
         new_doc = new / doc
         if args.merge or args.new:
-            n_new = normalise(new / where, pattern)
+            n_new = normalise(new / where, pattern, warn=True)
         else:
             # The new side is the working tree, which belongs to whoever
             # is reading the diff and is never written to. latexdiff only
@@ -954,7 +1034,7 @@ def main(argv: list[str] | None = None) -> int:
             copy = tmp / "worktree" / where
             copy.parent.mkdir(parents=True, exist_ok=True)
             shutil.copytree(new / where, copy)
-            n_new = normalise(copy, pattern)
+            n_new = normalise(copy, pattern, warn=True)
             new_doc = copy / doc.name
         if n_old or n_new:
             print(f"parted `$$` in {n_old + n_new} file(s)")
@@ -986,9 +1066,14 @@ def main(argv: list[str] | None = None) -> int:
         # note for it holds one half. Its own definition comes back in
         # the preamble, which is enough to run it inside the markup, as
         # long as it does not call something else that went with it.
+        # The document's own files come first: where a name is defined
+        # in both, the document's definition is the one it ran with. The
+        # styles hold every document's commands, and an application
+        # note's \keys (a display block, \par first) is not the
+        # manual's \keys (\texttt).
         removed = definitions(
-            sorted((old / "docs/styles").glob("*.sty"))
-            + sorted(Path(old / where).glob(pattern)),
+            sorted(Path(old / where).glob(pattern))
+            + sorted((old / "docs/styles").glob("*.sty")),
             set(known_old) - set(styles_new) - set(own_new))
         # A restored definition may call another restored one -- \mmenu
         # is \cnameindexmenumenu plus \rmenu, and a revision that adds
@@ -1020,7 +1105,10 @@ def main(argv: list[str] | None = None) -> int:
         # --type: the diff colours the glyphs and the preamble then paints
         # bands behind them; the redline sets its own colour, so it takes
         # latexdiff's plain markup and the red-only preamble decides.
-        cmd = ["latexdiff", "--flatten", "--math-markup=off",
+        # --math-markup=whole marks a changed display equation as a whole,
+        # the old one deleted and the new one added. With off, a new
+        # equation came through unmarked and a deleted one vanished.
+        cmd = ["latexdiff", "--flatten", "--math-markup=whole",
                *(["--type=CFONT"] if args.mode == "diff"
                  # --preamble replaces latexdiff's own markup definitions.
                  # Appended to the document instead, the file's
@@ -1072,6 +1160,8 @@ def main(argv: list[str] | None = None) -> int:
         # TEXINPUTS, so a build beside the old styles meets new text with
         # an old preamble. The figures and tex/programs go the same way.
         target = new / doc.with_name(f"{name}{doc.suffix}")
+        if note:
+            body = _unmark_hd(body)
         if args.mode == "redline":
             # The red-only rules went to latexdiff above; this adds only
             # what both modes need.

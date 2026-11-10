@@ -9,7 +9,7 @@
 \foreach \i/\name in {0/X,1/Y,2/Z,3/T} {
    \node[reg] (l\i) at (0,\i*0.7) {\name};
 }
-\node[anchor=north,font=\footnotesize] at (0,-0.5) {\(L\) (last X) is independent};
+\node[anchor=north,font=\footnotesize] at (0,-0.5) {\LL\ (last \X) is independent};
 
 % Arrows on the left stack
 \draw[->,thick] (l3.east) ++(0.4,0) -- ++(0,-0.7) node[midway,right]{\footnotesize roll \(\downarrow\)};

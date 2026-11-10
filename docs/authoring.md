@@ -55,6 +55,20 @@ and the labels above them: a softkey, the softkeys, a softkey label.
 Never write soft-key. Write soft key, two words, only where the key
 itself is soft.
 
+Soft menu is two words: a soft menu, the soft menus. Never write
+soft-menu, and write softmenu only where it is a firmware identifier,
+such as `softmenus.c`.
+
+The faceplate is the printed front a calculator is made with: the
+R47 has its own, the DM42 and the DM42n have theirs. The bezel is the
+C47 overlay for a DM42 or DM42n, placed on top of the faceplate or in
+its place. Do not use bezel for anything else: the area around the
+display is the black border of the display.
+
+The keys are keys, not buttons. Button stays in a fixed expression,
+such as radio button or panic button, and for a button of a user
+interface on a computer screen.
+
 Quote prose with `\enquote{…}` (`csquotes`), never a typed `"…"` or
 `` `` '' ``. A typed pair sets both marks as closing ones. `\enquote`
 applies the marks and the punctuation placement automatically, and the

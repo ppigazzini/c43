@@ -17,7 +17,9 @@
 
 # Notation legend. \menu{NAME}{Fn} in 01-introduction.tex §1.6 is the
 # entry that *defines* the notation; NAME is a metavariable, not a menu.
+# NAME.p in 02-quickstart.tex names a page of it the same way.
 NAME
+NAME.p
 
 # The manual's "menu.page" shorthand — a menu name, a dot, and a page
 # number *within* that already-open menu — needs no entries here any
@@ -44,7 +46,7 @@ NAME
 α.2
 CFLG (SYS.FL).4
 
-# Catalog paths, not soft-menus. CAT is a real display name (MNU_CATALOG
+# Catalog paths, not soft menus. CAT is a real display name (MNU_CATALOG
 # and friends); the dotted suffix selects a catalog section, which the
 # firmware does not expose as a separate menu name. `\cmd{CAT.FCNS}`
 # and its five siblings are whitelisted on the command side too, in

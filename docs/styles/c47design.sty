@@ -232,7 +232,7 @@
 % The machine's own colours are in c47styles.sty, shared with the notes.
 \definecolor{rmenufill}{HTML}{747371} % darker than menufill, lighter than keyink
 \definecolor{rmenuink}{HTML}{FFFFFF}  % white for legibility
-\definecolor{menuline}{HTML}{B9B5AC}  % soft-key cap outline, the manual's own
+\definecolor{menuline}{HTML}{B9B5AC}  % softkey cap outline, the manual's own
 
 % Manual-specific chrome. Deliberately NOT the shift colours: these keep
 % the book's existing callout appearance unchanged.
@@ -303,22 +303,47 @@
 % something with a descender. A symmetric rule then enforces a uniform
 % minimum size, and because it is now symmetric about the *centred* ink,
 % the padding above and below comes out equal.
+\providecommand{\cdesign@rfontmnu}{}
+\providecommand{\cdesign@rfontkey}{}
+\newif\ifcdesign@rfontkey@selected \cdesign@rfontkey@selectedfalse
+\newcommand{\keysfont}[1]{\csname cdesign@keysfont@#1\endcsname}
+\newcommand{\cdesign@keysfont@hard}{%
+  \renewcommand{\cdesign@rfontmnu}{\rfontmnu}%
+  \renewcommand{\cdesign@rfontkey}{\rfontkey}%
+}
+\newcommand{\cdesign@keysfont@std}{%
+  \renewcommand{\cdesign@rfontmnu}{\sffamily}%
+  \renewcommand{\cdesign@rfontkey}{\sffamily}%
+}
+\keysfont{std}
+
 \newsavebox{\cdesign@sb}
 \newcommand{\cdesign@legend}[1]{%
-  \sbox\cdesign@sb{\footnotesize\sffamily\let\cnminus\cdesign@minus@cap\cnsetname{#1}}%
+  \sbox\cdesign@sb{\footnotesize\cdesign@rfontmnu\let\cnminus\cdesign@minus@cap\cnsetname{#1}}%
   \raisebox{\dimexpr(\dp\cdesign@sb-\ht\cdesign@sb)/2\relax}{\usebox\cdesign@sb}%
   \rule[-1.35mm]{0pt}{2.7mm}}
 \newcommand{\cdesign@legendb}[1]{%
   \sbox\cdesign@sb{\footnotesize\sffamily\bfseries\let\cnminus\cdesign@minus@cap\cnsetname{#1}}%
   \raisebox{\dimexpr(\dp\cdesign@sb-\ht\cdesign@sb)/2\relax}{\usebox\cdesign@sb}%
   \rule[-1.35mm]{0pt}{2.7mm}}
+\newcommand{\cdesign@legendk}[1]{%
+  \cdesign@rfontkey@selectedtrue%
+  \sbox\cdesign@sb{\footnotesize\cdesign@rfontkey\let\cnminus\cdesign@minus@cap\cnsetname{#1}}%
+  \raisebox{\dimexpr(\dp\cdesign@sb-\ht\cdesign@sb)/2\relax}{\usebox\cdesign@sb}%
+  \rule[-1.35mm]{0pt}{2.7mm}%
+  \cdesign@rfontkey@selectedfalse}
 
 % --- backend: \fcolorbox -----------------------------------------------
 \newcommand{\cdesign@cap@box}[2]{%
   {\setlength{\fboxrule}{0.5pt}\setlength{\fboxsep}{1.6pt}%
    \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
      $\vcenter{\hbox{\fcolorbox{#1}{white}{%
-        \textcolor{#1}{\cdesign@legend{#2}}}}}$}}}
+        \textcolor{#1}{\cdesign@legendk{#2}}}}}$}}}
+\newcommand{\cdesign@alpha@box}[2]{%
+  {\setlength{\fboxrule}{0.5pt}\setlength{\fboxsep}{1.6pt}%
+   \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+     $\vcenter{\hbox{\fcolorbox{#1}{#1}{%
+        \textcolor{white}{\cdesign@legendk{#2}}}}}$}}}
 \newcommand{\cdesign@badge@box}[2]{%
   {\setlength{\fboxsep}{1.6pt}%
    \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
@@ -351,7 +376,7 @@
 % --- backend: TikZ (rounded, matches upstream) --------------------------
 \RequirePackage{tikz}
 \tikzset{cdesign@keybase/.style={rounded corners=1pt, minimum height=3.0mm,
-  inner ysep=0pt, inner xsep=1.6pt, font=\sffamily\footnotesize}}
+  line width=0.5pt, inner sep=1.6pt, font=\sffamily\footnotesize}}
 % Positioned with \vcenter, exactly like the box backend -- NOT with
 % TikZ's baseline=(n.base). Since \cdesign@legend deliberately shifts the
 % legend so its *ink* is centred on the baseline, anchoring the node's
@@ -361,24 +386,29 @@
 \newcommand{\cdesign@cap@tikz}[2]{%
   \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
     $\vcenter{\hbox{%
-      \tikz{\node[cdesign@keybase, draw=#1, line width=0.5pt,
-        fill=white, text=#1, inner sep=1.6pt] (n) {\cdesign@legend{#2}};}}}$}}
+      \tikz{\node[cdesign@keybase, draw=#1, font=\cdesign@rfontkey\footnotesize,
+        fill=white, text=#1] (n) {\cdesign@legendk{#2}};}}}$}}
+\newcommand{\cdesign@alpha@tikz}[2]{%
+  \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+    $\vcenter{\hbox{%
+      \tikz{\node[cdesign@keybase, draw=#1, font=\cdesign@rfontkey\footnotesize,
+        fill=#1, text=white] (n) {\cdesign@legendk{#2}};}}}$}}
 \newcommand{\cdesign@badge@tikz}[2]{%
   \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
     $\vcenter{\hbox{%
-      \tikz{\node[cdesign@keybase, sharp corners, draw=#1, line width=0.5pt,
-        fill=#1, text=white, inner sep=1.6pt] (s) {\cdesign@legendb{#2}};}}}$}}
+      \tikz{\node[cdesign@keybase, sharp corners, draw=#1,
+        fill=#1, text=white] (s) {\cdesign@legendb{#2}};}}}$}}
 \newcommand{\cdesign@mcap@tikz}[1]{%
   \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
     $\vcenter{\hbox{%
-      \tikz{\node[cdesign@keybase, draw=menuline, line width=0.5pt,
-        fill=menufill, text=keyink, inner sep=1.6pt] (m)
+      \tikz{\node[cdesign@keybase, draw=menuline, font=\cdesign@rfontmnu\footnotesize,
+        fill=menufill, text=keyink] (m)
         {\cdesign@legend{#1}};}}}$}}
 \newcommand{\cdesign@rcap@tikz}[1]{%
   \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
     $\vcenter{\hbox{%
-      \tikz{\node[cdesign@keybase, draw=keyink, line width=0.5pt,
-        fill=rmenufill, text=lcdbg, inner sep=1.6pt] (r)
+      \tikz{\node[cdesign@keybase, draw=keyink, font=\cdesign@rfontmnu\footnotesize,
+        fill=rmenufill, text=lcdbg] (r)
         {\cdesign@legend{#1}};}}}$}}
 
 % \screen{X: 7} -- one line of display, inline. Same panel the application
@@ -403,11 +433,13 @@
 % \keyshape{tikz|box} -- choose the backend. Independent of \keystyle:
 % \keystyle picks *whether* keys are drawn at all, \keyshape picks *how*.
 \newcommand{\cdesign@cap}[2]{}
+\newcommand{\cdesign@alpha}[2]{}
 \newcommand{\cdesign@badge}[2]{}
 \newcommand{\cdesign@mcap}[1]{}
 \newcommand{\cdesign@rcap}[1]{}
 \newcommand{\keyshape}[1]{%
   \expandafter\let\expandafter\cdesign@cap\csname cdesign@cap@#1\endcsname
+  \expandafter\let\expandafter\cdesign@alpha\csname cdesign@alpha@#1\endcsname
   \expandafter\let\expandafter\cdesign@badge\csname cdesign@badge@#1\endcsname
   \expandafter\let\expandafter\cdesign@mcap\csname cdesign@mcap@#1\endcsname
   \expandafter\let\expandafter\cdesign@rcap\csname cdesign@rcap@#1\endcsname}
@@ -423,15 +455,22 @@
 %   \fkey{}   the shift key IS the subject -- must copy as "f".
 %   \fkey{i}  the shift is a modifier; a program contains i, not a
 %             keystroke, so the badge is suppressed and the copy is "i".
+\def\cdesign@alphaname{\alpha}
+\def\cdesign@alphamath{$\alpha$}
+\def\cdesign@alphachar{α}
 \newcommand{\cdesign@shifted}[3]{%
   \if\relax\detokenize{#3}\relax
     \cdesign@badge{#1}{#2}%
   \else
     \cdesign@nocopy{\cdesign@badge{#1}{#2}}%
-    \hspace{1.3pt}\cdesign@cap{#1}{#3}%
+    \,\def\cdesign@arg{#3}%
+    \ifx\cdesign@arg\cdesign@alphaname\cdesign@alpha{#1}{#3}%
+    \else\ifx\cdesign@arg\cdesign@alphamath\cdesign@alpha{#1}{#3}%
+    \else\ifx\cdesign@arg\cdesign@alphachar\cdesign@alpha{#1}{#3}%
+    \else\cdesign@cap{#1}{#3}\fi\fi\fi%
   \fi}
 
-% The soft-key sibling of \cdesign@shifted: same badge, but the cap it
+% The softkey sibling of \cdesign@shifted: same badge, but the cap it
 % precedes is a display label rather than a physical key. \fmkey{} /
 % \gmkey{} with an empty argument mean the shift key itself, exactly as
 % \fkey{} / \gkey{} do -- that reading is c47names.sty's contract, not
@@ -441,7 +480,15 @@
     \cdesign@badge{#1}{#2}%
   \else
     \cdesign@nocopy{\cdesign@badge{#1}{#2}}%
-    \hspace{1.3pt}\cdesign@mcap{#3}%
+    \,\cdesign@mcap{#3}%
+  \fi}
+% The same again for a colored shift with a keyink key
+\newcommand{\cdesign@pshifted}[3]{%
+  \if\relax\detokenize{#3}\relax
+    \cdesign@badge{#1}{#2}%
+  \else
+    \cdesign@nocopy{\cdesign@badge{#1}{#2}}%
+    \,\cdesign@cap{keyink}{#3}%
   \fi}
 % The same again for the reverse badge, so \frmenu and \grmenu read as
 % \fmkey and \gmkey do.
@@ -450,7 +497,7 @@
     \cdesign@badge{#1}{#2}%
   \else
     \cdesign@nocopy{\cdesign@badge{#1}{#2}}%
-    \hspace{1.3pt}\cdesign@rcap{#3}%
+    \,\cdesign@rcap{#3}%
   \fi}
 
 % The tag \lkey hangs off a cap. Suppressed on copy for the same reason
@@ -459,6 +506,9 @@
 \newcommand{\cdesign@long}{%
   \cdesign@nocopy{\kern1.2pt\raisebox{0.15ex}{%
     \color{soft}\fontsize{6.4}{7}\selectfont\sffamily LONG}}}
+\newcommand{\cdesign@sub}[1]{%
+  \cdesign@nocopy{\kern1.2pt\raisebox{-0.5ex}{%
+    \color{soft}\fontsize{6.4}{7}\selectfont\sffamily #1}}}
 
 % \texorpdfstring comes from hyperref, which this package must not
 % require -- a note or a test document may legitimately not load it.
@@ -484,6 +534,8 @@
   \DeclareRobustCommand{\mkey}[1]{\texttt{##1}}%
   \DeclareRobustCommand{\fmkey}[1]{\textcolor{fcol!80!black}{\textsf{\textbf{f}}}\,\mkey{##1}}%
   \DeclareRobustCommand{\gmkey}[1]{\textcolor{gcol}{\textsf{\textbf{g}}}\,\mkey{##1}}%
+  \DeclareRobustCommand{\fpkey}[1]{\fkey{##1}}%
+  \DeclareRobustCommand{\gpkey}[1]{\gkey{##1}}%
   \DeclareRobustCommand{\rmenu}[1]{\texttt{[##1]}}%
   \DeclareRobustCommand{\frmenu}[1]{\textcolor{fcol!80!black}{\textsf{\textbf{f}}}\,\rmenu{##1}}%
   \DeclareRobustCommand{\grmenu}[1]{\textcolor{gcol}{\textsf{\textbf{g}}}\,\rmenu{##1}}%
@@ -502,6 +554,8 @@
   \DeclareRobustCommand{\mkey}[1]{\texorpdfstring{\cdesign@mcap{##1}}{##1}}%
   \DeclareRobustCommand{\fmkey}[1]{\texorpdfstring{\cdesign@mshifted{fcol}{f}{##1}}{f ##1}}%
   \DeclareRobustCommand{\gmkey}[1]{\texorpdfstring{\cdesign@mshifted{gcol}{g}{##1}}{g ##1}}%
+  \DeclareRobustCommand{\fpkey}[1]{\texorpdfstring{\cdesign@pshifted{fcol}{f}{##1}}{f [##1]}}%
+  \DeclareRobustCommand{\gpkey}[1]{\texorpdfstring{\cdesign@pshifted{gcol}{g}{##1}}{g [##1]}}%
   \DeclareRobustCommand{\rmenu}[1]{\texorpdfstring{\cdesign@rcap{##1}}{##1}}%
   \DeclareRobustCommand{\frmenu}[1]{\texorpdfstring{\cdesign@rshifted{fcol}{f}{##1}}{f ##1}}%
   \DeclareRobustCommand{\grmenu}[1]{\texorpdfstring{\cdesign@rshifted{gcol}{g}{##1}}{g ##1}}%
@@ -510,7 +564,7 @@
 % Declare them so \renewcommand above always has something to replace,
 % then pick the conservative default: a document that says nothing gets
 % the compact form it had before this package existed.
-% \mkey{X} -- a soft-key (display) label. Rendered as a grey-washed cap
+% \mkey{X} -- a softkey (display) label. Rendered as a grey-washed cap
 % under \keystyle{caps} and as plain \texttt under \keystyle{text}. The
 % document's \cmdmenu delegates its *appearance* here while keeping
 % ownership of its index entry; \cmd stays plain in both styles, since
@@ -525,11 +579,11 @@
 \keystyle{text}
 
 % \mvia{<how the menu is opened>}{<which soft key>} -- the access note
-% that follows a soft-key cap, e.g.
+% that follows a softkey cap, e.g.
 %
 %   \cmdmenu{$\Rightarrow$MUL$\pi$}\mvia{\gkey{TRG}}{\fkey{F5}}
 %
-% A soft-key label alone does not tell the reader how to get to it, and
+% A softkey label alone does not tell the reader how to get to it, and
 % both halves are needed: which menu, and which of its eighteen slots.
 % Eighteen because a screen holds three rows of six -- c47's
 % keyboard.c:15 computes `itemShift = (shiftF ? 6 : (shiftG ? 12 : 0))'
@@ -552,18 +606,18 @@
 \DeclareRobustCommand{\mvia}[2]{%
   \cdesign@nocopy{\nobreakspace\textcolor{soft}{\footnotesize
     \let\cdesign@nocopy\@firstofone
-    (#1\hspace{0.55em}#2)}}}
-\newcommand{\mviaf}[2]{\mvia{#1}{\fkey{}\,\key{#2}}}
-\newcommand{\mviag}[2]{\mvia{#1}{\gkey{}\,\key{#2}}}
+    (#1\;#2)}}}
+\newcommand{\mviaf}[2]{\mvia{#1}{\fpkey{#2}}}
+\newcommand{\mviag}[2]{\mvia{#1}{\gpkey{#2}}}
 \newcommand{\mviap}[2]{\mvia{#1}{\key{#2}}}
 
 \DeclareRobustCommand{\fgpvia}[2]{%
   \cdesign@nocopy{\nobreakspace\textcolor{soft}{\footnotesize
     \let\cdesign@nocopy\@firstofone
-    (#1\key{#2})}}}
-\newcommand{\fvia}[1]{\fgpvia{\fkey{}\,}{#1}}
-\newcommand{\gvia}[1]{\fgpvia{\gkey{}\,}{#1}}
-\newcommand{\pvia}[1]{\fgpvia{}{#1}}
+    (#1)}}}
+\newcommand{\fvia}[1]{\fgpvia{\fpkey{#1}}}
+\newcommand{\gvia}[1]{\fgpvia{\gpkey{#1}}}
+\newcommand{\pvia}[1]{\fgpvia{\key{#1}}}
 
 % ---- keyseq: a keystroke walkthrough, which is NOT program code ------------
 % The manual has two code-shaped blocks and they are not interchangeable:

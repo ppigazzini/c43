@@ -110,6 +110,7 @@ void configCommon(uint16_t idx) {
   forceSystemFlag(FLAG_DMY, configSettings[idx].dmy);
   forceSystemFlag(FLAG_MDY, configSettings[idx].mdy);
   forceSystemFlag(FLAG_YMD, configSettings[idx].ymd);
+  timeSetSystemDateFormat();
   firstGregorianDay = configSettings[idx].gregorianDay;
   fnSetWeekOfYearRule(configSettings[idx].woy);
   temporaryInformation = TI_DISP_JULIAN_WOY;
@@ -195,6 +196,7 @@ BINGRP,                              xxx,        _gprbin,                       
 3,                                   1,          FLAG_ERPN,                      xxx,             FLAG_ERPN,            FLAG_ERPN,              FLAG_ERPN,       xxx,             xxx,
 3,                                   1,          FLAG_M_ALL,                     FLAG_M_ALL,      FLAG_M_ALL,           FLAG_M_ALL,             FLAG_M_ALL,      xxx,             xxx,
 3,                                   0,          FLAG_PL_2L,                     FLAG_PL_2L,      FLAG_PL_2L,           FLAG_PL_2L,             FLAG_PL_2L,      xxx,             xxx,
+3,                                   0,          FLAG_TOPFX,                     FLAG_TOPFX,      FLAG_TOPFX,           FLAG_TOPFX,             FLAG_TOPFX,      xxx,             xxx,
 3,                                   0,          FLAG_CPXMULT,                   xxx,             xxx,                  xxx,                    xxx,             xxx,             xxx,
 3,                                   1,          FLAG_LARGELI,                   xxx,             xxx,                  xxx,                    xxx,             xxx,             xxx,
 3,                                   0,          FLAG_PFX_ALL,                   xxx,             xxx,                  xxx,                    xxx,             xxx,             xxx,
@@ -814,6 +816,13 @@ void fnSetRoundingModeRegist(uint16_t regist) {
 // 5: ceiling: ⌈x⌉ rounds towards + ∞.
 // 6: floor: ⌊x⌋ rounds towards – ∞.
 
+// roundingModeTable[RM_HALF_EVEN] = roundingModeTable[0] = DEC_ROUND_HALF_EVEN   = 3  ½E  : 0.5 rounds to next
+// roundingModeTable[RM_HALF_UP  ] = roundingModeTable[1] = DEC_ROUND_HALF_UP     = 2  ½up : 0.5 rounds up
+// roundingModeTable[RM_HALF_DOWN] = roundingModeTable[2] = DEC_ROUND_HALF_DOWN   = 4  ½↓  : 0.5 rounds down
+// roundingModeTable[RM_UP       ] = roundingModeTable[3] = DEC_ROUND_UP          = 1  ←0→ : rounds away from 0
+// roundingModeTable[RM_DOWN     ] = roundingModeTable[4] = DEC_ROUND_DOWN        = 5  →0← : rounds towards 0
+// roundingModeTable[RM_CEIL     ] = roundingModeTable[5] = DEC_ROUND_CEILING     = 0  ⌈x⌉ : rounds towards + ∞
+// roundingModeTable[RM_FLOOR    ] = roundingModeTable[6] = DEC_ROUND_FLOOR       = 6  ⌊x⌋ : rounds towards – ∞
 
 
 // "enum rounding" does not match with the specification of WP 43s rounding mode.
@@ -997,6 +1006,7 @@ void fnGetFractionDigits(uint16_t unusedButMandatoryParameter) {
 
 
 void fnSetFractionDigits(uint16_t S) {
+   setSystemFlagChanged(SETTING_FDIGS);
    fractionDigits = S;
    if(fractionDigits == 0) {
      fractionDigits = 34;
@@ -1733,6 +1743,9 @@ void resetOtherConfigurationStuff(bool_t allowUserKeys) {
   displayStackSHOIDISP = 2;            //See if the refresh is needed. fnShoiXRepeats(2); //displayStackSHOIDISP
   bcdDisplaySign = BCDu;
   DRG_Cycling = 0;
+  #if defined(OPTION_DRG_CFG)
+    drgConfig = DRG_CONFIG_DEFAULT;
+  #endif // OPTION_DRG_CFG
   DM_Cycling = 0;
   LongPressM = RBX_M1234;
   LongPressF = RBX_F124;
@@ -2379,6 +2392,40 @@ void runDMCPmenu(uint16_t confirmation) {
 //        fnOff(NOPARAM);
 //      #endif // PC_BUILD
       run_menu_item_sys(MI_DMCP_MENU);
+      
+      // Sync TDM24 flag with DMCP clk24
+      if (is_flag_clk24()) {
+          setSystemFlag(FLAG_TDM24);
+      } else {
+        clearSystemFlag(FLAG_TDM24); 
+      }
+    
+      // Sync DMY/YMD/MDY flag with DMCP dmy
+      clearSystemFlag(FLAG_DMY);
+      clearSystemFlag(FLAG_MDY);
+      clearSystemFlag(FLAG_YMD);
+    
+      int dmcp_dmy = get_flag_dmy();
+    
+      switch(dmcp_dmy) {
+        case SYS_MDY: {
+          setSystemFlag(FLAG_MDY);
+          break;
+        }
+        case SYS_DMY: {
+          setSystemFlag(FLAG_DMY);
+          break;
+        }
+        case SYS_YMD: {
+          setSystemFlag(FLAG_YMD);
+          break;
+        }
+        default: {
+          setSystemFlag(FLAG_YMD);
+          break;
+        }
+      }
+
       clearScreen(200);
       screenUpdatingMode = SCRUPD_AUTO;
     }

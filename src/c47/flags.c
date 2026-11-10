@@ -7,8 +7,6 @@
 
 #include "c47.h"
 
-typedef enum { FLAG_CLEAR=0, FLAG_SET=1, FLAG_FLIP=2 } flagAction_t;
-
 uint64_t systemFlags0Changed = 0xFFFFFFFFFFFFFFFF;
 uint64_t systemFlags1Changed = 0xFFFFFFFFFFFFFFFF;
 uint64_t systemFlags2Changed = 0xFFFFFFFFFFFFFFFF;
@@ -59,7 +57,7 @@ TO_QSPI const uint16_t refreshStateFlags[] = {       //these flags need to updat
   FLAG_YMD, FLAG_DMY, FLAG_MDY, FLAG_TDM24, FLAG_CPXRES, FLAG_SPCRES,
   FLAG_CPXj, FLAG_POLAR, FLAG_LEAD0, FLAG_DENANY, FLAG_DENFIX, FLAG_SSIZE8,
   FLAG_MULTx, FLAG_ENGOVR, FLAG_ENDPMT, FLAG_HPRP, FLAG_MNUp1, FLAG_HPBASE,
-  FLAG_NUMLOCK, FLAG_CPXMULT, FLAG_ERPN, FLAG_CARRY, FLAG_OVERFLOW, FLAG_FRCYC, FLAG_M_ALL,
+  FLAG_NUMLOCK, FLAG_CPXMULT, FLAG_ERPN, FLAG_TOPFX, FLAG_CARRY, FLAG_OVERFLOW, FLAG_FRCYC, FLAG_M_ALL,
   FLAG_LARGELI, FLAG_alphaCAP, FLAG_2TO10, FLAG_AMORT_HP12C, FLAG_CPXPLOT, FLAG_IMPLOT, FLAG_SHOWX, FLAG_SHOWY,
   FLAG_PBOX, FLAG_PCURVE, FLAG_PCROS, FLAG_PPLUS, FLAG_PLINE, FLAG_SCALE,
   FLAG_VECT, FLAG_NVECT, FLAG_TOPHEX, FLAG_FGGR, FLAG_BOLD, FLAG_SIGZEROS,
@@ -259,6 +257,10 @@ doInteractionFlags:
               if(getSystemFlag(FLAG_IMPLOT)) {
                 _clearSystemFlag(FLAG_CPXPLOT);
               }
+              break;
+
+    case FLAG_TDM24:
+              timeSetSystemTimeFormat(action);
               break;
 
     default: break;
@@ -765,6 +767,7 @@ TO_QSPI const uint16_t flipFlags[] = {                   // Flags that have HP42
   FLAG_CPXRES,
   FLAG_SPCRES,
   FLAG_ERPN,
+  FLAG_TOPFX,
   FLAG_M_ALL,
   FLAG_CARRY,
   FLAG_OVERFLOW,

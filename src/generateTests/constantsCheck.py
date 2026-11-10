@@ -592,6 +592,7 @@ def main():
   out.append('AUDIT CERTIFICATE of the C47/R47 conversion constants comprising INDEPENDENT sources and calculations.')
   out.extend(above)
   out.append('Note:        Regenerated at every testSuite run; re-written only when the parts between the ruled lines change.')
+  out.append('             Committed in the normal way by a project owner, at a release tag.')
   out.append('             For a clean Commit line above: make test, commit, then make test again and re-commit the certificate.')
   out.append('=' * 120)
   out.append('Project:     C47/R47, community firmware for DM42-class scientific calculators (this repository)')
