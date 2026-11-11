@@ -156,6 +156,9 @@
     \newcommand{\newfontsup}[2]{\newunicodechar{#1}{%
       \iffontchar\font`#1\begingroup\catcode`#1=12{#1}\endgroup%
       \else\lsup{#2}\fi}}
+    \newcommand{\newfontalt}[2]{\newunicodechar{#1}{%
+      \iffontchar\font`#1\begingroup\catcode`#1=12{#1}\endgroup%
+      \else{#2}\fi}}
     \newcommand{\newfontchars}[4]{
       \directlua{
         for i=0, (#3) - 1 do
@@ -176,6 +179,7 @@
     \newfontchars{0x249c}{0x0061}{26}{sub} % subscript a-z
     \newfontchars{0x24b6}{0x0041}{26}{sup} % superscript A-Z
     \newfontchars{0x24d0}{0x0041}{26}{sub} % subscript A-Z
+    \newfontalt{⑽}{\textscale{0.75}{10}} % 10 for x10
 
     \newcommand{\supc}[1]{%
       \directlua{
@@ -194,6 +198,30 @@
         end
       }%
     }
+
+    %=======================
+    % \eex formats a number (with or without E notation) like the calc does:
+    % - doesn't accept special spaces (\, \; ...)
+    % - replaces ordinary spaces in groups of digits with separator from 
+    %   optional argument (\; by default). Can be special space (\,) or char (, ')
+    % - formats Ennn (with optional -) as ×⑽\supc{nnn}
+    % - formats multiple numbers, including both parts of a complex number
+    % - removes spaces around the exponent part
+    % Examples:
+    % \eex{-1 234.567 8 E9} becomes -1\;234.567\;8×⑽Ⅹ, which renders appropriately for all fonts
+    % \eex{1.23 E10 +4.56 E11 \ii}: complex number
+    % \eex[,]{12 34 567}: indian style
+    % \eex{12,345E-3}: european style
+    \catcode`\%=12
+    \newcommand{\eex}[2][\;]{\directlua{
+      local exps = string.gsub("#2", "%s*E(-?%d+)%s*", "×⑽"..[[\string\supc]].."{%1}")
+      local spc = [[\noexpand#1]]
+      local spcs = string.gsub(exps, "([%s%d]+)", function(mant)
+        return string.gsub(mant, "%s+", spc)
+      end)
+      tex.sprint(spcs)
+    }}
+    \catcode`\%=14
 
     \newcommand{\cglyphs@mathchar}[2]{
       \directlua{
