@@ -41,10 +41,10 @@ Stat graph (SCATR / HISTOX / HISTOY): Σ+ the data, then plot. Either snap mode 
 
 Plot test suite examples:
   ./t47 --exec 'readp ./docs/appnotes/sources/AN0022/func.p47; xeq PLTROOT'
-  ./t47 -e 'readp ./res/PROGRAMS/FFX.p47; pgmplt FFX; nim 1e-50; nim 2e-50; xeq "PLT f" "xx"; snap'
-  (the axis operand must be a fresh variable name, here "xx": give PLTf the function's MVAR name and nothing plots, so the snap grabs the stack instead. Wrapping
-   PLTf and SNAP in a program, the way PLTROOT does, works too.)
-  ./c47 --reset --headless --snapskiprefresh -e 'readp ./res/PROGRAMS/FFX.p47; pgmplt FFX; nim 1e-50; nim 2e-50; xeq "PLT f" "xx"; snap'
+  ./t47 -e 'readp ./res/PROGRAMS/FFX.p47; pgmplt FFX; nim 1e-50; nim 2e-50; xeq "PLT f" "x"; snap'
+  (the axis operand is the function's MVAR name, here "x", and the plot runs from Y to X. Since fe7d60abe a fresh name such as "xx" leaves the MVAR at 0 and
+   plots a flat line. Wrapping PLTf and SNAP in a program, the way PLTROOT does, works too.)
+  ./c47 --reset --headless --snapskiprefresh -e 'readp ./res/PROGRAMS/FFX.p47; pgmplt FFX; nim 1e-50; nim 2e-50; xeq "PLT f" "x"; snap'
 
 Programmed EQN solve and draw (cpxSlv and Draw as program steps; single-variable formulas only, the solve variable is picked up).
 Encode the listing with  ./rejig listing.txt -o eqndemo.p47 . rejig takes a whole program on one line, so a short one needs no indented block:

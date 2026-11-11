@@ -132,6 +132,14 @@ $a \times b$. The display rounds under its own mode, \cmd{DRM}, chosen
 from the same seven (\autoref{sec:drm}). \mcmd{ROUNDI} follows neither:
 it always takes a tie away from zero.
 
+\cmdi{SDL}{SDL\,n} and \cmdi{SDR}{SDR\,n}, on \fpkey{F1} and
+\fpkey{F2} of \gmenu{REAL}, shift the decimal digits of \X\ by $n$
+places ($0$ to $99$, asked for when pressed): \cmd{SDL} multiplies \X\
+by $10^n$ and \cmd{SDR} divides it by $10^n$, both without rounding. A
+long integer stays an integer, so \cmd{SDR} drops the digits that move
+past the units: $-12345$ \cmdi{SDR}{SDR\,2} gives $-123$. Both take a
+real or a long integer, save \X\ in \LL, and refuse a short integer.
+
 \subsection{Special results: $\pm\infty$ and NaN}
 
 The flag \cbflag[s]{SPCRES} (default \set) lets infinities and NaN
@@ -209,13 +217,13 @@ the calculator uses 34-digit rectangular arithmetic internally and
 re-tags on the way out. Conversion between tags is essentially free.
 
 \begin{c47box}
-The flag \cbflag[s]{RP$_{hp}$} governs the stack ordering used by
+The flag \cbflag[s]{RPⓗⓟ} (\mmenuat{PREF}{F5}) governs the stack ordering used by
 P$\leftrightarrow$R conversions of real \X,\Y\ pairs and by the
-component layout of complex numbers. With \cbflag[s]{RP$_{hp}$}
+component layout of complex numbers. With \cbflag[s]{RPⓗⓟ}
 \set\ (the R47 default), the calculator follows the
 HP-15C / HP-42S / WP\,43 convention: rectangular is
 $x{=}\mathrm{Re}, y{=}\mathrm{Im}$ and polar is $x{=}r, y{=}\theta$.
-Clear \cbflag[c]{RP$_{hp}$} to switch to the R47-native ordering
+Clear \cbflag[c]{RPⓗⓟ} to switch to the R47-native ordering
 ($y{=}\mathrm{Im}, x{=}\mathrm{Re}$, etc.) used by some pre-flag
 builds.
 \end{c47box}
@@ -302,11 +310,8 @@ Two more types are worth knowing about:
 \item \emph{Configuration} (\mcmd{TYPE} = 9): a snapshot of all
 settings, flags, key assignments and so on, stored via \cmd{STOCFG}
 into a register or named variable, and restored by \cmd{RCLCFG}.
-Each configuration carries an integer \enquote{slot} so that you can keep
-several around (\cmdi{STOCFG}{STOCFG\,35} stores in slot 35; \cmdi{RCLCFG}{RCLCFG\,35}
-restores from there). The shipped sample program
-\texttt{HP35fun.p47} uses this mechanism to switch the calculator
-into a classical 9-digit, 4-stack-level HP-35 look-alike.
+Several can be kept, one per register: \cmdi{STOCFG}{STOCFG\,35} stores
+into register 35, and \cmdi{RCLCFG}{RCLCFG\,35} restores from there.
 
 \item \emph{Virtual compound} (notional \enquote{triplet} across \X, \Y,
 \Z): extended-accuracy fused multiply--add. The \mmenu{XFCNS} menu

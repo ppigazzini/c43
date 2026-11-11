@@ -144,6 +144,11 @@
     \usepackage{relsize}
     \newunicodechar{⒏}{\rfontman ⒏} % rpnmathfb is missing this single one
 
+    % tables for \subc and \supc
+    \directlua{ 
+      subtable = {["+"] = "₊", ["-"] = "₋", ["−"] = "₋"}
+      suptable = {["+"] = "Ⅺ", ["-"] = "Ⅻ", ["−"] = "Ⅻ"}
+    }
     % Redirect uppercase and lowercase letters and digits
     \newcommand{\newfontsub}[2]{\newunicodechar{#1}{%
       \iffontchar\font`#1\begingroup\catcode`#1=12{#1}\endgroup%
@@ -156,6 +161,7 @@
         for i=0, (#3) - 1 do
           local src, dst = utf8.char((#1) + i), utf8.char((#2) + i)
           tex.print([[\string\newfont]].."#4".."{"..src.."}{"..dst.."}")
+          #4table[dst] = src
         end
       }
     }
@@ -166,6 +172,24 @@
     \newfontchars{0x249c}{0x0061}{26}{sub} % subscript a-z
     \newfontchars{0x24b6}{0x0041}{26}{sup} % superscript A-Z
     \newfontchars{0x24d0}{0x0041}{26}{sub} % subscript A-Z
+
+    \newcommand{\supc}[1]{%
+      \directlua{
+        local chars = "#1"
+        for _, c in utf8.codes(chars) do
+          tex.sprint(suptable[utf8.char(c)])
+        end
+      }%
+    }
+
+    \newcommand{\subc}[1]{%
+      \directlua{
+        local chars = "#1"
+        for _, c in utf8.codes(chars) do
+          tex.sprint(subtable[utf8.char(c)])
+        end
+      }%
+    }
 \fi
 
 % New environment into which the math commands used to create

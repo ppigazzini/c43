@@ -446,6 +446,7 @@ status indicator position.
 \gcmd{R\uparrow}           & roll stack up                                      & g-shifted \\
 \pcmd{ENTER}                   & push \X\ (eRPN) or duplicate \X\ to \Y\ (classic) & primary keyboard \\
 \cmd{DROPx}                   & drop \X, lift remainder down                       & double-press \key{\leftarrow}, or \menuat{STK}{F1} \\
+\cmd{DROPy}                   & drop \Y, keep \X, move the levels above \Y\ down    & \mmenuatf{STK}{F1} \\
 \cmd{CLX}                     & replace \X\ with $0$                                 & \key{\leftarrow} (depending on \cbflag{{\leftarrow}DROP}) \\
 \cmd{CLSTK}                   & clear all stack registers                            & long-press \key{\leftarrow}, or \menuat{CLR}{F6} \\
 \fcmd{LASTx}                  & recall last value consumed in \X\ (register \LL)    & f-shifted or \gmenu{STK} \\
@@ -498,9 +499,10 @@ the value of \X\ is written into the chosen slot. The
 To browse the entire register file (stack, lettered, and numbered),
 press \gcmd{REGS}. Inside \cmd{REGS}, \key{.}
 toggles between register and variable view, \key{R/S} toggles between
-contents and storage view, \key{RCL} recalls the highlighted item to
-\X, and a letter or two-digit number jumps directly. \key{\uparrow}
-and \key{\downarrow} move ten lines at a time.
+contents and storage view, and \key{\uparrow} and \key{\downarrow} move
+ten lines at a time. A two-digit number, or \fkey{} and a letter key,
+jumps to that register and puts it on the bottom line, and \key{RCL}
+recalls the register on the bottom line to \X.
 
 \subsection{Save and restore the entire stack as a unit}
 

@@ -10,11 +10,11 @@ window/zoom controls.
 \section{Plotting from data: \cmd{PLSTAT}}
 
 With at least three points in the \cmd{STATS} matrix, \cmd{PLSTAT}
-plots them along with the chosen regression line. The \menu{MODEL}
-sub-menu of \menu{REGR} (\autoref{ch:stats}) controls which
+plots them along with the chosen regression line. The \mmenu{MODEL}
+sub-menu of \mmenu{REGR} (\autoref{ch:stats}) controls which
 families are tried; whichever has the highest correlation is plotted.
 
-\cmd{2LINE} toggles \flag{PL2lin}. Clear (default), \cmd{PLSTAT}
+\cmd{2LINE} toggles \cbflag[?]{PL2lin}. \clear\ (default), \cmd{PLSTAT}
 plots the $X$-column against an implicit point count: one series.
 Set, it takes the matrix as $X,Y$ pairs and plots two interleaved
 series from the same data instead.
@@ -23,7 +23,7 @@ series from the same data instead.
 
 When several families are competitive, \cmd{ASSESS} cycles through
 them, redrawing each candidate's line on top of the points. The
-softkey \cmd{NXTFIT} steps to the next family. Pressing \key{EXIT}
+softkey \cmd{NXTFIT} steps to the next family. Pressing \pcmd{EXIT}
 keeps the most recently displayed fit.
 
 \subsection{Histograms}
@@ -31,49 +31,51 @@ keeps the most recently displayed fit.
 \cmd{HISTOX} bins the $X$-values from the \cmd{STATS} matrix into
 the system matrix \cmd{HISTO} and plots a bar chart. \cmd{HISTOY}
 does the same for the $Y$-column. The bin count and edges can be
-configured from the \menu{HIST} sub-menu.
+configured from the \mmenu{HIST} sub-menu.
 
 \section{Function graphs}
 
 The equation editor (\autoref{ch:equations}) lets you plot any
 single-variable expression. After defining \texttt{name: rhs}, open
-the equation, choose \menu{f Graph}, and the function is plotted
+the equation, choose \mmenu{f Graph}, and the function is plotted
 over the current $x$-range.
 
-\cmd{PLTFCNS} opens the plot-functions menu, which collects the
-drawing verbs in one place rather than reaching them through the
-equation each time.
+\cmd{PLTFCNS} opens \mmenu{PLFUNC}, the plot menu of
+\autoref{sec:plot-interaction}, with the graph, the value and tick, the
+lower-left and upper-right corners, and further information according
+to the settings on the screen. It sits in \gmenu{P.FN} and can be
+recorded as a program step.
 
 The window is governed by four reserved variables:
-\cmd{$\downarrow$X}, \cmd{$\uparrow$X}, \cmd{$\downarrow$Y},
-\cmd{$\uparrow$Y}. Default values are typically $-10$ to $10$ on both
-axes; the autoscale flags \flag{PLx.ax}, \flag{PLy.ax},
-\flag{PLxy:1} let the calculator choose for you.
+\cmd{{\downarrow}X}, \cmd{{\uparrow}X}, \cmd{{\downarrow}Y},
+\cmd{{\uparrow}Y}. Default values are typically $-10$ to $10$ on both
+axes; the autoscale flags \cbflag[?]{PLx.ax}, \cbflag[?]{PLy.ax},
+\cbflag[?]{PLxy:1} let the calculator choose for you.
 
 \subsection{Marker style and line drawing}
 
-The \menu{PLOT} menu has three flags for marker style:
+The \gmenu{PLOT} menu has three flags for marker style:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \flag{PLbox} (default): draw box markers at each data point.
-\item \flag{PLcros}: cross markers.
-\item \flag{PLplus}: plus markers.
-\item \flag{PLcurve}: curve (smooth) markers.
+\item \cbflag[s]{PLbox} (default): draw box markers at each data point.
+\item \cbflag[s]{PLcros}: cross markers.
+\item \cbflag[s]{PLplus}: plus markers.
+\item \cbflag[s]{PLcurve}: curve (smooth) markers.
 \end{itemize}
 
 These are mutually exclusive (setting one clears the others).
-\flag{PLline} (default \texttt{SET}) joins the points with line
+\cbflag[s]{PLline} (default \set) joins the points with line
 segments; clearing it gives a scatter plot.
 
 \subsection{Vector plots}
 
-Setting \flag{PLvec} or \flag{PLnvec} interprets coordinate pairs as
+Setting \cbflag[s]{PLvec} or \cbflag[s]{PLnvec} interprets coordinate pairs as
 2D vectors anchored at the origin and rotates the convention
-(\flag{PLvec} = anti-clockwise from $+x$; \flag{PLnvec} =
-clockwise from $+y$, i.e.\ navigation bearing). \flag{PLcxp} switches
+(\cbflag[s]{PLvec} = anti-clockwise from $+x$; \cbflag[s]{PLnvec} =
+clockwise from $+y$, i.e.\ navigation bearing). \cbflag[?]{PLcxp} switches
 to a complex-plane plot.
 
-\section{Plot interaction}
+\section{Plot interaction}\label{sec:plot-interaction}
 
 Inside a plot:
 
@@ -81,7 +83,7 @@ Inside a plot:
 \toprule
 \textbf{Key} & \textbf{Effect} \\
 \midrule
-\key{$\uparrow$}, \key{$\downarrow$} & page through the \menu{PLFUNC} soft menu \\
+\key{↑}, \key{↓} & page through the \mmenu{PLFUNC} soft menu \\
 \cmd{-ZOOM}, \cmd{+ZOOM}       & zoom in / out (page~1, g-shift) \\
 \cmd{POINT}                       & inspect a specific $(x,y)$ on the curve \\
 \cmd{CENTRL}                      & re-centre the window \\
@@ -94,10 +96,10 @@ Inside a plot:
 \end{tabularx}
 
 There is no panning by arrow key. The R47 has no right-arrow key, and
-\key{$\uparrow$} / \key{$\downarrow$} page the soft menu while a plot is
-up, because \menu{PLFUNC} is long enough to scroll. Move the view by
+\key{↑} / \key{↓} page the soft menu while a plot is
+up, because \mmenu{PLFUNC} is long enough to scroll. Move the view by
 setting its bounds instead: \mmenuat{PLFUNC}{F1} and \mmenuat{PLFUNC}{F2}
-take the lower and upper $x$, and the \menu{Graphs} sub-menu
+take the lower and upper $x$, and the \mmenu{Graphs} sub-menu
 (\mmenuatgi{PLFUNC}{PLFUNC.2}{F1}) adds the matching $y$ pair, or use
 \cmd{CENTRL} to re-centre on what is already drawn.
 
@@ -149,7 +151,7 @@ with \msg{Out of range}.
 \cmd{GRFNT} chooses the font of \cmd{ATEXT} by the code in $X$, and
 \cmd{GRFNT\#} returns it. A code not in Table~\ref{tab:grfnt} is
 refused with \msg{Out of range}. The line height is the step
-\cmd{ATEXT} takes to the line below. \menu{INFO} has \cmd{GRFNT\#} and
+\cmd{ATEXT} takes to the line below. \gmenu{INFO} has \cmd{GRFNT\#} and
 \cmd{GRFNT} beside \cmd{GRMOD\#} and \cmd{GRMOD}, and both settings
 are saved with the calculator's state.
 
@@ -189,7 +191,7 @@ where they read the $x$-range from:
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \cmd{Draw} uses the stored window limits
-$\downarrow$X\,/\,$\uparrow$X (\menu{Graphs} menu, softkeys F1/F2).
+$\downarrow$X\,/\,$\uparrow$X (\mmenu{Graphs} menu, softkeys F1/F2).
 \item \cmd{Draw\(_\mathrm{y}^\mathrm{x}\)} reads the limits directly
 from the stack: $Y$ as the left edge, $X$ as the right edge. The
 small \enquote{\,$_\mathrm{y}^\mathrm{x}$\,} badge on the key reminds you.
@@ -214,7 +216,7 @@ page~2 of the plot menu force the corresponding axis into the
 visible area at the cost of some empty margin.
 \end{itemize}
 
-\flag{PLxy:1} (\cmd{X:Y=1} toggle, page~1 of the plot menu) forces
+\cbflag[s]{PLxy:1} (\cmd{X:Y=1} toggle, page~1 of the plot menu) forces
 1:1 axis scaling so circles look like circles. Combine with
 \cmd{-ZOOM} / \cmd{+ZOOM} on page~1 to enlarge or shrink the
 viewport without recalculating.
@@ -227,11 +229,11 @@ range is actually rendered.
 \subsection*{The plot menu pages}
 
 \begin{description}[leftmargin=1.5em,style=nextline]
-\item[Page 1] \cmd{-ZOOM}\textsubscript{$n$},
-\cmd{+ZOOM}\textsubscript{$n$} (steps the zoom counter $n$ up or
+\item[Page 1] \scmd{-ZOOM},
+\scmd{+ZOOM} (steps the zoom counter $n$ up or
 down), \cmd{X:Y=1}, \cmd{PLTRST} (reset zoom/pan/aspect, do
-\emph{not} recalculate), \cmd{$\downarrow$X}\textsubscript{$v$},
-\cmd{$\uparrow$X}\textsubscript{$v$}.
+\emph{not} recalculate), \scmd[\textit{v}]{{\downarrow}X},
+\scmd[\textit{v}]{{\uparrow}X}.
 \item[Page 2] \mmenu{Graphs} (back to the input menu),
 \cmd{SNAP} (screenshot, also reachable via long-press \key{EXIT}
 or \fkey{} \key{CHS}), \cmd{CXPLT} (plot the complex result of a
@@ -245,11 +247,11 @@ marker and line-style toggles (same as the flags listed above).
 as a vector. \cmd{N.VECT} sets a compass plane with North on the
 $+y$-axis and clockwise rotation, which is the natural convention
 for navigation. \cmd{∫AREA} (trapezoid integral),
-\cmd{$\Delta$y/$\Delta$x} (numerical-difference graph),
-\cmd{$\Sigma$ȳ$\Delta$x} (cumulative trapezoid sum),
+\cmd{{\Delta}y/{\Delta}x} (numerical-difference graph),
+\cmd{{\Sigma}ȳ{\Delta}x} (cumulative trapezoid sum),
 \cmd{RMS} (cumulative root-mean-square average).
 The analytic counterparts \mmenu{∫f}, \mmenu{f'}, \mmenui{f""}{f"}
-are in the \menu{EQN} menu.
+are in the \fmenu{EQN} menu.
 \end{description}
 
 \section{Plotting complex-valued equations}
@@ -274,7 +276,7 @@ also apply to a program plotted with \cmd{PGMPLT}.
 
 You can also plot a curve from the \cmd{STATS} matrix without
 defining an equation: write the function as a short program that
-generates $(x, y)$ pairs and stores them via \cmd{$\Sigma+$}.
+generates $(x, y)$ pairs and stores them via \cmd{{\Sigma}+}.
 
 \paragraph{Two cycles of a sine wave.} 51 evenly spaced points from
 $-2\pi$ to $+2\pi$:
@@ -282,9 +284,9 @@ $-2\pi$ to $+2\pi$:
 \begin{example}
 \rpnprogram{SIN_EX}
 
-\noindent Run it: \texttt{XEQ 'SIN\_EX'}; takes about 10\,s on
-battery, much less on USB power. Then \cmd{PLSTAT} from the
-\menu{PLOT} menu draws the wave.
+\noindent Run it: \keysIn{\pcmd{XEQ} \mmenu{PROG} \mkey{SIN\_EX}}; takes about 10\,s on
+battery, much less on USB power. Then \mcmd{PLSTAT}\mviag{\gmenu{PLOT}}{F4}
+draws the wave.
 \end{example}
 
 \begin{tip}

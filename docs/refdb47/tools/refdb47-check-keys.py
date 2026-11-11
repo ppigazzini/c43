@@ -190,16 +190,21 @@ _ALIAS = {
 _CHECK_COMMANDS = Path(__file__).resolve().parent / "refdb47-check-commands.py"
 
 
-def _load_shorthands() -> dict[str, str]:
+def _load_check_commands():
     spec = importlib.util.spec_from_file_location("refdb47_check_commands", _CHECK_COMMANDS)
     if spec is None or spec.loader is None:
-        return {}
+        return None
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return mod._SHORTHANDS
+    return mod
 
 
-_SHORTHANDS = _load_shorthands()
+_CHECK = _load_check_commands()
+_SHORTHANDS = _CHECK._SHORTHANDS if _CHECK else {}
+# \supc{} and \subc{} write a legend's super- or subscript with the
+# calculator's own glyph, \pcmd{x\supc{2}} for the x² key; the name
+# checker reads them, and the key is looked up by what they stand for.
+_EXPAND_SCRIPTS = _CHECK._expand_scripts if _CHECK else (lambda a: a)
 _SHORTHAND_RE = re.compile(r"\{?\\([A-Za-z]+)(?![A-Za-z])\}?")
 
 _SUP_RE = re.compile(r"\^\{?([x2y])\}?")
@@ -221,6 +226,7 @@ _SUBSUN_RE = re.compile(r"_\{?\\odot\}?")
 
 def normalise(arg: str) -> str:
     """Rewrite a TeX-typeset legend into the spelling refdb47 uses."""
+    arg = _EXPAND_SCRIPTS(arg)
     arg = _SHORTHAND_RE.sub(
         lambda m: _SHORTHANDS.get(m.group(1), m.group(0)), arg)
     arg = _SUBSUN_RE.sub("⊚", arg)

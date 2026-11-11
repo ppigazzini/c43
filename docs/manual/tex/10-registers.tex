@@ -23,7 +23,7 @@ demand (typically up to ${\sim}1\,000$ user variables coexist).
 \textbf{Letter} & \textbf{Number} & \textbf{Special use} \\
 \midrule
 $X, Y, Z, T$ & 100, 101, 102, 103 & Stack levels 1--4 \\
-$A, B, C, D$ & 104, 105, 106, 107 & Stack levels 5--8 (with \flag{SSIZE8}) \\
+$A, B, C, D$ & 104, 105, 106, 107 & Stack levels 5--8 (with \rbcmd[s]{SSIZE8}) \\
 $L$          & 108                & Last $X$ \\
 $I, J$       & 109, 110           & Matrix row / column index \\
 $K$          & 111                & HP-42S style singular alpha register; \cmd{VARMNU} target for \cmd{MVAR} choice in solver; last \gmenu{X.FN}~\cmd{FACTORS} result \\
@@ -35,20 +35,23 @@ $O, U, V, W$ & 221--224           & General purpose \\
 \end{tabularx}
 \end{table}
 
-Indirection through \enquote{\cmd{$\to$}} (the prefix in TAM menus) lets a
+Indirection through \enquote{\cmd{{\rightarrow}}} (the prefix in TAM menus) lets a
 function operate on register \texttt{R<n>} where the index $n$ comes
 from another register or variable.
 
 \begin{example}
 Store $42$ in \R{15}, then recall via indirection through $X$:
 
-\noindent\texttt{42 STO 15}\quad (direct store)\\
-\texttt{15 ENTER}\quad (put 15 on the stack)\\
-\texttt{RCL F1 $\to$ X}\quad (the soft menu shows \enquote{$\to$} as the
-indirection arrow; \texttt{X} as the indirect register; result is 42)
+\begin{quote}
+\keysIn{42 \pcmd{STO} 15}\quad ; direct store \\
+\keysIn{15 \pcmd{ENTER}}\quad ; put 15 on the stack \\
+\keysIn{\pcmd{RCL} \mcmd{{\rightarrow}} \mcmd{X}}\quad ; \mcmd{{\rightarrow}} (\key{F1}) selects
+indirection, \mcmd{X} names $X$ as the register holding the index
+\end{quote}
+\noindent The last line gives \screenRes{42}, the contents of \R{15}.
 \end{example}
 
-The \cmd{REGS} catalog (\gkey{$\uparrow$}) browses all registers
+The \cmd{REGS} catalog (\gkey{↑}) browses all registers
 and variables. Inside \cmd{REGS}, press \key{.} to switch between
 register and variable view, \key{R/S} to switch between contents and
 storage view, and the letter keys \key{A}--\key{Z} or any two-digit
@@ -62,7 +65,7 @@ sum-of-three-cubes equal to $3$, a sum equal to $42$, several large
 primes (Carol, Kynea, repunit, Woodall), $\pi$ to 100 decimals, the
 product of the first 100 primes, and the trace of a heart-shaped
 parametric curve. They are pleasant fodder for testing, but if you
-want them out of the way, \cmd{CLREGS} (\menu{CLR}) wipes them.
+want them out of the way, \cmd{CLREGS} (\gmenu{CLR}) wipes them.
 You will also want to delete the demo programs (\cmd{DELPALL}) and
 the bundled \texttt{testPgms.bin} / \texttt{XEQM} sample programs
 from the flash drive.
@@ -92,18 +95,18 @@ LBL ‘mySub’ \\
 The argument to \cmd{LocR} is the count of local \emph{registers}
 needed; the local flag pool is always 32. Programs that need more
 locals can call \cmd{LocR} with a larger count, up to register
-\texttt{R.98}. \cmd{LocR\#} (in the \menu{INFO} menu) returns the number
+\texttt{R.98}. \cmd{LocR\#} (in the \gmenu{INFO} menu) returns the number
 of local registers currently allocated. A running \cmd{FOR} allocates
 two more, for its end value and its step, so the count is two higher
 for each \cmd{FOR} that is running (\autoref{ch:programming}).
 
 \section{Storage variants of \cmd{STO} and \cmd{RCL}}
 
-The classical \cmd{STO+}, \cmd{STO-}, \cmd{STO$\times$}, \cmd{STO$\div$}
+The classical \cmd{STO+}, \cmd{STO-}, \cmd{STO×}, \cmd{STO÷}
 arithmetic-store variants are present, and the equivalents for
-\cmd{RCL} are present too. There are also \cmd{STO$\uparrow$},
-\cmd{STO$\downarrow$} (store maximum, minimum) and \cmd{RCL$\uparrow$},
-\cmd{RCL$\downarrow$}.
+\cmd{RCL} are present too. There are also \cmd{STO{\uparrow}},
+\cmd{STO{\downarrow}} (store maximum, minimum) and \cmd{RCL{\uparrow}},
+\cmd{RCL{\downarrow}}.
 
 \subsection{The full table of \cmd{STO} variants}
 
@@ -114,10 +117,10 @@ arithmetic-store variants are present, and the equivalents for
 \cmd{STO}    & store $X$ into the named register / variable \\
 \cmd{STO+}   & add $X$ to the register; if it is a string, concatenate \\
 \cmd{STO-}   & subtract $X$ from the register \\
-\cmd{STO$\times$} & multiply by $X$ \\
-\cmd{STO$\div$}   & divide by $X$ \\
-\cmd{STO$\uparrow$} & store $\max(X, \text{reg})$ \\
-\cmd{STO$\downarrow$} & store $\min(X, \text{reg})$ \\
+\cmd{STO×} & multiply by $X$ \\
+\cmd{STO÷}   & divide by $X$ \\
+\cmd{STO{\uparrow}} & store $\max(X, \text{reg})$ \\
+\cmd{STO{\downarrow}} & store $\min(X, \text{reg})$ \\
 \cmd{STOS}   & store the entire stack into a contiguous register block \\
 \cmd{STOEL}  & store $X$ into the current element of the indexed matrix \\
 \cmd{STOIJ}  & set the matrix indices $I, J$ \\
@@ -142,8 +145,8 @@ unintuitive-but-consistent assignment). Manipulate them with:
 rule (\autoref{sec:diftrue}).
 \end{itemize}
 
-\cmd{FLGS} (\gkey{$\downarrow$}) opens an interactive flag browser.
-\cmd{STATUS} (in the \menu{INFO} menu) gives a one-screen overview of
+\cmd{FLGS} (\gkey{↓}) opens an interactive flag browser.
+\cmd{STATUS} (in the \gmenu{INFO} menu) gives a one-screen overview of
 the most important named flags.
 
 \subsection{Flag categories}
@@ -154,9 +157,9 @@ through \texttt{Z}, plus \texttt{X}, \texttt{Y}, \texttt{Z}, \texttt{T}
 mapped to stack-position flags 100--103) are similarly user-defined.
 
 The \emph{system} flags carry behaviour, and have descriptive names
-(\flag{eRPN}, \flag{POLAR}, \flag{ALPHA}, \dots). Most are programmable
+(\cbflag[?]{eRPN}, \cbflag[?]{POLAR}, \cbflag[?]{ALPHA}, \dots). Most are programmable
 (\cmd{SF}, \cmd{CF}, \cmd{FS?}, \cmd{FC?}); a few are read-only
-(\flag{LOWBAT}, \flag{USB}, \flag{INTING}, \flag{SOLVING}, \dots).
+(\cbflag[?]{LOWBAT}, \cbflag[?]{USB}, \cbflag[?]{INTING}, \cbflag[?]{SOLVING}, \dots).
 
 The full list is in \autoref{ch:flagref}.
 
@@ -180,9 +183,9 @@ Quoting is what separates a variable from a register, and it matters
 most for one-letter names. In a program, \cmd{STO} \texttt{‘E’} stores
 into the \emph{variable} \texttt{E} and leaves the lettered register
 \texttt{E} untouched; \cmd{STO} \texttt{E} stores into the register. At
-the keyboard the same split is the \fcmd{$\alpha$} key: a bare letter
-keyed into the prompt is the register, while \fcmd{$\alpha$} followed by
-the letters and \key{ENTER} names a variable (\autoref{sec:tam}). Both
+the keyboard the same split is the \fcmd{α} key: a bare letter
+keyed into the prompt is the register, while \fcmd{α} followed by
+the letters and \pcmd{ENTER} names a variable (\autoref{sec:tam}). Both
 cases are true of upper and lower case alike: \texttt{a} keyed
 straight into the prompt is register \texttt{A}.
 \end{note}
@@ -193,13 +196,13 @@ Three groups, in three quite different senses.
 
 \paragraph{Reserved variables.} These seventeen names always reach the
 machine's own variable, so you cannot have one of your own by that name:
-\vr{ACC}, \vr{$\uparrow$Lim}, \vr{$\downarrow$Lim},
-\vr{$\uparrow$EST}, \vr{$\downarrow$EST}, \vr{$\uparrow$X},
-\vr{$\downarrow$X}, \vr{$\uparrow$Y}, \vr{$\downarrow$Y},
+\vr{ACC}, \vr{{\uparrow}Lim}, \vr{{\downarrow}Lim},
+\vr{{\uparrow}EST}, \vr{{\downarrow}EST}, \vr{{\uparrow}X},
+\vr{{\downarrow}X}, \vr{{\uparrow}Y}, \vr{{\downarrow}Y},
 and the TVM set \vr{FV}, \vr{I\%/a}, \vr{i\%}, \vr{NPPER},
 \vr{PPER/a}, \vr{PMT}, \vr{PV}, \vr{CPER/a}. This is a feature as
 often as a trap: a quoted \cmd{STO} on \vr{ACC} is how a program sets
-the integration accuracy, and on \vr{$\downarrow$Lim} the lower limit.
+the integration accuracy, and on \vr{{\downarrow}Lim} the lower limit.
 
 \paragraph{Lettered registers.} \texttt{A}--\texttt{Z} are registers,
 not variables, and four to eight of them are the stack
@@ -210,7 +213,7 @@ will misread it. Avoid single letters for anything you mean to keep.
 \paragraph{Statistics and distributions.} The curve-fit coefficients
 \autoref{ch:stats} writes as $a_0$, $a_1$, $a_2$ are notation, not
 variables: the fit returns them on the stack and reserves no name. The distribution parameters are
-the other way round: \menu{PROB} reads them from the \emph{lettered
+the other way round: \fmenu{PROB} reads them from the \emph{lettered
 registers} \texttt{M}, \texttt{N}, \texttt{P}, \texttt{Q}, \texttt{R},
 \texttt{S} (Table~\ref{tab:letteredregs}), so those registers are spoken
 for while the names are not.
@@ -264,7 +267,7 @@ The C47 wiki recommends:
 \item Camel-case for long-lived program variables: \vr{maxIter},
 \vr{lastResult}.
 \item All-caps prefix for global state: \cmd{CFG}, \cmd{LOG}.
-\item Reserved symbols (\mcmd{$\Sigma$}, \mcmd{$\Delta$}, etc.) for
+\item Reserved symbols (\mcmd{{\Sigma}}, \mcmd{{\Delta}}, etc.) for
 mathematical state.
 \end{itemize}
 
@@ -272,7 +275,7 @@ These are stylistic only; the firmware does not enforce them.
 
 \section{Memory housekeeping}
 
-\cmd{MEM\#} (in the \menu{INFO} menu) reports free RAM. Two more
+\cmd{MEM\#} (in the \gmenu{INFO} menu) reports free RAM. Two more
 getters are on the f row of the same menu: \cmd{BATT\#} returns the
 battery voltage in volts: the current reading in $Y$, and in $X$ the
 value the battery gauge shows, which follows a falling voltage at once
@@ -283,7 +286,7 @@ loaded state file as a string. To maximise free RAM:
 \item Remove \texttt{testPgms.bin} from the flash drive (or
 \cmd{DELPALL} after a load);
 \item \cmd{CLREGS} the demo registers;
-\item Familiarise yourself with the \menu{CLR} menu and pick exactly
+\item Familiarise yourself with the \gmenu{CLR} menu and pick exactly
 which family of clutter you want to wipe (programs, variables,
 matrices, statistics, key assignments, menus, $\Sigma$ data, \dots).
 \end{enumerate}
@@ -295,9 +298,25 @@ no demo content; \cmd{LOADST} that one when you start a session, then
 \cmd{LOADST} your everyday state when you are done.
 \end{tip}
 
-\section{The \menu{CLR} menu}
+The other entries of \gmenu{INFO} concern the calculator itself.
+\cmd{VERS} displays the firmware version, its build date and the
+licence notice in place of the stack; the stack is not changed.
+\pcmd{EXIT} returns to the stack, and any other key acts on it as usual.
+\cmd{DISK}, on the f row, displays the DMCP information on the flash
+disk and waits for a key. \cmd{VOL\#} returns the beeper volume,
+an integer from 0 to 11, which \mcmd{VOL{\uparrow}} and \mcmd{VOL{\downarrow}} in
+\mmenu{AUDIO} (\mmenuatg{I/O}{F6}) change. \cmd{DISK} and \cmd{VOL\#} work on the calculator
+only. On the g row, \cmd{MENU\#} returns the name of the menu that is
+open as a string, its catalog name; from page~2 on, a line break and
+the page number follow. \cmd{KTYP} takes a key code, as \cmd{KEY?}
+stores it, from the register you name and returns the type of that
+key: 0 to 9 for the digit keys, 10 for \key{.}, \key{CHS} and
+\key{EEX}, 11 for a shift key, 12 for the other keys and 13 for
+\key{F1} to \key{F6}. Any other code is out of range.
 
-\menu{CLR} groups the various \enquote{clear} verbs:
+\section{The \gmenu{CLR} menu}
+
+\gmenu{CLR} groups the various \enquote{clear} verbs:
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
@@ -305,12 +324,14 @@ no demo content; \cmd{LOADST} that one when you start a session, then
 \midrule
 \cmd{CLX}     & clear $X$ (replace with 0) \\
 \cmd{CLSTK}   & clear the entire stack (registers $X$ through $T$ or $D$) \\
+\cmd{CL{\alpha}} & make the register or variable you name an empty string \\
 \cmd{CLREGS}  & clear all numbered registers \R{00}--\R{99} \\
 \cmd{CLVall}  & clear all named variables \\
 \cmd{CLMall}  & clear all user menus \\
-\cmd{CL$\Sigma$} & clear the statistics matrix \\
-\cmd{CLFALL}  & clear all flags \\
+\cmd{CL{\Sigma}} & clear the statistics matrix \\
+\cmd{CLFALL}  & clear the global flags 00 to 99 and the lettered flags, and the local flags; the system flags are not changed. Asks for confirmation unless a program is running \\
 \cmd{CLLCD}   & clear LCD (display refresh) \\
+\cmd{CLD}     & in a program, remove a message from the display; the stack is not changed (at the keyboard every key does this) \\
 \cmd{CLMENU}  & clear the current user menu \\
 \cmd{CLRMOD}  & clear modes (long-press \key{EXIT}) \\
 \cmd{CLCVAR}  & clear current variable list \\
@@ -318,7 +339,7 @@ no demo content; \cmd{LOADST} that one when you start a session, then
 \bottomrule
 \end{tabularx}
 
-\section{The \menu{DELETE} menu}
+\section{The \mmenu{DELETE} menu}
 
 \cmd{DELETE} groups the per-item delete verbs (more surgical than
 \cmd{CL\dots all}). Names below are the catalog spellings;
