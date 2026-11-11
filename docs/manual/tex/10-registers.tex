@@ -298,19 +298,24 @@ no demo content; \cmd{LOADST} that one when you start a session, then
 \cmd{LOADST} your everyday state when you are done.
 \end{tip}
 
-The other entries of \gmenu{INFO} concern the calculator itself.
+\section{The \gmenu{INFO} menu}
+
+Menu entries in \gmenu{INFO} concern the calculator itself.
 \cmd{VERS} displays the firmware version, its build date and the
 licence notice in place of the stack; the stack is not changed.
 \pcmd{EXIT} returns to the stack, and any other key acts on it as usual.
+
 \cmd{DISK}, on the f row, displays the DMCP information on the flash
 disk and waits for a key. \cmd{VOL\#} returns the beeper volume,
 an integer from 0 to 11, which \mcmd{VOL{\uparrow}} and \mcmd{VOL{\downarrow}} in
 \mmenu{AUDIO} (\mmenuatg{I/O}{F6}) change. \cmd{DISK} and \cmd{VOL\#} work on the calculator
 only. On the g row, \cmd{MENU\#} returns the name of the menu that is
 open as a string, its catalog name; from page~2 on, a line break and
-the page number follow. \cmd{KTYP} takes a key code, as \cmd{KEY?}
-stores it, from the register you name and returns the type of that
-key: 0 to 9 for the digit keys, 10 for \key{.}, \key{CHS} and
+the page number follow. 
+
+\cmd{KTYP} takes a key code, as \cmd{KEY?}
+stores it, from the register stated and returns the key type:
+0 to 9 for the digit keys, 10 for \key{.}, \key{CHS} and
 \key{EEX}, 11 for a shift key, 12 for the other keys and 13 for
 \key{F1} to \key{F6}. Any other code is out of range.
 

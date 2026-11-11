@@ -9,17 +9,18 @@ window/zoom controls.
 
 \section{Plotting from data: \cmd{PLSTAT}}
 
-With at least three points in the \cmd{STATS} matrix, \cmd{PLSTAT}
+With at least two points in the \cmd{STATS} matrix, \cmd{PLSTAT}
+plots the $Y$-column against the $X$-column on the customary axis.
+
+With the \cmd{2LINE} toggle (changing \cbflag[?]{PL2lin}, \clear\ by default), \cmd{PLSTAT}
+plots both the $X$ and $Y$-columns against an implicit point count.
+
+\subsection{The \cmd{ASSESS} cycle}
+
+With at least three points in the \cmd{STATS} matrix, \cmd{ASSESS}
 plots them along with the chosen regression line. The \mmenu{MODEL}
 sub-menu of \mmenu{REGR} (\autoref{ch:stats}) controls which
 families are tried; whichever has the highest correlation is plotted.
-
-\cmd{2LINE} toggles \cbflag[?]{PL2lin}. \clear\ (default), \cmd{PLSTAT}
-plots the $X$-column against an implicit point count: one series.
-Set, it takes the matrix as $X,Y$ pairs and plots two interleaved
-series from the same data instead.
-
-\subsection{The \cmd{ASSESS} cycle}
 
 When several families are competitive, \cmd{ASSESS} cycles through
 them, redrawing each candidate's line on top of the points. The
