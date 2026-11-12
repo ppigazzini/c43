@@ -380,7 +380,7 @@ bridge that converts to and from a decimal register.
 \texttt{float} is the 32-bit IEEE-754 single-precision type: a 24-bit
 significand, about seven significant decimal digits, and a smallest normal
 magnitude near $10^{-38}$. Plot-range work is done in the decimal types, which
-reach magnitudes far smaller than that floor.
+reach magnitudes that far exceed this range.
 
 It is used in three off-route places:
 \begin{itemize}[leftmargin=*,nosep]
@@ -389,6 +389,9 @@ It is used in three off-route places:
 \item a block-sizing fraction in the memory allocator (\texttt{memory.c});
 \item the single-precision preview of a fitted curve in \texttt{curveFitting.c}.
 \end{itemize}
+
+The processor used in the calculator has native support for the \texttt{float}
+type. This makes it the fastest available floating point type.
 
 The only C library functions called on it are \texttt{expf}, \texttt{logf} and
 \texttt{sqrtf}.
@@ -406,6 +409,11 @@ It is used in three off-route places:
 \item the conversion bridge between a C \texttt{double} and a
       \texttt{real34\_t} in \texttt{registerValueConversions.c}.
 \end{itemize}
+
+The processor used in the calculator does not have native support for the
+\texttt{double} type. All operations are performed in software. This means
+operations are significantly slower than for the \texttt{float} type but
+faster than decimal floating point types.
 
 The only C library function called on it directly is \texttt{fabs}; the rest is
 casts to and from \texttt{float}.
