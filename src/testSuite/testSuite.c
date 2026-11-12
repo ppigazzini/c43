@@ -29,7 +29,10 @@ extern const int16_t menu_REGIST[];
 extern const softmenu_t softmenu[];
 const char *_ioFileNameFromFilePath(ioFilePath_t path); // the suite's own HAL (hal/io.c); no public header declares it
 static uint32_t parseComplexLiteral(char *r, char *real, char *imag, char *angMod, bool_t *polarLiteral); // the In: and Out: Cplx literal, rectangular or polar
-char line[100000], lastInParameters[10000], fileName[1000], *filePath, filePathName[2000], registerExpectedAndValue[2400], realString[2400];
+#define UTF8_STRING_LENGTH   (MAX_STRING_BYTE_LENGTH * 3 / 2 + 1) // a string register as UTF-8: an internal two-byte glyph takes up to three bytes
+#define REGISTER_TEXT_LENGTH 3040                                 // printRegisterToString: the 3000-byte long integer text behind its prefix, the longest of the types
+#define EXPECTED_TEXT_LENGTH (REGISTER_TEXT_LENGTH + 4006 + 100)  // expectedAndShouldBeValueForElement: its prefixes, a 4006-byte expected element and the register text
+char line[100000], lastInParameters[10000], fileName[1000], *filePath, filePathName[2000], registerExpectedAndValue[EXPECTED_TEXT_LENGTH], realString[2400];
 char testCaseName[1000], testCasePrefix[1000], testCaseSuffix[1000];
 int32_t lineNumber, numTestsFile, numTestsTotal, successfulTests, failedTests;
 int32_t functionIndex, funcType, correctSignificantDigits;
@@ -803,8 +806,8 @@ const funcTest_t funcTestNoParam[] = {
 
 
 
-void printRegisterToString(calcRegister_t regist, char *registerContent) {
-  char str[1000];
+void printRegisterToString(calcRegister_t regist, char *registerContent) { // registerContent takes REGISTER_TEXT_LENGTH bytes
+  char str[UTF8_STRING_LENGTH];
 
   if(getRegisterDataType(regist) == dtReal34) {
     real34ToString(REGISTER_REAL34_DATA(regist), str);
@@ -5989,7 +5992,7 @@ void wrongRegisterMatrixSize(calcRegister_t regist, char letter, int expectedRow
 
 
 void expectedAndShouldBeValueForElement(calcRegister_t regist, char letter, int row, int col, char *expectedValue, char *expectedAndValue) {
-  char str[300];
+  char str[REGISTER_TEXT_LENGTH];
 
   if(letter == 0) {
     sprintf(expectedAndValue, "\nRegister %d value should be ", regist);
@@ -7084,7 +7087,7 @@ var2:
 
       char *expected, *is;
       if(stringByteLength(r + 1) != stringByteLength(REGISTER_STRING_DATA(regist))) {
-        char stringUtf8[1200];
+        char stringUtf8[UTF8_STRING_LENGTH];
         stringToUtf8(REGISTER_STRING_DATA(regist), (uint8_t *)stringUtf8);
         printf("\nThe 2 strings are not of the same size.\nRegister string: %s\n", stringUtf8);
         for(i=0, is=REGISTER_STRING_DATA(regist); i<=stringByteLength(REGISTER_STRING_DATA(regist)); i++, is++) {
