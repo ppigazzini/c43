@@ -354,12 +354,12 @@ The conversion verbs are summarised in Table~\ref{tab:time-conv}.
 \textbf{Cmd} & \textbf{Where} & \textbf{Effect} \\
 \midrule
 \gcmd{.ms}      & alpha shortcut & In NIM, parses the input as HMS and stores as a time tag. \\
-\cmds{H.MS{\rightarrow}T}{H.MS\rightarrow\TT} & catalog & Converts an HMS-encoded real to a time tag. \\
+\cmds{H.MS{\rightarrow}T}{H.MS\rightarrow\TT} & catalog & Converts an \emph{HMS-encoded} real to a time tag. \\
 \cmd{.ms}       & on a closed real & \emph{Decimal hour} {\to} time tag. So \texttt{8.5} \cmd{.ms} gives \texttt{8:30:00} (eight and a half hours). \\
-\cmd{.ms\supc{-1}} & in \gmenu{CLK} menu & The inverse: converts an HMS-encoded number to decimal hours. \\
+\cmd{.ms\supc{-1}} & in \gmenu{CLK} menu & The inverse: converts a time-tagged value to an \emph{HMS-encoded} real. \\
 \gcmd{.d} & on a time tag & Strips the tag and returns the decimal-hour value. \\
-\cmd{HR{\rightarrow}} & \lmenu{Misc:} & legacy HP-41 form, decimal {\to} HMS-encoded. \\
-\cmd{HMS{\rightarrow}} & \lmenu{Misc:} & legacy HP-41 form, HMS-encoded {\to} decimal. \\
+\cmd{HR{\rightarrow}} & \lmenu{Misc:} & legacy HP-41 form, decimal {\to} \emph{HMS-encoded}. \\
+\cmd{HMS{\rightarrow}} & \lmenu{Misc:} & legacy HP-41 form, \emph{HMS-encoded} {\to} decimal. \\
 \bottomrule
 \end{tabular}
 \end{table}

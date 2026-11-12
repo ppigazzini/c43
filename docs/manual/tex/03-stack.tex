@@ -496,13 +496,13 @@ the value of \X\ is written into the chosen slot. The
 \mmenu{MULTSTK} menu, at \mmenuatg{STK}{F6}, collects further verbs: \mcmd{nSWAP}, \mcmd{nDUP},
 \mcmd{nDROP} and so on.
 
-To browse the entire register file (stack, lettered, and numbered),
+To browse all registers, including the stack and the lettered and numbered registers,
 press \gcmd{REGS}. Inside \cmd{REGS}, \key{.}
 toggles between register and variable view, \key{R/S} toggles between
-contents and storage view, and \key{\uparrow} and \key{\downarrow} move
+contents and storage view, and \key{\uparrow} and \key{\downarrow} jump
 ten lines at a time. A two-digit number, or \fkey{} and a letter key,
-jumps to that register and puts it on the bottom line, and \key{RCL}
-recalls the register on the bottom line to \X.
+jumps to that register and puts it on the lowest line, and \key{RCL}
+recalls the register shown on the lowest line to \X.
 
 \subsection{Save and restore the entire stack as a unit}
 
