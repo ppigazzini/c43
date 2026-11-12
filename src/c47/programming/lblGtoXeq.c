@@ -987,6 +987,9 @@ void runProgram(bool_t singleStep, uint16_t menuLabel) {
     screenUpdatingMode = SCRUPD_AUTO;
     screenUpdatingMode |= SCRUPD_SKIP_STATUSBAR_ONE_TIME;
     showHideHourGlass();               // paints the P; a set SCRUPD_MANUAL_STATUSBAR makes it return unpainted, so it must follow the screenUpdatingMode writes above
+    if(!nestedEngine && !singleStep) {
+      lcd_refresh();                   // a run that draws nothing pushes only the status bar until it stops, so the rows the R/S or XEQ release marked go out
+    }
   }
 
   if(menuLabel != INVALID_VARIABLE) {
