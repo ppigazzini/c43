@@ -215,9 +215,20 @@ def _sort(name: str) -> str:
 # works there and stops the run anywhere else, the index included. Read
 # from the style, so the list follows it.
 _STYLE = Path(__file__).resolve().parents[2] / "styles" / "c47glyphs.sty"
+_UNICODE_CHARS = dict(zip(
+    re.findall(r"\\unicodechar\{(\\[A-Za-z]+)\}\{.\}", _STYLE.read_text(encoding="utf-8")),
+    re.findall(r"\\unicodechar\{\\[A-Za-z]+\}\{(.)\}", _STYLE.read_text(encoding="utf-8"))
+)) if _STYLE.exists() else dict()
 _ENV_ONLY = set(re.findall(r"\\unicodechar\{\\([A-Za-z]+)\}",
                            _STYLE.read_text(encoding="utf-8"))) if _STYLE.exists() else set()
 
+def _replace_unicodechars(spelling: str) -> str:
+    """Replaces occurences of the unicodechar strings outside math with their value"""
+    parts = spelling.split("$") # odd parts are between $
+    for i in range(0, len(parts), 2):
+        for unicodechar, value in _UNICODE_CHARS.items():
+            parts[i] = parts[i].replace(f"{{{unicodechar}}}", value).replace(unicodechar, value)
+    return "$".join(parts)
 
 def _fits_index(spelling: str) -> bool:
     """False when the spelling uses one of _ENV_ONLY outside $...$."""
@@ -354,12 +365,12 @@ def main(argv: list[str] | None = None) -> int:
         # A spelling that only works inside the Tutorial's environment
         # cannot name the entry: the index is set outside it.
         bare = sorted(((c, k) for k, c in keys.items()
-                       if names[k] == (entry, False) and _fits_index(shown[k])), reverse=True)
-        text = shown[bare[0][1]] if bare else _tex_text(entry)
+                       if names[k] == (entry, False)), reverse=True)
+        text = _replace_unicodechars(shown[bare[0][1]] if bare else _tex_text(entry))
         if paired:
             soft_bare = sorted(((c, k) for k, c in keys.items()
-                                if names[k] == (soft, False) and _fits_index(shown[k])), reverse=True)
-            soft_text = shown[soft_bare[0][1]] if soft_bare else _tex_text(soft)
+                                if names[k] == (soft, False)), reverse=True)
+            soft_text = _replace_unicodechars(shown[soft_bare[0][1]] if soft_bare else _tex_text(soft))
             text = f"{text} ({soft_text})"
             counts["pairs"] += 1
         else:
