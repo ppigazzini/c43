@@ -538,7 +538,7 @@
 % actually press. They are different things and the header has to say
 % so -- with numbering off there is no step, only input, and a column
 % headed `step` over a list of keystrokes is simply wrong.
-\newlength{\rpnnumwd}\setlength{\rpnnumwd}{2.6em}
+\newlength{\rpnnumwd}\setlength{\rpnnumwd}{2em}
 % Column gaps are lengths, not literals, because the four- and
 % eight-register forms want different ones. Four registers has room to
 % breathe and should use it -- a trace is read across, and cramped
@@ -629,16 +629,20 @@
 % runs past the margin, whatever the gaps and the registers cost.
 % \leavevmode first: the colour would otherwise open the cell between
 % lines and push the note a line below its row.
-\newcolumntype{C}{>{\raggedright\arraybackslash\leavevmode\rpnfont\color{soft}\BeginAccSupp{ActualText={}}}X<{\EndAccSupp{}}}
+\newcolumntype{C}{>{\raggedright\arraybackslash\leavevmode\rpnfont\footnotesize\color{soft}\BeginAccSupp{ActualText={}}}X<{\EndAccSupp{}}}
 % Options are comma-separated keys, tested with \in@ so order does not
 % matter: `num` numbers the steps, `dense` drops a size and tightens
-% the gaps.
+% the register gaps. A trace is set in \small, a dense one in
+% \footnotesize, and the notes in \footnotesize either way: they are
+% the column most likely to wrap. The step column and the gap before
+% the semicolon are as narrow in both, 2em each, since "01" and the
+% input need no more.
 %
 % Density is a property of how much a row carries, not of how many
 % registers it shows. A trace whose input cells are whole
 % sub-expressions needs it at four registers just as the eight-register
 % form needs it always. Measured on the Mach trace in \autoref{sec:mach}:
-% its widest row runs past the paper edge at body size and fits inside
+% its widest row runs past the paper edge in \small and fits inside
 % the text block dense. Four registers with short rows -- HORNER, the
 % tutorial's two -- must NOT be dense: a trace is read across, and
 % cramped columns make the eye lose the row.
@@ -656,9 +660,9 @@
     \setlength{\rpnnotewd}{2em}%
     \def\rpntracesize{\footnotesize}%
   \else
-    \setlength{\rpnsepwd}{3.5em}\setlength{\rpngapwd}{2.5em}%
+    \setlength{\rpnsepwd}{2em}\setlength{\rpngapwd}{2.5em}%
     \setlength{\rpnnotewd}{3em}%
-    \def\rpntracesize{}%
+    \def\rpntracesize{\small}%
   \fi
   \par\vspace{0.7\baselineskip}\rpntracesize
   \settowidth{\rpnregwd}{\rpnfont 0.000000}%
