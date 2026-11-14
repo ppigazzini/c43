@@ -174,7 +174,7 @@
 % does this; c47appnote.sty's \key is fragile, which no note has tripped
 % over only because none of them puts a cap in a heading.
 %
-% All eight are \providecommand and deferred to \AtBeginDocument, so
+% All of them are \providecommand and deferred to \AtBeginDocument, so
 % load order is a non-question and no existing document changes.
 % ---------------------------------------------------------------------
 \newcommand{\cname@shift}[3]{%
@@ -195,6 +195,8 @@
   \providecommand{\rmenu}[1]{\texttt{[#1]}}%
   \providecommand{\frmenu}[1]{\cname@shift{f}{\rmenu}{#1}}%
   \providecommand{\grmenu}[1]{\cname@shift{g}{\rmenu}{#1}}%
+  \providecommand{\fmenukey}[1]{\fkey{#1}}%
+  \providecommand{\gmenukey}[1]{\gkey{#1}}%
 }
 
 % ---------------------------------------------------------------------
@@ -429,14 +431,17 @@
 % share.
 \newcommand{\mfam}[1]{\cnameindexfamily{#1}\mkey{#1}}
 
-% a menu, shown as the key that opens it
-\newcommand{\fmenu}[1]{\cnameindexmenuname{#1}\fkey{#1}}
-\newcommand{\fmenui}[2]{\cnameindexmenuname{#1}\fkey{#2}}
-\newcommand{\fmenus}[2]{\cnameindexmenuname{#1@#2}\fkey{#2}}
+% a menu, shown as the key that opens it. The look is \fmenukey and
+% \gmenukey, so a design layer can set a menu apart from a key: the
+% manual's compact style names the menu alone, [DISP], without the
+% shift that opens it. Without a design layer they are \fkey and \gkey.
+\newcommand{\fmenu}[1]{\cnameindexmenuname{#1}\fmenukey{#1}}
+\newcommand{\fmenui}[2]{\cnameindexmenuname{#1}\fmenukey{#2}}
+\newcommand{\fmenus}[2]{\cnameindexmenuname{#1@#2}\fmenukey{#2}}
 
-\newcommand{\gmenu}[1]{\cnameindexmenuname{#1}\gkey{#1}}
-\newcommand{\gmenui}[2]{\cnameindexmenuname{#1}\gkey{#2}}
-\newcommand{\gmenus}[2]{\cnameindexmenuname{#1@#2}\gkey{#2}}
+\newcommand{\gmenu}[1]{\cnameindexmenuname{#1}\gmenukey{#1}}
+\newcommand{\gmenui}[2]{\cnameindexmenuname{#1}\gmenukey{#2}}
+\newcommand{\gmenus}[2]{\cnameindexmenuname{#1@#2}\gmenukey{#2}}
 
 % a menu in a list: indexed as a menu, set without the brackets
 \newcommand{\lmenu}[1]{\cnameindexmenuname{#1}\texttt{#1}}

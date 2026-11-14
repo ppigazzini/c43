@@ -876,11 +876,12 @@ Manual typeset \BuildDate.
 % The table of contents names a menu in plain text, "the [INFO] menu",
 % without the shift key that opens it and in the face of the line: it is
 % there to find a section, not to teach where a menu sits (Jaco on c43
-% !2046). The headings in the text keep their keys and softkeys; the
-% macros are redefined only here, so the bookmarks are not touched.
+% !2046). It is set under \keystyle{text}, so \fmenu and \gmenu already
+% leave the shift out; only the face changes here. The headings in the
+% text keep their keys and softkeys, and the bookmarks are not touched.
 \begingroup
-  \renewcommand{\gkey}[1]{[#1]}%
-  \renewcommand{\fkey}[1]{[#1]}%
+  \renewcommand{\fmenukey}[1]{[#1]}%
+  \renewcommand{\gmenukey}[1]{[#1]}%
   \renewcommand{\rmenu}[1]{[#1]}%
   \renewcommand{\key}[1]{\texttt{\cnsetname{#1}}}%
   \tableofcontents

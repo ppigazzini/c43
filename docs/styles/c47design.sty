@@ -539,6 +539,10 @@
   \DeclareRobustCommand{\rmenu}[1]{\texttt{[##1]}}%
   \DeclareRobustCommand{\frmenu}[1]{\textcolor{fcol!80!black}{\textsf{\textbf{f}}}\,\rmenu{##1}}%
   \DeclareRobustCommand{\grmenu}[1]{\textcolor{gcol}{\textsf{\textbf{g}}}\,\rmenu{##1}}%
+  % a menu by name alone, as \menu writes it: the compact style teaches
+  % no keystrokes, so the shift that opens the menu is left out
+  \DeclareRobustCommand{\fmenukey}[1]{\texttt{[##1]}}%
+  \DeclareRobustCommand{\gmenukey}[1]{\texttt{[##1]}}%
   \DeclareRobustCommand{\lkey}[1]{\key{##1}\cdesign@long}}
 
 % Each drawn form is wrapped in \texorpdfstring: a keycap is a
@@ -559,6 +563,8 @@
   \DeclareRobustCommand{\rmenu}[1]{\texorpdfstring{\cdesign@rcap{##1}}{##1}}%
   \DeclareRobustCommand{\frmenu}[1]{\texorpdfstring{\cdesign@rshifted{fcol}{f}{##1}}{f ##1}}%
   \DeclareRobustCommand{\grmenu}[1]{\texorpdfstring{\cdesign@rshifted{gcol}{g}{##1}}{g ##1}}%
+  \DeclareRobustCommand{\fmenukey}[1]{\fkey{##1}}%
+  \DeclareRobustCommand{\gmenukey}[1]{\gkey{##1}}%
   \DeclareRobustCommand{\lkey}[1]{\texorpdfstring{\cdesign@cap{keyink}{##1}\cdesign@long}{##1 long}}}
 
 % Declare them so \renewcommand above always has something to replace,
@@ -576,6 +582,8 @@
 \newcommand{\fmkey}[1]{}
 \newcommand{\gmkey}[1]{}
 \newcommand{\lkey}[1]{}
+\newcommand{\fmenukey}[1]{}
+\newcommand{\gmenukey}[1]{}
 \keystyle{text}
 
 % \mvia{<how the menu is opened>}{<which soft key>} -- the access note

@@ -86,7 +86,7 @@ How things *look* is the next section.
 | `\fcmd{X}`, `\gcmd{X}`, `\pcmd{X}` | a command drawn as the f-shifted, g-shifted or primary key that runs it | keycap | `X` |
 | `\menu{NAME}` | a menu named in prose | `[NAME]` | `NAME (menu)` |
 | `\mmenu{NAME}` | a menu on a softkey | reverse-video cap | `NAME (menu)` |
-| `\fmenu{NAME}`, `\gmenu{NAME}` | a menu drawn as the shifted key that opens it | keycap | `NAME (menu)` |
+| `\fmenu{NAME}`, `\gmenu{NAME}` | a menu drawn as the shifted key that opens it; in the reference part (`\keystyle{text}`) the menu name alone, `[NAME]`, as `\menu` | keycap | `NAME (menu)` |
 | `\lmenu{NAME}` | a menu in a list or a table | `NAME` in mono | `NAME (menu)` |
 | `\menuat{NAME}{SLOT}` | a menu, and a softkey *within* it | `[NAME] SLOT` | `NAME (menu)` |
 | `\flag{X}` | a flag name | `X` in mono | no |
@@ -175,8 +175,8 @@ A section title needs nothing extra. `C47_R47_calc.tex` tells `hyperref`
 what each naming macro means in a PDF bookmark, so `\section{... \cmd{SHOW}}`
 gives the bookmark "... SHOW" on its own. `\texorpdfstring` at the call
 site is not needed. In the table of contents a menu shows as plain text,
-"The [INFO] menu", without the key that opens it; the heading in the
-text keeps `\gmenu{INFO}` as written.
+"The [INFO] menu", without the key that opens it, as in the reference
+part. The heading in the text keeps `\gmenu{INFO}` as written.
 
 #### Which font a calculator character gets
 
