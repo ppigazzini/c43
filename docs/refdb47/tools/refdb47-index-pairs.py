@@ -115,6 +115,17 @@ def fam_keys(tex: Path) -> list[str]:
     return [b[0] for m in _FAM_RE.finditer(text) if (b := _braced(text, m.end() - 1))]
 
 
+# \\mfamown{RPER.}: this family member keeps its own entry.
+_OWN_RE = re.compile(r"\\mfamown\{")
+
+
+def own_keys(tex: Path) -> list[str]:
+    """The argument of every \\mfamown in one file, comments skipped."""
+    lines = tex.read_text(encoding="utf-8").splitlines()
+    text = "\n".join(ln[:_check.comment_from(ln)] for ln in lines)
+    return [b[0] for m in _OWN_RE.finditer(text) if (b := _braced(text, m.end() - 1))]
+
+
 # The menu macros, which index "<name> (menu)" through \\cnameindexmenuname
 # and \\cnameindexmenumenu; the i forms name the key first, the s forms
 # give "sort@text".
@@ -350,9 +361,11 @@ def main(argv: list[str] | None = None) -> int:
               if len(owners) > 1 and label not in catalog and label not in spellings}
     shared = {label: targets for label, targets in shared.items() if targets}
 
-    # A label written \\mfam{PER.} stands for its whole family. The members
-    # come from refdb47, all of them, not only the ones the text names: the
-    # page is filed under each, so each needs its entry and its anchor.
+    # A label written \\mfam{PER.} stands for its whole family. The family
+    # has one index line, the label with its members after it, and every page
+    # goes there: an \\mfam and a member the text names alike. A member is
+    # listed only as a "see" line, unless \\mfamown{RPER.} gives it an
+    # entry with its own pages. The members come from refdb47, all of them.
     families: dict[str, set[str]] = collections.defaultdict(set)
     for tex in args.tex:
         for key in fam_keys(Path(tex)):
@@ -360,6 +373,14 @@ def main(argv: list[str] | None = None) -> int:
             if got and len(label_owners.get(got[0], ())) > 1 and got[0] not in catalog:
                 families[got[0]].add(key)
     family_of = {m: label for label in families for m in label_owners[label]}
+    own: set[str] = set()
+    for tex in args.tex:
+        for key in own_keys(Path(tex)):
+            got = command(key)
+            if got and got[0] in family_of:
+                own.add(got[0])
+            else:
+                print(f"WARN  \\mfamown{{{key}}}: not a member of a family written \\mfam")
     for label in families:
         shared.pop(label, None)
     force = {t for targets in shared.values() for t in targets} | set(family_of)
@@ -367,6 +388,13 @@ def main(argv: list[str] | None = None) -> int:
     lines, counts = [], collections.Counter()
     for entry in sorted(spellings):
         keys = spellings[entry]
+        # A family member without its own entry files its pages on the
+        # family's line.
+        if entry in family_of and entry not in own:
+            label = family_of[entry]
+            for key in sorted(keys):
+                lines.append(f"\\cnameindexpair{{{key}}}{{{_sort_key(label)}}}{{{_id(label)}}}")
+            continue
         soft = soft_of.get(entry)
         # Paired when the text names the softkey label: bare (\\cmd{ASN}) or as
         # the printed part of an i form (\\mcmdi{S.UK}{UK}).
@@ -400,8 +428,9 @@ def main(argv: list[str] | None = None) -> int:
             counts["pairs"] += 1
         else:
             counts["other"] += 1
-        if entry in family_of and not paired:
-            text = f"{text} ({_replace_unicodechars(_tex_text(family_of[entry]))})"
+        # A member with its own entry names its family's label after it, as
+        # a link to the family's line: "RPER. (PER.)".
+        family = family_of.get(entry) if not paired else None
         # The sort key: the one the author gave with an s form,
         # \\cmds{i\\,C}{i\\,\\CC}, else the name with its letters (_sort_key).
         # Either way as plain text, never TeX code: a macro in a sort key
@@ -417,30 +446,32 @@ def main(argv: list[str] | None = None) -> int:
             sort = _sort_key(entry)
         ident = _id(entry)
         lines.append(f"% {entry}")
-        lines.append(f"\\cnameindexentry{{{ident}}}{{{text}}}")
+        if family:
+            label_text = _replace_unicodechars(_tex_text(family))
+            lines.append(f"\\cnameindexownentry{{{ident}}}{{{text}}}{{{_id(family)}}}{{{label_text}}}")
+        else:
+            lines.append(f"\\cnameindexentry{{{ident}}}{{{text}}}")
         for key in sorted(keys):
             lines.append(f"\\cnameindexpair{{{key}}}{{{sort}}}{{{ident}}}")
         if paired:
             lines.append(f"\\cnameindexsee{{{_sort_key(soft)}}}{{{soft_text}}}{{{ident}}}")
 
-    # Family members the text never names: an entry, so the label's pages
-    # and its "see also" have somewhere to go.
-    for member in sorted(set(family_of) - set(spellings)):
-        lines.append(f"% {member}")
-        lines.append(f"\\cnameindexentry{{{_id(member)}}}"
-                     f"{{{_tex_text(member)} ({_tex_text(family_of[member])})}}")
-        counts["members"] += 1
     for label in sorted(families):
         members = sorted(label_owners[label])
-        writes = (f"\\cnameindexlabel{{{_sort_key(label)}}}{{{_tex_text(label)}}}"
-                  + "".join(f"\\cnameindexpaired{{{_sort_key(m)}}}{{{_id(m)}}}" for m in members))
+        ident = _id(label)
         lines.append(f"% {label} = {', '.join(members)}")
-        for m in members:
-            lines.append(f"\\cnameindexfamname{{{_id(m)}}}{{{_tex_text(m)}}}")
+        lines.append(f"\\cnameindexentry{{{ident}}}{{{_tex_text(label)} "
+                     f"({', '.join(_tex_text(m) for m in members)})}}")
+        lines.append(f"\\cnameindexfamname{{{ident}}}{{{_tex_text(label)}}}")
         for key in sorted(families[label]):
-            lines.append(f"\\cnameindexfamdef{{{key}}}{{{writes}}}")
-        lines.append(f"\\cnameindexseealso{{{_sort_key(label)}}}{{{_tex_text(label)}}}"
-                     f"{{{','.join(_id(m) for m in members)}}}")
+            lines.append(f"\\cnameindexpair{{{key}}}{{{_sort_key(label)}}}{{{ident}}}")
+        for m in members:
+            if m in own and m in spellings:
+                continue
+            if m in own:
+                print(f"WARN  \\mfamown{{{m}}}: the text never names it, so it keeps a see line")
+            lines.append(f"\\cnameindexseefam{{{_sort_key(m)}}}{{{_tex_text(m)}}}{{{ident}}}")
+            counts["members"] += 1
         counts["families"] += 1
 
     for label in sorted(shared):
@@ -471,7 +502,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"WROTE  {args.out}: {counts['pairs'] + counts['other']} entries, "
           f"{counts['pairs']} of them name pairs, "
           f"{counts['shared']} shared labels with a see line, "
-          f"{counts['families']} families ({counts['members']} members named nowhere else), "
+          f"{counts['families']} families ({counts['members']} members as see lines), "
           f"{counts['menus']} menu sort keys")
     return 0
 

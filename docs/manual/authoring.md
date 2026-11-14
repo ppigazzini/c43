@@ -82,7 +82,7 @@ How things *look* is the next section.
 |---|---|---|---|
 | `\cmd{X}` | catalog / PEM / program name | `X` in mono | `X` |
 | `\mcmd{X}` | a command on a softkey, by its softkey label | softkey cap | `X` |
-| `\mfam{X}` | a softkey label that stands for the whole family sharing it (`PER.` for IPER., FPER., RPER.) | softkey cap | `X` and every member |
+| `\mfam{X}` | a softkey label that stands for the whole family sharing it (`PER.` for IPER., FPER., RPER.) | softkey cap | `X (members)` |
 | `\fcmd{X}`, `\gcmd{X}`, `\pcmd{X}` | a command drawn as the f-shifted, g-shifted or primary key that runs it | keycap | `X` |
 | `\menu{NAME}` | a menu named in prose | `[NAME]` | `NAME (menu)` |
 | `\mmenu{NAME}` | a menu on a softkey | reverse-video cap | `NAME (menu)` |
@@ -127,12 +127,15 @@ Which form, by where the name appears:
   integer part, the fraction and the radix. Where the text means one of
   them, it names that one, `\mcmdi{RPER.}{PER.}` for the radix. Where it
   means the label as such, a table of what each separator looks like,
-  `\mfam{PER.}`: the page is filed under `PER.` and under every member,
-  and the index lists `IPER. (PER.)` and the others, with
-  "PER., see also FPER., IPER., RPER.". The family comes from refdb47,
-  so a member the text never names still gets its entry. A bare
-  `\mcmd{PER.}` is refused (AMBIGUOUS), and `\mfam` takes only a label
-  several commands share (FAMILY).
+  `\mfam{PER.}`. The family gets one index line, the label with its
+  members, "PER. (FPER., IPER., RPER.)", and every page goes there, a
+  member's included; each member is listed as "IPER., see PER.", so the
+  name the program editor shows can still be looked up. Where the text
+  is about one member as a command of its own, `\mfamown{RPER.}` near
+  it gives that member an entry with its own pages, "RPER. (PER.)",
+  the label a link to the family's line (ch. 17 does this). The family comes from refdb47. A bare `\mcmd{PER.}`
+  is refused (AMBIGUOUS), and `\mfam` takes only a label several
+  commands share (FAMILY).
 * **Placeholders.** `NAME` or `MENU` in a convention list switch the
   index hook off locally, as section 1.4 does with
   `\renewcommand{\cnameindexmenumenu}[1]{}` inside the label.

@@ -219,40 +219,25 @@
   \AtBeginDocument{\index[commands]{#1@\cnidxname{#2}|cnidxseemany{#3}}}}
 
 % \mfam{PER.} names a softkey label as the whole family that shares it,
-% IPER., FPER. and RPER. Its page is filed under the label and under
-% every member, each member's entry printing the label after it,
-% "IPER. (PER.)"; the label gets a "see also" line naming them all. The
-% table holds the writes per spelling, as \cnameindexpair does, and
-% refdb47 decides who is in the family, so a member the text never names
-% still has its entry and its link target. The "see also" lines are
-% collected and written just before \printindex, the last page the
-% index file sees (imakeidx closes it there), so makeindex files each
-% after its label's own pages.
-\makeatletter
-\renewcommand{\cnameindexfamily}[1]{%
-  \ifcsname cnidxfam@\detokenize{#1}\endcsname
-    \expandafter\@firstoftwo
-  \else
-    \expandafter\@secondoftwo
-  \fi
-  {\csname cnidxfam@\detokenize{#1}\endcsname}%
-  {\index[commands]{#1@\cnidxname{#1}|hyperpage}}}
-\newcommand{\cnidxseealso}[2]{\emph{\alsoname}\def\cnidx@sep{ }%
-  \@for\cnidx@id:=#1\do{\cnidx@sep
-    \hyperlink{cnidx.\cnidx@id}{\csname cnidxfamtext@\cnidx@id\endcsname}%
-    \def\cnidx@sep{, }}}
-\makeatother
-% A member in a "see also" line is named alone, IPER., not IPER. (PER.).
+% IPER., FPER. and RPER. The family has one index line, the label with its
+% members after it, "PER. (FPER., IPER., RPER.)", and every page goes
+% there: an \mfam, and a member named in the text, \mcmdi{RPER.}{PER.}.
+% A member is listed as well, but only as "IPER., see PER.", so the name
+% the program editor shows can still be looked up. \mfamown{RPER.}
+% in a chapter gives that member an entry with its own pages instead,
+% "RPER. (PER.)". refdb47 decides who is in a family; tex/index-pairs.tex
+% holds the result, so \mfam takes the ordinary lookup.
+\renewcommand{\cnameindexfamily}[1]{\cnameindexname{#1}}
+% A member with its own entry, "RPER. (PER.)", the label a link to the
+% family's line.
+\newcommand{\cnameindexownentry}[4]{\expandafter\def\csname cnidxtext@#1\endcsname{%
+  \cnidxname{#2} (\hyperlink{cnidx.#3}{\cnidxname{#4}})}}
+% "see PER.", the label alone, not the whole family line.
 \newcommand{\cnameindexfamname}[2]{%
   \expandafter\def\csname cnidxfamtext@#1\endcsname{\cnidxname{#2}}}
-\newcommand{\cnameindexlabel}[2]{\index[commands]{#1@\cnidxname{#2}|hyperpage}}
-\newcommand{\cnameindexfamdef}[2]{%
-  \expandafter\def\csname cnidxfam@\detokenize{#1}\endcsname{#2}}
-\newcommand{\cnameindexseealsos}{}
-\makeatletter
-\newcommand{\cnameindexseealso}[3]{%
-  \g@addto@macro\cnameindexseealsos{\index[commands]{#1@\cnidxname{#2}|cnidxseealso{#3}}}}
-\makeatother
+\newcommand{\cnidxseefam}[2]{\emph{\seename} \hyperlink{cnidx.#1}{\csname cnidxfamtext@#1\endcsname}}
+\newcommand{\cnameindexseefam}[3]{%
+  \AtBeginDocument{\index[commands]{#1@#2|cnidxseefam{#3}}}}
 
 % A section title is written to the PDF bookmarks as plain text, and
 % hyperref has no way of knowing what a naming macro means, so the raw
@@ -951,7 +936,6 @@ Manual typeset \BuildDate.
 \input{34-appnotes.tex}
 \input{33-resources.tex}
 
-\cnameindexseealsos
 \printindex[commands]
 
 \end{document}

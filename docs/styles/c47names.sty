@@ -222,6 +222,10 @@
 % The fifth, for a softkey label that stands for a whole family of
 % commands, \mfam below. Same shape and the same rule.
 \newcommand{\cnameindexfamily}[1]{}
+% \mfamown{RPER.} prints nothing. It tells the index tools that this
+% member of a family keeps an index entry with its own pages; without it,
+% a member's pages go to its family's line. See \mfam below.
+\newcommand{\mfamown}[1]{}
 
 % ---------------------------------------------------------------------
 % The minus a name carries
