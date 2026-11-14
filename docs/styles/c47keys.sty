@@ -196,6 +196,11 @@
 % keeps a clear gap between one key's g label and the next key's f label. There is page height for
 % it: the drawing still finishes well inside the text block.
 \newcommand{\kbtall}{1.15}
+% Every legend goes through \cnsetname, as a name in the text does: the - of the minus key becomes
+% \cnminus, the real minus U+2212 where the face has one (the manual's key font) and the hyphen where
+% it has none (C47__StandardFont, so the notes keep what they print). Without c47names.sty the legend
+% is set as typed.
+\AtBeginDocument{\providecommand{\cnsetname}[1]{#1}}
 \newlength{\kbw}
 \newlength{\kbxp}
 \newlength{\kbyp}
@@ -205,9 +210,9 @@
   \setlength{\kbw}{#3mm}\setlength{\kbw}{\kbnarrow\kbw}%
   \setlength{\kbxp}{#1mm}\setlength{\kbxp}{\kbnarrow\kbxp}%
   \setlength{\kbyp}{#2mm}\setlength{\kbyp}{\kbtall\kbyp}%
-  \node[kbcell, minimum width=\kbw] at (\kbxp,\kbyp) {#5};%
-  \node[font=\kbfont\fontsize{12.6}{14}\selectfont, text=fcol, anchor=south] at (\kbxp,\kbyp+5.1mm) {#4};%
-  \node[font=\kbfont\fontsize{12.6}{14}\selectfont, text=gcol, anchor=north] at (\kbxp,\kbyp-5.1mm) {#6};}
+  \node[kbcell, minimum width=\kbw] at (\kbxp,\kbyp) {\cnsetname{#5}};%
+  \node[font=\kbfont\fontsize{12.6}{14}\selectfont, text=fcol, anchor=south] at (\kbxp,\kbyp+5.1mm) {\cnsetname{#4}};%
+  \node[font=\kbfont\fontsize{12.6}{14}\selectfont, text=gcol, anchor=north] at (\kbxp,\kbyp-5.1mm) {\cnsetname{#6}};}
 % The optional argument is a legend printed above a shift key that is no f function: the R47 prints
 % HOME and CUST there, the menus a long press opens (RefDB47 keyboard.utf8.tsv, keys 35 and 36). It
 % takes the key ink, not orange.
