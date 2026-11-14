@@ -9,28 +9,28 @@ LBL ‘SIN_EX’ \\
 \rpntab 51 \\
 \rpntab STO R00 \\
 
-\rpntab LBL ‘LOOP1’ \\
-\rpntab\rpntab ; x = ((R00-1)/-25 + 1) * 2π \\
-\rpntab\rpntab RCL R00 \\
-\rpntab\rpntab 1 \\
-\rpntab\rpntab - \\
-\rpntab\rpntab 25 \\
-\rpntab\rpntab CHS \\
-\rpntab\rpntab ÷ \\
-\rpntab\rpntab 1 \\
-\rpntab\rpntab + \\
-\rpntab\rpntab 2 \\
-\rpntab\rpntab 𝜋 \\
-\rpntab\rpntab × \\
-\rpntab\rpntab × \\
+LBL ‘LOOP1’ \\
+\rpntab ; x = ((R00-1)/-25 + 1) * 2π \\
+\rpntab RCL R00 \\
+\rpntab 1 \\
+\rpntab - \\
+\rpntab 25 \\
+\rpntab CHS \\
+\rpntab ÷ \\
+\rpntab 1 \\
+\rpntab + \\
+\rpntab 2 \\
+\rpntab 𝜋 \\
+\rpntab × \\
+\rpntab × \\
 
-\rpntab\rpntab ; Y = sin(x), X = x \\
-\rpntab\rpntab ENTER \\
-\rpntab\rpntab sin(𝑥) \\
-\rpntab\rpntab 𝑥⇄𝑦 \\
+\rpntab ; Y = sin(x), X = x \\
+\rpntab ENTER \\
+\rpntab sin(𝑥) \\
+\rpntab 𝑥⇄𝑦 \\
 
-\rpntab\rpntab ; append (x, sin x) to STATS \\
-\rpntab\rpntab Σ+ \\
-\rpntab\rpntab DSZ R00 \\
-\rpntab\rpntab\rpntab GTO ‘LOOP1’ \\
-\rpntab\rpntab RTN
+\rpntab ; append (x, sin x) to STATS \\
+\rpntab Σ+ \\
+\rpntab DSZ R00 \\
+\rpntab\rpntab GTO ‘LOOP1’ \\
+\rpntab RTN

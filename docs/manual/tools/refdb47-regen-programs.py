@@ -31,9 +31,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lib.rpn_strip import strip_latex  # noqa: E402
 
-# One override. It is round-trip-safe (a .p47 stores the opcode, not
-# the display glyph), which is why the byte-identity check below cannot
-# catch it: rejig accepts both spellings as input for the same op.
+# Two overrides. Both are round-trip-safe (a .p47 stores the opcode, not
+# the name), which is why the byte-identity check below cannot catch
+# them: rejig accepts both spellings as input for the same op.
 #
 #   CPX𝒿 -> CPXⅉ   NOT a bug -- a deliberate divergence we keep.
 #       rejig canonicalises toward standard Unicode as a core design
@@ -49,11 +49,23 @@ from lib.rpn_strip import strip_latex  # noqa: E402
 #       ch. 2, 5 and 26 already print, including the comment line three
 #       rows above this very op in SETT. Permanent: do not delete.
 #
+#   nDROP -> NDROP, nDUP -> NDUP, nSWAP -> NSWAP   the program editor's names.
+#       rejig names these ops by their softkey labels. A listing shows a
+#       program as the calculator's program editor does, and that names
+#       a step by its catalog name: decode.c at 00.109.05.00b2
+#       (4b11ea3e0) copies indexOfItems[op].itemCatalogName, and items.c
+#       has NDROP/nDROP, NDUP/nDUP, NSWAP/nSWAP. Seen with rejig 0.44 in
+#       SwapXY (2026-11-14).
+#
 # Do NOT "fix" tex/programs/ to match rejig -- fix rejig's output here.
 # Re-check this table whenever the rejig version changes.
 REJIG_GLYPH_FIXUPS = {
     # permanent -- rejig canonicalises away from the firmware catalog
     "CPX\U0001d4bf": "CPXⅉ",
+    # the program editor shows the catalog name, not the softkey label
+    "nDROP": "NDROP",
+    "nDUP": "NDUP",
+    "nSWAP": "NSWAP",
 }
 
 
