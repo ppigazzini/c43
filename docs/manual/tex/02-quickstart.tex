@@ -94,7 +94,7 @@ For the \emph{Hewlett-Packard} feel, clear \emph{eRPN}; for the
 matches your habits.
 \end{tip}
 
-\subsection{A second calculation: chained operations}
+\subsection{A second calculation: chained operations}\label{sec:chained}
 
 To get a feel for how the stack stores intermediate results
 automatically, compute
@@ -103,10 +103,14 @@ automatically, compute
   \frac{12 + (6\times 4 - 4)}{8}
 \]
 
-\noindent{\footnotesize\emph{(Left of the \emph{;} is what you
-press; right of it is the stack afterwards: annotation, not
-keystrokes. The notation is introduced properly in
-\autoref{sec:trace-notation}.)}}
+\noindent The calculation is shown as a \emph{stack trace}, read in two
+halves. Left of the \texttt{;} is what you press; right of it, under
+\X, \Y, \Z, \T, is the stack after those keys, and a note may say what
+a value is: annotation, not keystrokes. A blank cell means the
+register is empty, and the columns stop at four, as deep as most work
+goes; the machine holds eight (\autoref{sec:ssize}). Here every row is
+one step, numbered on the left; a longer trace puts several keys in a
+row.
 
 \begin{rpntrace}[num]{evaluate (12 + (6*4 - 4)) / 8, result: \screenNum{4}}
 6      &    &  &  &  & (in NIM) \\

@@ -12,8 +12,6 @@ interacts with stack-lift.
 
 \section{A brief introduction to RPN}\label{sec:rpn-primer}
 
-(For users new to RPN. Veterans can skim to \autoref{sec:ssize}.)
-
 \subsection{Three ways to write an expression}
 
 For \enquote{add 3 and 4} there are three notational positions for the
@@ -67,12 +65,8 @@ them produced not an error but a plausible wrong answer, $0.3256$.
 
 \subsection{The same formula in RPN}\label{sec:trace-notation}
 
-Listings from here on are read in two halves. Left of the \texttt{;} is
-what you press, one row per committed step. Right of it, under \X, \Y,
-\Z, \T, is the stack \emph{after} that step: annotation, not
-keystrokes. A blank cell means the register is empty, and the columns
-stop at four because that is as deep as most work goes; the machine
-holds eight (\autoref{sec:ssize}).
+The trace below reads as the ones in \autoref{sec:chained}, with
+several keys to a row.
 
 Work outwards from the innermost group. The pressure ratio first, since
 nothing else depends on it, then the airspeed term, then the shell:
