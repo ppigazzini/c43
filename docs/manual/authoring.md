@@ -494,8 +494,9 @@ either setting.
 The manual ships **mixed**: drawn caps through the tutorial chapters,
 where a reader is still learning the machine, and `compact` from
 "Part 2" onward, where dense reference tables would be hurt by a box on
-every softkey label and menu. The physical keys stay drawn there, in
-the tutorial's key font (`\keysfont{hard}`): `[CASE UP]` in brackets
+every softkey label and menu. The physical keys stay drawn there, and
+`cdesignfonts` spans both parts, so calculator glyphs and the key font
+are the same throughout: `[CASE UP]` in brackets
 looks like two words, a cap like one key. The table of contents is set in
 `text`. The seam is two lines in `tex/C47_R47_calc.tex`, next to the
 two blocks of `\input{...}` chapter lines. Move them to move the seam,
