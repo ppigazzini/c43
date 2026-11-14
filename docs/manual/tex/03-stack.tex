@@ -10,7 +10,7 @@ things the R47 adds to the classical HP model: an optional 8-level
 stack, and the \enquote{entry RPN} (\cbflag[s]{eRPN}) variant of how \pcmd{ENTER}
 interacts with stack-lift.
 
-\section{A brief introduction to RPN}\label{sec:rpn-primer}
+\section{RPN in more depth}\label{sec:rpn-primer}
 
 \subsection{Three ways to write an expression}
 
@@ -28,77 +28,103 @@ RPN (Reverse Polish Notation) uses postfix: operands come first, the
 operator after. To distinguish two operands typed back-to-back from
 one big number, RPN uses a separator key (\pcmd{ENTER}).
 
+\subsection{A few basic keys}\label{sec:basic-keys}
+
+\begin{description}[style=nextline]
+\item[\pcmd{ENTER}] A separator, not an evaluator. There is no
+\enquote{$=$} on an RPN calculator.
+\item[\pcmd{CHS}] Flips the sign of the value being typed.
+\item[\pcmd{EEX}] Starts the exponent. While you type it, \pcmd{CHS}
+flips the sign of the exponent, before or after its digits:
+\keysIn{6.875 \pcmd{EEX} \pcmd{CHS} 6} and \keysIn{6.875 \pcmd{EEX} 6
+\pcmd{CHS}} both enter $6.875{\times}10^{-6}$.
+\item[\fcmd{LASTx}] Recalls the value last consumed in \X. This is your
+\enquote{oops, I needed that} key.
+\item[\pcmd{x{\swap}y}] Swaps \X\ and \Y\ when an argument order needs
+adjusting.
+\item[\pcmd{R\downarrow}, \gcmd{R\uparrow}] Cycle the stack downward and
+upward.
+\end{description}
+
 \subsection{A formula with real nesting}\label{sec:mach}
 
 The stock demonstration of RPN is the Mach-number formula from page 106
-of the HP-67 \emph{Owner's Handbook}. Given a calibrated airspeed
+of the HP-67 \emph{Owner's Handbook}, set here in the usual textbook
+form rather than the handbook's own. Given a calibrated airspeed
 $V_c$, the speed of sound at sea level $a_0 = 661.5$\,kn, and a
 pressure altitude $h$:
 
 \[
 M=\sqrt{5\left[\left(
    \frac{\bigl(1+0.2\,(V_c/a_0)^2\bigr)^{3.5}-1}
-        {\bigl(1-6.875\times10^{-6}\,h\bigr)^{5.2656}}+1
+        {\bigl(1-6.875{\times}10^{-6}\cdot h\bigr)^{5.2656}}+1
   \right)^{0.286}-1\right]}
 \]
 
 \noindent At $V_c = 350$\,kn and $h = 25\,500$\,ft this comes to
-$M = 0.835\,724\,535$. Nine nested groups, four different exponents,
-and one of them negative.
+$M = 0.835\,724\,535$. Nine nested groups and four different
+exponents.
 
-On an algebraic machine you type it as written, left to right:
+On an algebraic machine with linear input you type it on one line, left
+to right, the fraction as a division in brackets:
 
-\begin{quote}\ttfamily
-$\sqrt{\ }$(5*(((((1+.2*(350/661.5)$\wedge$2)$\wedge$3.5-1)*\\
-(1-6.875E-6*25500)$\wedge$-5.2656)+1)$\wedge$.286-1))
-\end{quote}
+\begin{center}\ttfamily
+$\sqrt{\ }$(5*(((((1+.2*(350/661.5)$\wedge$2)$\wedge$3.5-1)/\\
+(1-6.875E-6*25500)$\wedge$5.2656)+1)$\wedge$.286-1))
+\end{center}
 
-\noindent That is 75 keystrokes and needs no thought about order, a
+\noindent Newer models, in their default textbook display, enter the
+fraction with a fraction key instead, as it is printed.
+
+\noindent The linear line is 74 keystrokes and needs no thought about order, a
 fair point, and one worth conceding before claiming anything for RPN.
-Two things do go wrong with it, though, and neither is about speed. The
-parentheses have to balance, which you cannot check until the machine
-either accepts the line or refuses it. And \texttt{$\wedge$-5.2656} is
-a genuine ambiguity: a negative exponent directly after an operator is
-rejected outright by some parsers and mis-associated by others. Both
-failures have happened to readers of this formula in public, and one of
-them produced not an error but a plausible wrong answer, $0.3256$.
+What can go wrong with it is not about speed: the parentheses have to
+balance, which you cannot check until the machine either accepts the
+line or refuses it.
 
 \subsection{The same formula in RPN}\label{sec:trace-notation}
 
-The trace below reads as the ones in \autoref{sec:chained}, with
-several keys to a row.
+The trace below is read as the ones in \autoref{sec:chained}, with
+several keys to a row. It starts from a clear stack: a long press on
+\key{\leftarrow} runs \cmd{CLSTK} before the first key.
 
 Work outwards from the innermost group. The pressure ratio first, since
 nothing else depends on it, then the airspeed term, then the shell:
 
-\begin{rpntrace}[dense]{Mach at 350 kn CAS, 25500 ft, result: 0.8357}
-CLSTK                                      &          &          &  &  \\
-1 ENTER .000006875 ENTER 25500 × -         & 0.824688 &          &  &  \\
-5.2656 CHS 𝑦ˣ                              & 2.759221 &          &  &  \\
-350 ENTER 661.5 ÷ 2 𝑦ˣ .2 × 1 + 3.5 𝑦ˣ 1 - & 0.210065 & 2.759221 &  &  \\
-×                                          & 0.579615 &          &  &  \\
-1 + .286 𝑦ˣ 1 - 5 × √𝑥                     & 0.835725 &          &  &
+\begin{rpntrace}[dense]{Mach number: $V_c = 350$ kn, $a_0 = 661.5$ kn, $h = 25500$ ft, result $M$: \screenNum{0.835725} (SIG 5, TRL0 clear)}
+1 ENTER 6.875 EEX CHS 6                  & 6.875×⑽\supc{-6} & 1 &   &  & \\
+ENTER 25500 ×                            & 0.175313  & 1        &          &  & $6.875{\times}10^{-6}\cdot h$ \\
+-                                        & 0.824688 &          &          &  & $(1-6.875{\times}10^{-6}\cdot h)$ \\
+5.2656 CHS 𝑦ˣ                            & 2.75922  &          &          &  & $(\ldots)^{-5.2656}$ \\
+350 ENTER 661.5                          & 661.5    & 350      & 2.75922  &  & \\
+÷                                        & 0.529101 & 2.75922  &          &  & $V_c/a_0$ \\
+2 𝑦ˣ .2 × 1 +                            & 1.05599  & 2.75922  &          &  & $(1+0.2\,(V_c/a_0)^2)$ \\
+3.5 𝑦ˣ 1 -                               & 0.210065 & 2.75922  &          &  & $(\ldots)^{3.5}-1$ \\
+×                                        & 0.579615 &          &          &  & the fraction \\
+1 + .286 𝑦ˣ                              & 1.13969  &          &          &  & $(\ldots+1)^{0.286}$ \\
+1 -                                      & 0.139687 &          &          &  & $[(\ldots)^{0.286}-1]$ \\
+5 ×                                      & 0.698435 &          &          &  & $5\,[\ldots]=M^2$ \\
+√𝑥                                       & 0.835725 &          &          &  & $M$
 \end{rpntrace}
 
-\noindent No parentheses, and nothing that can be mis-associated: the
-negative exponent is \cmd{CHS} applied to a number already on the
-stack, which is a different act from typing a minus sign. Sixty-six
-keystrokes against the algebraic seventy-five, close enough that
-keystroke count is not the argument.
+\noindent RPN shows every intermediate result, \emph{always}, and in
+plain view: each step leaves its value on the stack, as every row of
+the trace does. No parentheses to balance, and twelve keystrokes fewer:
+sixty-two against the algebraic seventy-four.
 
 \begin{note}
 The best way to work in RPN is to
-\emph{work outwards from the innermost group}. You have to read the
-formula and decide where to start, which an algebraic machine does not
-require. Key it in the obvious left-to-right order instead
-(\keysIn{5 1 .2 350 661.5 \pcmd{÷} 2 \pcmd{yˣ} \pcmd{\times} \pcmd{+}\,\dots}), and it still works,
-but it needs five numbers simultaneously on the stack. It therefore needs the eight-level stack
-which the R47 by default has and would not fit a classical four-level
-HP. When you work from the inside, the above example requires only three.
+\emph{work outwards from the innermost group}, so you read the formula
+first and decide where to start. Keyed in the obvious left-to-right
+order instead
+(\keysIn{5 1 .2 350 661.5 \pcmd{÷} 2 \pcmd{yˣ} \pcmd{\times} \pcmd{+}\,\dots}),
+it still works, but needs five numbers on the stack at once: the R47's
+default eight levels take them, a classical four-level HP would not, nor
+the R47 set to \rbcmd{SSIZE4} (\autoref{sec:ssize}).
+Worked from the inside, the example above needs only three.
 
-That is the trade-off: RPN removes the parentheses and
-the precedence traps, but needs you to consider entry order
-unless you have the deeper stack, which removes that too
+That is the trade-off: RPN removes the parentheses but asks you to
+consider entry order, unless you have the deeper stack
 (\autoref{sec:ssize}).
 \end{note}
 
@@ -145,22 +171,6 @@ The R47 honours both worldviews: classical RPN with stack-lift on
 \pcmd{ENTER}, eRPN that withholds stack-lift, and an equation editor
 when you really want to type \texttt{a + b $\times$ c} the way the
 textbook does.
-
-\subsection{A few more conventions}
-
-\begin{itemize}[leftmargin=*,nosep]
-\item \pcmd{ENTER} is a separator, not an evaluator. There is no
-\enquote{$=$} on an RPN calculator.
-\item \pcmd{CHS} flips the sign of the value being typed.
-\item \pcmd{EEX} starts the exponent. Press \pcmd{EEX}\,\pcmd{CHS} for a
-negative exponent.
-\item \fcmd{LASTx} recalls the value last consumed
-in \X. This is your \enquote{oops, I needed that} key.
-\item \pcmd{x{\swap}y} swaps \X\ and \Y\ when an argument
-order needs adjusting.
-\item \pcmd{R\downarrow} cycles the stack downward; \gcmd{R\uparrow}
-cycles upward.
-\end{itemize}
 
 \subsection{Where to read more}
 
