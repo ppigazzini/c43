@@ -548,6 +548,12 @@
 \newlength{\rpnsepwd}    % input column to the semicolon
 \newlength{\rpngapwd}    % between stack registers
 \newlength{\rpnnotewd}   % last register to the note
+% The four stack columns are at least as wide as a six-decimal value, so
+% a register nothing reaches, T in most traces, keeps the width of the
+% others. Set in the header row: a column is as wide as its widest cell,
+% and a longer value (a complex number in ch. 7) still widens its own.
+\newlength{\rpnregwd}
+\newcommand{\rpnreghead}[1]{\makebox[\rpnregwd][l]{\rpnhead{#1}}}
 % The number is drawn but contributes nothing to the PDF text layer:
 % it is furniture for the prose to point at, not something you type.
 % rejig would have swallowed it either way -- it skips leading step
@@ -642,13 +648,14 @@
     \def\rpntracesize{}%
   \fi
   \par\vspace{0.7\baselineskip}\rpntracesize
+  \settowidth{\rpnregwd}{\rpnfont 0.000000}%
   \noindent\begin{tabular}{@{}P@{\hspace{\rpnsepwd}}S@{\hspace{\rpngapwd}}G@{\hspace{\rpngapwd}}G@{\hspace{\rpngapwd}}G@{\hspace{\rpnnotewd}}C@{}}
   \toprule
   \multicolumn{1}{@{}l}{\rpnstephead} &
-  \multicolumn{1}{@{}l}{\hphantom{\rpnsemi}\rpnhead{X}} &
-  \multicolumn{1}{l}{\rpnhead{Y}} &
-  \multicolumn{1}{l}{\rpnhead{Z}} &
-  \multicolumn{1}{l}{\rpnhead{T}} &
+  \multicolumn{1}{@{}l}{\hphantom{\rpnsemi}\rpnreghead{X}} &
+  \multicolumn{1}{l}{\rpnreghead{Y}} &
+  \multicolumn{1}{l}{\rpnreghead{Z}} &
+  \multicolumn{1}{l}{\rpnreghead{T}} &
   \multicolumn{1}{l@{}}{\rpnhead{note}} \\
   \midrule
   \multicolumn{6}{@{}l@{}}{\rpnsigindent\rpnfont\textcolor{soft}{; #2}}\\
