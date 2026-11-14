@@ -77,6 +77,15 @@
 \newcommand{\klRDOWN}{R↓}       % U+2193  STD_DOWN_ARROW
 \newcommand{\klXEXY}{x⇄y}       % U+21C4  STD_RIGHT_OVER_LEFT_ARROW
 
+% --- icons the faceplate prints instead of a name -------------------------------------------------
+% c47-gtk/gtkGui.c::labelCaptionNormal replaces these f legends with icons, and the faceplate prints
+% the icons (AN0018, figure 2). The R47 and the C47 bezel take different arrows for BST and SST.
+\newcommand{\klUNDO}{⎌}         % U+238C  STD_UNDO
+\newcommand{\klRBST}{⇌⭡}        % U+21CC  STD_HAMBURGER + U+2B61  STD_UP_BLOCKARROW      R47
+\newcommand{\klRSST}{⇌⭣}        % U+21CC  STD_HAMBURGER + U+2B63  STD_DOWN_BLOCKARROW    R47
+\newcommand{\klCBST}{⇌⇉}        % U+21CC  STD_HAMBURGER + U+21C9  STD_BST                C47
+\newcommand{\klCSST}{⇌⇋}        % U+21CC  STD_HAMBURGER + U+21CB  STD_SST                C47
+
 % --- powers and roots ------------------------------------------------------------------------------
 \newcommand{\klXSQ}{xⅢ}         % U+2162  STD_SUP_2                 the superscript 2, see above
 \newcommand{\klYX}{yˣ}          % U+02E3  STD_SUP_BOLD_x
@@ -160,7 +169,7 @@
 % C47__StandardFont.ttf and the manual at the same font through c47glyphs.sty.
 %
 % \kc{x}{y}{w}{f}{primary}{g}   one key, positioned in millimetres
-% \shiftcell{x}{y}{w}{label}    a key with no shifted functions of its own
+% \shiftcell[above]{x}{y}{w}{label}  a key with no shifted functions of its own
 % \ckeyboard  \rkeyboard        the whole map, ready to drop on a page
 %
 % NOTE: RefDB47 could be used more directly. The positions and legends below are typed by hand, but
@@ -199,11 +208,17 @@
   \node[kbcell, minimum width=\kbw] at (\kbxp,\kbyp) {#5};%
   \node[font=\kbfont\fontsize{12.6}{14}\selectfont, text=fcol, anchor=south] at (\kbxp,\kbyp+5.1mm) {#4};%
   \node[font=\kbfont\fontsize{12.6}{14}\selectfont, text=gcol, anchor=north] at (\kbxp,\kbyp-5.1mm) {#6};}
-\newcommand{\shiftcell}[4]{%
-  \setlength{\kbw}{#3mm}\setlength{\kbw}{\kbnarrow\kbw}%
-  \setlength{\kbxp}{#1mm}\setlength{\kbxp}{\kbnarrow\kbxp}%
-  \setlength{\kbyp}{#2mm}\setlength{\kbyp}{\kbtall\kbyp}%
-  \node[kbcell, minimum width=\kbw] at (\kbxp,\kbyp) {#4};}
+% The optional argument is a legend printed above a shift key that is no f function: the R47 prints
+% HOME and CUST there, the menus a long press opens (RefDB47 keyboard.utf8.tsv, keys 35 and 36). It
+% takes the key ink, not orange.
+\newcommand{\shiftcell}[5][]{%
+  \setlength{\kbw}{#4mm}\setlength{\kbw}{\kbnarrow\kbw}%
+  \setlength{\kbxp}{#2mm}\setlength{\kbxp}{\kbnarrow\kbxp}%
+  \setlength{\kbyp}{#3mm}\setlength{\kbyp}{\kbtall\kbyp}%
+  \node[kbcell, minimum width=\kbw] at (\kbxp,\kbyp) {#5};%
+  \if\relax\detokenize{#1}\relax\else
+    \node[font=\kbfont\fontsize{12.6}{14}\selectfont, text=keyink, anchor=south] at (\kbxp,\kbyp+5.1mm) {#1};%
+  \fi}
 
 \newcommand{\ckeyboard}{%
 \begin{center}\resizebox{\kbnarrow\textwidth}{!}{\begin{tikzpicture}[x=1mm,y=1mm]
@@ -223,13 +238,13 @@
 \kc{60}{-42}{22}{LASTx}{\klXEXY}{STK}
 \kc{84}{-42}{22}{MODE}{+/-}{TRG}
 \kc{108}{-42}{22}{DISP}{E}{EXP}
-\kc{132}{-42}{22}{UNDO}{\klBACKSP}{CLR}
-\kc{14.4}{-63}{27}{BST}{\klUP}{REGS}
+\kc{132}{-42}{22}{\klUNDO}{\klBACKSP}{CLR}
+\kc{14.4}{-63}{27}{\klCBST}{\klUP}{REGS}
 \kc{43.2}{-63}{27}{EQN}{7}{HOME}
 \kc{72}{-63}{27}{ADV}{8}{FIN}
 \kc{100.8}{-63}{27}{MATX}{9}{X.FN}
 \kc{129.6}{-63}{27}{STAT}{\klDIV}{PLOT}
-\kc{14.4}{-84}{27}{SST}{\klDOWN}{FLGS}
+\kc{14.4}{-84}{27}{\klCSST}{\klDOWN}{FLGS}
 \kc{43.2}{-84}{27}{BASE}{4}{BITS}
 \kc{72}{-84}{27}{CONV}{5}{CLK}
 \kc{100.8}{-84}{27}{FLAG}{6}{REAL}
@@ -258,24 +273,24 @@
 \kc{36}{-21}{22}{\%}{RCL}{\klDPCT}
 \kc{60}{-21}{22}{\klPI}{\klRDOWN}{\klRUP}
 \kc{84}{-21}{22}{USER}{DRG}{ASN}
-\shiftcell{108}{-21}{22}{\textcolor{fcol}{f}}
-\shiftcell{132}{-21}{22}{\textcolor{gcol}{g}}
+\shiftcell[HOME]{108}{-21}{22}{\textcolor{fcol}{f}}
+\shiftcell[CUST]{132}{-21}{22}{\textcolor{gcol}{g}}
 \kc{24}{-42}{46}{COMPLEX}{ENTER}{CPX}
 \kc{60}{-42}{22}{LASTx}{\klXEXY}{STK}
 \kc{84}{-42}{22}{DISP}{CHS}{TRG}
 \kc{108}{-42}{22}{PFX}{EEX}{EXP}
-\kc{132}{-42}{22}{UNDO}{\klBACKSP}{CLR}
+\kc{132}{-42}{22}{\klUNDO}{\klBACKSP}{CLR}
 \kc{14.4}{-63}{27}{\klALPHA}{XEQ}{GTO}
 \kc{43.2}{-63}{27}{SIN}{7}{ASIN}
 \kc{72}{-63}{27}{COS}{8}{ACOS}
 \kc{100.8}{-63}{27}{TAN}{9}{ATAN}
 \kc{129.6}{-63}{27}{STAT}{\klDIV}{PLOT}
-\kc{14.4}{-84}{27}{BST}{\klUP}{REGS}
+\kc{14.4}{-84}{27}{\klRBST}{\klUP}{REGS}
 \kc{43.2}{-84}{27}{BASE}{4}{BITS}
 \kc{72}{-84}{27}{INTS}{5}{REAL}
 \kc{100.8}{-84}{27}{MATX}{6}{X.FN}
 \kc{129.6}{-84}{27}{EQN}{\klMUL}{ADV}
-\kc{14.4}{-105}{27}{SST}{\klDOWN}{FLGS}
+\kc{14.4}{-105}{27}{\klRSST}{\klDOWN}{FLGS}
 \kc{43.2}{-105}{27}{PREF}{1}{KEYS}
 \kc{72}{-105}{27}{CONV}{2}{CLK}
 \kc{100.8}{-105}{27}{FLAG}{3}{\klALPHAFN}
