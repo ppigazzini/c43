@@ -86,7 +86,7 @@ How things *look* is the next section.
 | `\fcmd{X}`, `\gcmd{X}`, `\pcmd{X}` | a command drawn as the f-shifted, g-shifted or primary key that runs it | keycap | `X` |
 | `\menu{NAME}` | a menu named in prose | `[NAME]` | `NAME (menu)` |
 | `\mmenu{NAME}` | a menu on a softkey | reverse-video cap | `NAME (menu)` |
-| `\fmenu{NAME}`, `\gmenu{NAME}` | a menu drawn as the shifted key that opens it; in the reference part (`\keystyle{text}`) the menu name alone, `[NAME]`, as `\menu` | keycap | `NAME (menu)` |
+| `\fmenu{NAME}`, `\gmenu{NAME}` | a menu drawn as the shifted key that opens it; in the reference part (`\keystyle{compact}`) the menu name alone, `[NAME]`, as `\menu` | keycap | `NAME (menu)` |
 | `\lmenu{NAME}` | a menu in a list or a table | `NAME` in mono | `NAME (menu)` |
 | `\menuat{NAME}{SLOT}` | a menu, and a softkey *within* it | `[NAME] SLOT` | `NAME (menu)` |
 | `\flag{X}` | a flag name | `X` in mono | no |
@@ -457,11 +457,12 @@ Write `\key{ENTER}`, `\fkey{}`, `\gkey{STO}`. That is the whole
 authoring interface: **how a key looks is a document setting, never a
 per-key decision**, and no call-site ever changes when the look does.
 
-Two renderings exist:
+Three renderings exist:
 
 ```latex
-\keystyle{caps}   % a drawn keycap, shows the physical key
-\keystyle{text}   % [ENTER], compact, good in dense tables
+\keystyle{caps}    % a drawn keycap, shows the physical key
+\keystyle{text}    % [ENTER], compact, good in dense tables
+\keystyle{compact} % keys as caps, softkey labels and menus as text
 
 \keyshape{tikz}   % how a drawn cap is rendered: rounded (default)
 \keyshape{box}    % square, \fcolorbox, no TikZ dependency
@@ -491,9 +492,12 @@ inside a cap as they do in prose. That routing is independent of
 either setting.
 
 The manual ships **mixed**: drawn caps through the tutorial chapters,
-where a reader is still learning the machine, and the compact form from
+where a reader is still learning the machine, and `compact` from
 "Part 2" onward, where dense reference tables would be hurt by a box on
-every row. The seam is two lines in `tex/C47_R47_calc.tex`, next to the
+every softkey label and menu. The physical keys stay drawn there, in
+the tutorial's key font (`\keysfont{hard}`): `[CASE UP]` in brackets
+looks like two words, a cap like one key. The table of contents is set in
+`text`. The seam is two lines in `tex/C47_R47_calc.tex`, next to the
 two blocks of `\input{...}` chapter lines. Move them to move the seam,
 or set one style twice to make the whole book uniform.
 

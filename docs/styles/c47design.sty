@@ -246,6 +246,8 @@
 %                                       tables and inline prose
 %   \keystyle{caps}   drawn keycap   -- shows the physical key, good when
 %                                       teaching someone the calculator
+%   \keystyle{compact} drawn keycaps, softkey labels and menus as in
+%                                       text -- for reference chapters
 %
 % Switch as often as you like, including between chapters; it is just a
 % macro redefinition. **No call-site ever changes** -- authors keep
@@ -527,6 +529,21 @@
 % originally misdiagnosed as TikZ being slow. (It is not: 400 caps cost
 % 1.6s against 0.6s for the box backend.) Robust macros are written
 % unexpanded and re-executed later in a normal typesetting context.
+% The names of the compact style, shared by \keystyle{text} and
+% \keystyle{compact}: a softkey label in mono, a menu as [NAME].
+\newcommand{\cdesign@names@text}{%
+  \DeclareRobustCommand{\mkey}[1]{\texttt{##1}}%
+  \DeclareRobustCommand{\fmkey}[1]{\textcolor{fcol!80!black}{\textsf{\textbf{f}}}\,\mkey{##1}}%
+  \DeclareRobustCommand{\gmkey}[1]{\textcolor{gcol}{\textsf{\textbf{g}}}\,\mkey{##1}}%
+  \DeclareRobustCommand{\rmenu}[1]{\texttt{[##1]}}%
+  \DeclareRobustCommand{\frmenu}[1]{\textcolor{fcol!80!black}{\textsf{\textbf{f}}}\,\rmenu{##1}}%
+  \DeclareRobustCommand{\grmenu}[1]{\textcolor{gcol}{\textsf{\textbf{g}}}\,\rmenu{##1}}%
+  % a menu by name alone, as \menu writes it, without the shift that
+  % opens it: the compact styles name a menu, they do not teach its key
+  \DeclareRobustCommand{\fmenukey}[1]{\texttt{[##1]}}%
+  \DeclareRobustCommand{\gmenukey}[1]{\texttt{[##1]}}%
+}
+
 \newcommand{\cdesign@keystyle@text}{%
   \DeclareRobustCommand{\key}[1]{\textsf{\textbf{[\cnsetname{##1}]}}}%
   % an empty argument is the shift key itself: the badge alone, as in
@@ -535,18 +552,9 @@
     \if\relax\detokenize{##1}\relax\else\,\key{##1}\fi}%
   \DeclareRobustCommand{\gkey}[1]{\textcolor{gcol}{\textsf{\textbf{g}}}%
     \if\relax\detokenize{##1}\relax\else\,\key{##1}\fi}%
-  \DeclareRobustCommand{\mkey}[1]{\texttt{##1}}%
-  \DeclareRobustCommand{\fmkey}[1]{\textcolor{fcol!80!black}{\textsf{\textbf{f}}}\,\mkey{##1}}%
-  \DeclareRobustCommand{\gmkey}[1]{\textcolor{gcol}{\textsf{\textbf{g}}}\,\mkey{##1}}%
   \DeclareRobustCommand{\fpkey}[1]{\fkey{##1}}%
   \DeclareRobustCommand{\gpkey}[1]{\gkey{##1}}%
-  \DeclareRobustCommand{\rmenu}[1]{\texttt{[##1]}}%
-  \DeclareRobustCommand{\frmenu}[1]{\textcolor{fcol!80!black}{\textsf{\textbf{f}}}\,\rmenu{##1}}%
-  \DeclareRobustCommand{\grmenu}[1]{\textcolor{gcol}{\textsf{\textbf{g}}}\,\rmenu{##1}}%
-  % a menu by name alone, as \menu writes it: the compact style teaches
-  % no keystrokes, so the shift that opens the menu is left out
-  \DeclareRobustCommand{\fmenukey}[1]{\texttt{[##1]}}%
-  \DeclareRobustCommand{\gmenukey}[1]{\texttt{[##1]}}%
+  \cdesign@names@text
   \DeclareRobustCommand{\lkey}[1]{\key{##1}\cdesign@long}}
 
 % Each drawn form is wrapped in \texorpdfstring: a keycap is a
@@ -570,6 +578,14 @@
   \DeclareRobustCommand{\fmenukey}[1]{\fkey{##1}}%
   \DeclareRobustCommand{\gmenukey}[1]{\gkey{##1}}%
   \DeclareRobustCommand{\lkey}[1]{\texorpdfstring{\cdesign@cap{keyink}{##1}\cdesign@long}{##1 long}}}
+
+% \keystyle{compact}: the physical keys drawn as in caps, the names on
+% the display written as in text. For reference chapters: a key is
+% seen as one key in any place, while a column of softkey labels
+% and menus stays light.
+\newcommand{\cdesign@keystyle@compact}{%
+  \cdesign@keystyle@caps
+  \cdesign@names@text}
 
 % Declare them so \renewcommand above always has something to replace,
 % then pick the conservative default: a document that says nothing gets

@@ -920,11 +920,14 @@ Manual typeset \BuildDate.
 \input{24-errors.tex}
 \end{cdesignfonts}
 % Part 2: installation, customisation, appendices
-% Back to the compact form: these chapters are dense reference tables
-% (flags, the function catalogue, the menu index) where a drawn cap on
-% every row costs space and adds no information for a reader who already
-% knows the keyboard.
-\keystyle{text}
+% The compact form for the names: these chapters are dense reference
+% tables (flags, the function catalogue, the menu index), where a
+% softkey label or a menu in a box on every row costs space and adds no
+% information. The physical keys stay drawn, in the key font of the
+% tutorial: [CASE UP] in brackets breaks at its space and looks like two
+% words, a cap like one key.
+\keystyle{compact}
+\keysfont{hard}
 \input{25-install.tex}
 \input{26-customisation.tex}
 \input{28-shortcuts.tex}
