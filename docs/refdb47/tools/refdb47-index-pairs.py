@@ -362,8 +362,9 @@ def main(argv: list[str] | None = None) -> int:
             continue
         # The entry text: the spelling the manual uses most often for the
         # bare name, the softkey label of a pair after it in parentheses.
-        # A spelling that only works inside the Tutorial's environment
-        # cannot name the entry: the index is set outside it.
+        # A macro that only works inside the Tutorial's environment,
+        # R\uparrow, is replaced by the character it stands for: the index
+        # is set outside it.
         bare = sorted(((c, k) for k, c in keys.items()
                        if names[k] == (entry, False)), reverse=True)
         text = _replace_unicodechars(shown[bare[0][1]] if bare else _tex_text(entry))

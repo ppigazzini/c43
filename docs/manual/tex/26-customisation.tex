@@ -19,17 +19,17 @@ integer and fractional parts of a number:
 \textbf{Preset} & \textbf{Time} & \textbf{Date}       & \textbf{Radix} & \textbf{Integer grp.}     & \textbf{Fraction grp.} \\
 \midrule
 \cmd{S.CHN} (China)  & 24-hour & YYYY-MM-DD          & \mcmdi{RPER.}{PER.} & 4, \mcmdi{ICOM,}{COM,}          & 4, \mcmdi{FCOM,}{COM,} \\
-\cmd{S.EUR} (Europe) & 24-hour & DD.MM.YYYY          & \mcmdi{RCOM,}{COM,} & 3, \mcmd{SPC}          & 3, \mcmd{SPC} \\
+\cmd{S.EUR} (Europe) & 24-hour & DD.MM.YYYY          & \mcmdi{RCOM,}{COM,} & 3, \mcmdi{ISPC␣}{SPC␣}          & 3, \mcmdi{FSPC␣}{SPC␣} \\
 \cmd{S.IND} (India)  & 24-hour & DD.MM.YYYY          & \mcmdi{RPER.}{PER.} & mixed 3+2, \mcmdi{ICOM,}{COM,}  & 2, \mcmdi{FCOM,}{COM,} \\
-\cmd{S.JPN} (Japan)  & 24-hour & YYYY-MM-DD          & \mcmdi{RPER.}{PER.} & 3, \mcmd{SPC}          & 3, \mcmd{SPC} \\
-\cmd{S.UK}  (UK)     & 12-hour & DD.MM.YYYY          & \mcmdi{RPER.}{PER.} & 3, \mcmd{SPC}          & 3, \mcmd{SPC} \\
+\cmd{S.JPN} (Japan)  & 24-hour & YYYY-MM-DD          & \mcmdi{RPER.}{PER.} & 3, \mcmdi{ISPC␣}{SPC␣}          & 3, \mcmdi{FSPC␣}{SPC␣} \\
+\cmd{S.UK}  (UK)     & 12-hour & DD.MM.YYYY          & \mcmdi{RPER.}{PER.} & 3, \mcmdi{ISPC␣}{SPC␣}          & 3, \mcmdi{FSPC␣}{SPC␣} \\
 \cmd{S.USA} (USA)    & 12-hour & MM/DD/YYYY          & \mcmdi{RPER.}{PER.} & 3, \mcmdi{ICOM,}{COM,}          & \mcmdi{FNONE}{NONE} \\
 \midrule
 \cmd{S.DFLT}         & --      & ship default        & --    & --                & -- \\
 \bottomrule
 \end{tabular}
 
-\noindent Separator names (\mcmd{SPC}, \mkey{COM,}, \mkey{PER.},
+\noindent Separator names (\mkey{SPC␣}, \mkey{COM,}, \mkey{PER.},
 \mkey{NONE}) match Table~\ref{tab:regional}. Each preset is a macro
 that sets a coordinated bundle of flags (\flag{TDM24},
 \flag{YMD}/\flag{DMY}/\flag{MDY}, \dots), the radix separator the

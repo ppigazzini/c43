@@ -238,8 +238,8 @@ date                   & YMD    & YMD     & DMY    & DMY     & YMD    & DMY/MDY 
 \cmd{IPGRP1}           & 0      & 0       & 0      & 3       & 0      & 0/0           \\
 \cmd{IPGRP1x}          & 0      & 0       & 0      & 0       & 0      & 0/9           \\
 \cmd{FPGRP}            & 3      & 4       & 3      & 2       & 3      & 3             \\
-\cmd{IPART}            & \mcmd{SPC} & \mcmdi{ICOM,}{COM,} & \mcmd{SPC} & \mcmdi{ICOM,}{COM,} & \mcmd{SPC} & \mcmd{SPC}/\mcmdi{ICOM,}{COM,} \\
-\cmd{FPART}            & \mcmd{SPC} & \mcmdi{FCOM,}{COM,} & \mcmd{SPC} & \mcmdi{FCOM,}{COM,} & \mcmd{SPC} & \mcmd{SPC}/\mcmdi{FNONE}{NONE} \\
+\cmd{IPART}            & \mcmdi{ISPC␣}{SPC␣} & \mcmdi{ICOM,}{COM,} & \mcmdi{ISPC␣}{SPC␣} & \mcmdi{ICOM,}{COM,} & \mcmdi{ISPC␣}{SPC␣} & \mcmdi{ISPC␣}{SPC␣}/\mcmdi{ICOM,}{COM,} \\
+\cmd{FPART}            & \mcmdi{FSPC␣}{SPC␣} & \mcmdi{FCOM,}{COM,} & \mcmdi{FSPC␣}{SPC␣} & \mcmdi{FCOM,}{COM,} & \mcmdi{FSPC␣}{SPC␣} & \mcmdi{FSPC␣}{SPC␣}/\mcmdi{FNONE}{NONE} \\
 \cmd{RADIX}            & \mcmdi{RPER.}{PER.} & \mcmdi{RPER.}{PER.} & \mcmdi{RCOM,}{COM,} & \mcmdi{RPER.}{PER.} & \mcmdi{RPER.}{PER.} & \mcmdi{RPER.}{PER.} \\
 \bottomrule
 \end{tabular}
@@ -275,11 +275,11 @@ four-digit number is unbroken, and \scmd[0]{IPGRP1x}, the default, turns it off.
 \textbf{Soft menu} & \textbf{Glyph} & \textbf{Soft menu} & \textbf{Glyph} \\
 \midrule
 \mkey{PER.}     & period \texttt{.}      & \mkey{COM,}   & comma \texttt{,} \\
-\mkey{DOT$\cdot$} & midline dot $\cdot$  & \mcmd{WPER}   & wide period \\
-\mcmd{WCOM}     & wide comma             & \mcmd{WDOT}   & wide midline dot \\
-\mcmd{TICK'}    & narrow tick \,'\,      & \mcmd{WTICK}  & wide tick \\
-\mcmd{SPC}      & punctuation space      & \mcmd{WSPC}   & wide space \\
-\mcmd{NSPC}     & narrow space           & \mkey{UNDR\_} & underscore \\
+\mkey{DOT·}     & midline dot $\cdot$    & \mkey{WPER\,➉} & wide period \\
+\mkey{WCOM\,➈}  & wide comma             & \mkey{WDOT\,⋅} & wide midline dot \\
+\mkey{TICKʼ}    & narrow tick \,'\,      & \mkey{WTICK\,'} & wide tick \\
+\mkey{SPC␣}     & punctuation space      & \mkey{WSPC⎵⎵} & wide space \\
+\mkey{NSPC⎵}    & narrow space           & \mkey{UNDR\_} & underscore \\
 \mkey{NONE}     & no separator           & & \\
 \bottomrule
 \end{tabular}
@@ -287,7 +287,7 @@ four-digit number is unbroken, and \scmd[0]{IPGRP1x}, the default, turns it off.
 The same glyphs are available for the integer part (via the
 \mmenu{IPART} sub-menu of \fmenu{DISP}) and the fractional part
 (\mmenu{FPART}). The radix is restricted to \mcmdi{RPER.}{PER.}, \mcmdi{RCOM,}{COM,},
-\mcmdi{RDOT·}{DOT$\cdot$}, \mcmd{WPER}, \mcmd{WCOM}, \mcmd{WDOT}.
+\mcmdi{RDOT·}{DOT·}, \mcmdi{RWPER\,➉}{WPER\,➉}, \mcmdi{RWCOM\,➈}{WCOM\,➈}, \mcmdi{RWDOT\,⋅}{WDOT\,⋅}.
 
 \section{Angles, dates, and times: a first look}
 
