@@ -28,7 +28,7 @@ Inside the stopwatch:
 \key{$\Sigma+$}        & \cmd{TIM$\to\Sigma$}         & append the running time to the \texttt{STATS} matrix instead of \R{00}\dots{} \\  % keys-ok: the firmware draws this hint as [Sigma+] on both, softmenus.c:3654
 \key{+}                & \cmd{LAP$\to\Sigma$}         & append the lap time to \texttt{STATS} and reset the lap timer \\
 \key{0}--\key{9}       & ---                           & override the current register index \\
-\key{$\uparrow$}, \key{$\downarrow$} & ---             & increment / decrement the current register index \\
+\key{\uparrow}, \key{\downarrow} & ---             & increment / decrement the current register index \\
 \fkey{F2}              & \cmd{REGS}                    & open the register browser \\
 \fkey{F3}              & \cmd{RCL}                     & recall a register value into the running timer \\
                        & \cmd{RCL⧖}                    & recall a register value into the countdown timer \\
@@ -67,8 +67,8 @@ countdown timer (when set) appears below the running timer with a
 
 The CRA (Current Register Address) is shown in square brackets:
 this is the register where the next \cmd{TIM$\to$R} or \cmd{LAP$\to$R}
-will store. Increment with \key{$\uparrow$}, decrement with
-\key{$\downarrow$}, or set directly by typing two digits.
+will store. Increment with \key{\uparrow}, decrement with
+\key{\downarrow}, or set directly by typing two digits.
 
 \section{Use cases}
 
