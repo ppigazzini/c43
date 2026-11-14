@@ -81,6 +81,11 @@
 
 % --- C47 display fonts + private-glyph routing -------------------------------
 \usepackage{c47glyphs}
+% Key legend spellings and the keyboard maps of the application notes. The
+% legends take the key font of the keycaps (\rfontkey, C47__KeysFont.ttf with
+% its fallbacks): a faceplate prints them, the pixel face is the display's.
+\usepackage{c47keys}
+\renewcommand{\kbfont}{\rfontkey}
 
 % British, the variant AGENTS.md asks for in what we send upstream, so one
 % convention covers the code, the merge request text and the documents.

@@ -2,41 +2,30 @@
 \chapter{Keyboard Layout Sketch}\label{ch:keyboard}
 % =============================================================================
 
-Figures~\ref{fig:keyboard} and~\ref{fig:c47-keyboard} sketch the
-R47 and C47 keyboards. Orange\footnote{On the R47. On the C47, the shift key 
-and the legends on the bezel are yellow.} legends are \fkey{}-shifted, blue
-legends are \gkey{}-shifted. The R47 figure is generated against the
-authoritative key-data published by the
-\href{https://47explorer.dansbeesllc.com/}{R47 Calculator Explorer},
-which serves a click-to-explore live calculator alongside complete
-machine-readable JSON for every key, soft menu, flag, and constant.
-The C47 figure is generated from the same RefDB47 SQLite ground
-truth used elsewhere in this manual (\cmd{KEYMAP} catalog dump from
-c43 source). For the most up-to-date layout in your own firmware
-revision, the \cmd{KEYMAP} catalog on your unit
-(\mmenuatf{CAT}{F6}) is the canonical local source.
+Figures~\ref{fig:keyboard} and~\ref{fig:c47-keyboard} show the
+R47 and C47 keyboards as the application notes draw them, in the
+calculator's own font: the primary function on the key, the
+\fkey{}-shifted legend above it in orange\footnote{On the R47. On the
+C47, the shift key and the legends on the bezel are yellow.}, the
+\gkey{}-shifted legend below it in blue. The six softkeys
+\texttt{F1}--\texttt{F6} under the screen are not drawn. On the
+calculator itself, \cmd{KEYMAP} in the catalog
+(\mmenuatf{CAT}{F6}) shows the keyboard of the firmware it runs.
 
 \begin{figure}[ht]
-\centering
-\resizebox{\textwidth}{!}{\input{figures/r47-keyboard.tex}}
-\caption{Schematic R47 keyboard. The two shift keys are at the
-bottom right; the softkey row \texttt{F1}--\texttt{F6} sits directly
-under the screen.}
+\rkeyboard
+\caption{The R47 keyboard. The two shift keys, \fkey{} and \gkey{},
+are at the right of the second row.}
 \label{fig:keyboard}
 \end{figure}
 
 \begin{figure}[ht]
-\centering
-\resizebox{\textwidth}{!}{\input{figures/c47-keyboard.tex}}
-\caption{Schematic C47 keyboard (running on DM42 hardware in
-HP-42S physical layout). Rows~2 and~3 carry six columns of math
-keys instead of R47's five; the trigonometric primaries
-\texttt{SIN}/\texttt{COS}/\texttt{TAN} live on row~3 where R47
-puts \texttt{DRG} and the two shift keys. The combined cycle
-shift key $\langle$fg$\rangle$ is at row~7 column~1, and a long press
-steps through
-\texttt{unshifted}~$\to$~\texttt{f}~$\to$~\texttt{g}~$\to$~\texttt{NOP},
-releasing on the state you want.}
+\ckeyboard
+\caption{The C47 keyboard on DM42 hardware, in the HP-42S layout: six
+columns in the two top rows, \texttt{SIN}, \texttt{COS} and
+\texttt{TAN} on the second. The single shift key \texttt{f/g} at the
+left of the sixth row gives \fkey{} with one press and \gkey{} with
+two.}
 \label{fig:c47-keyboard}
 \end{figure}
 

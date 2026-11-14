@@ -842,7 +842,7 @@ tools/refdb47-emit-tex.py menu-pages TRG_C47 TRG
 
 # Per-key reference table or TikZ scaffold for one layout.
 tools/refdb47-emit-tex.py layout C47 --style table
-tools/refdb47-emit-tex.py layout C47 --style sketch > tex/figures/c47-keyboard.tex
+tools/refdb47-emit-tex.py layout C47 --style sketch
 
 # "Everywhere this verb appears" summary.
 tools/refdb47-emit-tex.py verb-card SOLVE
