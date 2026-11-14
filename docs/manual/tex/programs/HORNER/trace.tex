@@ -12,11 +12,6 @@
 % the PDF layer, so the copy is unchanged -- and refdb47-check-trace
 % strips it from column one.
 %
-% END is flush with LBL, the way the calculator's program-entry view
-% reads it: the two delimit the program, the steps between them are the
-% body. program.tex is rendered the same way, by unindent_end() in
-% tools/refdb47-regen-programs.py.
-%
 % RCL lifts, so after step 2 the argument is in X alone; the copy in Y
 % arrives with ENTER at step 3 and is not consumed until step 6.
 LBL ‘HORNER’ &           &   &  &  \\
@@ -26,5 +21,4 @@ LBL ‘HORNER’ &           &   &  &  \\
 \rpntab RCL+ ‘b’     & ax+b      & x &  &  \\
 \rpntab ×            & (ax+b)x   &   &  &  \\
 \rpntab RCL+ ‘c’     & ax*x+bx+c &   &  &  \\
-\rpntab RTN          &           &   &  &  \\
-END                  &           &   &  &
+\rpntab RTN          &           &   &  &

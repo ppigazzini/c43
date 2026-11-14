@@ -57,32 +57,8 @@ REJIG_GLYPH_FIXUPS = {
 }
 
 
-# Render the closing `END` flush with the `LBL` it pairs with, the way
-# the C47/R47 program-entry view shows a program: `LBL` opens it, `END`
-# closes it, and the steps in between are the body. rejig's LaTeX
-# writer indents every row after the label, `END` included; this takes
-# that one indent back off so a listing in the manual reads the way the
-# program reads on the machine.
-#
-# A different category from REJIG_GLYPH_FIXUPS above, which is why it
-# is its own function: that table is about *glyphs*, characters the
-# firmware catalog does not use. This is *layout* -- the same token,
-# rendered to match the calculator, and no byte of the program moves.
-# It belongs here for the same reason, though, and under the same rule:
-# apply it to rejig's output, never to tex/programs/, or the next regen
-# undoes it.
-#
-# Safe by construction: `lib.rpn_strip.strip_latex` removes `\rpntab`
-# before either rejig call, so the before/after byte comparison that
-# proves the listing still encodes the same program never sees it. And
-# because this runs inside `regenerate()`, `--check` and the write path
-# derive the same text, so a listing cannot be reported stale for it.
-_END_INDENT_RE = re.compile(r"^\\rpntab (END\s*(?:\\\\)?\s*)$", re.MULTILINE)
-
-
-def unindent_end(listing: str) -> str:
-    """Return ``listing`` with the closing ``END`` flush against its ``LBL``."""
-    return _END_INDENT_RE.sub(r"\1", listing)
+# No closing `END`: rejig no longer writes one, and the program's own
+# RTN ends it. A listing ends with its last step, as the trace does.
 
 
 def rejig(args: list[str], stdin: str | None = None) -> str:
@@ -101,7 +77,6 @@ def regenerate(listing: str) -> tuple[str, bool]:
         out = rejig(["-f", "p47", "-t", "latex", str(before)])
         for wrong, right in REJIG_GLYPH_FIXUPS.items():
             out = out.replace(wrong, right)
-        out = unindent_end(out)
         rejig(["-f", "utf8", "-t", "p47", "-o", str(after), "-"],
               stdin=strip_latex(out))
         return out, before.read_bytes() == after.read_bytes()
