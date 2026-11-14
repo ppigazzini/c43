@@ -13,13 +13,16 @@
 % the PDF layer, so the copy is unchanged -- and refdb47-check-trace
 % strips it from column one.
 %
+% The sixth column holds the notes: the step comments of program.tex,
+% shortened where needed. It is out of the copy text and of the check.
+%
 % RCL lifts, so after step 2 the argument is in X alone; the copy in Y
 % arrives with ENTER at step 3 and is not consumed until step 6.
 LBL ‘HORNER’ &           &   &  &  \\
 \rpntab RCL ‘X’      & $x$       &   &  &  \\
-\rpntab ENTER        & $x$       & $x$ &  &  \\
+\rpntab ENTER        & $x$       & $x$ &  &  & copy of $x$ in Y \\
 \rpntab RCL× ‘a’     & $ax$      & $x$ &  &  \\
 \rpntab RCL+ ‘b’     & $ax+b$    & $x$ &  &  \\
-\rpntab ×            & $(ax+b)x$ &   &  &  \\
+\rpntab ×            & $(ax+b)x$ &   &  &  & takes the copy \\
 \rpntab RCL+ ‘c’     & $ax^2+bx+c$ &   &  &  \\
 \rpntab RTN          &           &   &  &
