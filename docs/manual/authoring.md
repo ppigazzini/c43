@@ -171,7 +171,9 @@ only where the plain form files wrongly.
 A section title needs nothing extra. `C47_R47_calc.tex` tells `hyperref`
 what each naming macro means in a PDF bookmark, so `\section{... \cmd{SHOW}}`
 gives the bookmark "... SHOW" on its own. `\texorpdfstring` at the call
-site is not needed.
+site is not needed. In the table of contents a menu shows as plain text,
+"The [INFO] menu", without the key that opens it; the heading in the
+text keeps `\gmenu{INFO}` as written.
 
 #### Which font a calculator character gets
 

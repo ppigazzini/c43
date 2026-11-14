@@ -888,7 +888,18 @@ Manual typeset \BuildDate.
 % default numwidth fits n.mm only when n is single-digit.
 \DeclareTOCStyleEntry[numwidth=3em]{tocline}{section}
 \DeclareTOCStyleEntry[numwidth=3.6em]{tocline}{subsection}
-\tableofcontents
+% The table of contents names a menu in plain text, "the [INFO] menu",
+% without the shift key that opens it and in the face of the line: it is
+% there to find a section, not to teach where a menu sits (Jaco on c43
+% !2046). The headings in the text keep their keys and softkeys; the
+% macros are redefined only here, so the bookmarks are not touched.
+\begingroup
+  \renewcommand{\gkey}[1]{[#1]}%
+  \renewcommand{\fkey}[1]{[#1]}%
+  \renewcommand{\rmenu}[1]{[#1]}%
+  \renewcommand{\key}[1]{\texttt{\cnsetname{#1}}}%
+  \tableofcontents
+\endgroup
 \clearpage
 
 % --- Chapter ordering (file names retained for stable cross-refs) -----
