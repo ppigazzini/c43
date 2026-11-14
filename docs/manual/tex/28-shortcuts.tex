@@ -12,9 +12,9 @@
 \textbf{Combo} & \textbf{Command} & \textbf{Effect} \\
 \midrule
 \endhead
-double \key{$\leftarrow$}    & \cmd{DROPx}   & Drop $X$ from the stack (when \flag{$\leftarrow$DROP} clear). \\
-long-press \key{$\leftarrow$} & \cmd{CLSTK}  & Clear the entire stack. \\
-long-press \key{$\leftarrow$} (NIM) & \cmd{CLN} & Clear the entry buffer. \\
+double \key{\leftarrow}    & \cmd{DROPx}   & Drop $X$ from the stack (when \flag{{\leftarrow}DROP} clear). \\
+long-press \key{\leftarrow} & \cmd{CLSTK}  & Clear the entire stack. \\
+long-press \key{\leftarrow} (NIM) & \cmd{CLN} & Clear the entry buffer. \\
 long-press \key{EXIT}        & \cmd{CLRMOD}  & Exit all menus, modes, fractions, \texttt{\#BASE}. \\
 long-press \key{XEQ}         & \cmd{$\alpha$} & Open alpha entry. \\
 long-press \fkey{} (NM)      & \cmd{HOME}    & Open the \menu{HOME} menu (if \flag{KEY.LP}). \\
@@ -56,7 +56,7 @@ Equation (EIM)& \cmd{EXIT}~--~\lmenu{Myα}~--~\cmd{CLRMOD}~--~\cmd{NOP}    & \cm
 A long press saves a snapshot with \cmd{SNAP} or, held to \cmd{NOP}, does
 nothing; in both cases \cmd{SHOW} is displayed again from its first page.
 
-\section{Long-press \key{$\leftarrow$}: clear ladder}
+\section{Long-press \key{\leftarrow}: clear ladder}
 
 Same idea on the backspace key: clear options appropriate to the
 current mode.
@@ -74,7 +74,7 @@ Equation (EIM) & \cmd{BKSPC}~--~\cmd{CLA}~--~\cmd{EDIT}~--~\cmd{NOP}  & \cmd{CLA
 \end{tabular}
 
 \noindent *\cmd{CLX} is replaced by \cmd{DROPx} when the flag
-\flag{$\leftarrow$DROP} is set.
+\flag{{\leftarrow}DROP} is set.
 
 \section{Long-press \key{ENTER} in AIM/EIM}
 
@@ -132,7 +132,7 @@ in the top-left of the screen. \cmd{NOP} is a safe \enquote{release without
 firing anything} state if you started a long-press by accident.
 
 The same logic applies to the softkeys (\flag{F.1234}, etc.) and to
-the \key{$\leftarrow$} key (whose long-press cycle is
+the \key{\leftarrow} key (whose long-press cycle is
 \cmd{CLX}~$\to$~\cmd{CLSTK}~$\to$~\cmd{EDIT}~$\to$~\cmd{NOP}).
 
 \subsection*{Two HP-41C-style exceptions to \cmd{M.14}}
@@ -164,8 +164,8 @@ on \cmd{NOP}.
 Some keys have specific double-press meanings:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \key{$\leftarrow$} double: \cmd{DROPx} (when
-\flag{$\leftarrow$DROP} is clear).
+\item \key{\leftarrow} double: \cmd{DROPx} (when
+\flag{{\leftarrow}DROP} is clear).
 \item \key{.}\,\key{.} (in a number entry): improper-fraction
 shortcut. \texttt{13..16} enters the fraction $13/16$ directly.
 \item \key{.}\,\key{.} (rare): used in \cmd{GTO}\,.. to mean
