@@ -51,9 +51,9 @@ first page:
 \toprule
 \textbf{Row} & \key{F1} & \key{F2} & \key{F3} & \key{F4} & \key{F5} & \key{F6} \\
 \midrule
-unshifted & \cmd{{\Sigma}+} & \cmd{{\Sigma}x} & \cmd{{\Sigma}x\supc{2}} & \cmd{{\Sigma}y} & \cmd{{\Sigma}y\supc{2}} & \cmd{{\Sigma}xy} \\
+g & \cmdi{n{\Sigma}}{n} & \cmd{{\Sigma}x\supc{3}} & \cmd{{\Sigma}x\supc{4}} & \mmenu{PLSTAT} & \mmenu{HIST} & \mmenu{REGR} \\
 f & \cmd{{\Sigma}-} & \cmd{{\Sigma}x\supc{-1}} & \cmd{{\Sigma}x\supc{-2}} & \cmd{{\Sigma}y\supc{-1}} & \cmd{{\Sigma}y\supc{-2}} & \cmd{{\Sigma}xy\supc{-1}} \\
-g & \cmd{n{\Sigma}} & \cmd{{\Sigma}x\supc{3}} & \cmd{{\Sigma}x\supc{4}} & \cmd{PLSTAT} & \mmenu{HIST} & \mmenu{REGR} \\
+unshifted & \cmd{{\Sigma}+} & \cmd{{\Sigma}x} & \cmd{{\Sigma}x\supc{2}} & \cmd{{\Sigma}y} & \cmd{{\Sigma}y\supc{2}} & \cmd{{\Sigma}xy} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -189,10 +189,10 @@ cumulative \cmd{Xxx$\blacktriangleright$} ($\Pr[X \ge x]$), and the
 inverse \cmd{Xxx\supc{-1}} (quantile of a probability). The standard
 normal $N(0,1)$ has the additional historical synonym $\Phi$ for
 its left CDF. The parametrised sub-menus
-(\mmenu{Binom:}, \mmenu{Cauch:}, \mmenui{chi2@$\chi^2$:}{$\chi^2$:},
+(\mmenu{Binom:}, \mmenu{Cauch:}, \mmenui{chi2@χ\supc{2}:}{χ\supc{2}:},
 \mmenu{DisUni:}, \mmenu{Expon:}, \mmenu{F:}, \mmenu{Geom:},
 \mmenu{GEV:}, \mmenu{Hyper:}, \mmenu{Logis:}, \mmenu{Norml:},
-\mmenu{Pareto:}, \mmenu{Poiss:}, \mmenui{Φ:}{$\Phi$:}, \mmenu{t:},
+\mmenu{Pareto:}, \mmenu{Poiss:}, \mmenu{Φ:}, \mmenu{t:},
 \mmenu{Uniform:}, \mmenu{Weibl:}) all live under \mmenuat{PROB}{F6}
 \mmenu{DISTR}. The parameters are in the lettered registers
 $M, N, P, Q, R, S$ as documented in Table~\ref{tab:distr}.
@@ -233,7 +233,7 @@ Weibl: & $\lambda$=$S$, $k$=$Q$ & Weibull (continuous) \\
 Find the 97.5th percentile of $N(0,1)$ (the famous $z = 1.96$):
 
 \begin{example}
-\noindent\keysIn{0.975} \mcmd{Φ\supc{-1}} (\key{F6} of \mmenui{Φ:}{$\Phi$:})\quad gives $1.95996\ldots$.
+\noindent\keysIn{0.975} \mcmd{Φ\supc{-1}} (\key{F6} of \mmenu{Φ:})\quad gives $1.95996\ldots$.
 
 \medskip\noindent For one-sided tests at $\alpha = 0.05$, take
 $\Phi^{-1}(0.95) = 1.6449$.
