@@ -529,8 +529,12 @@
 % unexpanded and re-executed later in a normal typesetting context.
 \newcommand{\cdesign@keystyle@text}{%
   \DeclareRobustCommand{\key}[1]{\textsf{\textbf{[\cnsetname{##1}]}}}%
-  \DeclareRobustCommand{\fkey}[1]{\textcolor{fcol!80!black}{\textsf{\textbf{f}}}\,\key{##1}}%
-  \DeclareRobustCommand{\gkey}[1]{\textcolor{gcol}{\textsf{\textbf{g}}}\,\key{##1}}%
+  % an empty argument is the shift key itself: the badge alone, as in
+  % the drawn style and in c47names.sty's fallback, never `f []'
+  \DeclareRobustCommand{\fkey}[1]{\textcolor{fcol!80!black}{\textsf{\textbf{f}}}%
+    \if\relax\detokenize{##1}\relax\else\,\key{##1}\fi}%
+  \DeclareRobustCommand{\gkey}[1]{\textcolor{gcol}{\textsf{\textbf{g}}}%
+    \if\relax\detokenize{##1}\relax\else\,\key{##1}\fi}%
   \DeclareRobustCommand{\mkey}[1]{\texttt{##1}}%
   \DeclareRobustCommand{\fmkey}[1]{\textcolor{fcol!80!black}{\textsf{\textbf{f}}}\,\mkey{##1}}%
   \DeclareRobustCommand{\gmkey}[1]{\textcolor{gcol}{\textsf{\textbf{g}}}\,\mkey{##1}}%
