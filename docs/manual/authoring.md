@@ -82,7 +82,7 @@ How things *look* is the next section.
 |---|---|---|---|
 | `\cmd{X}` | catalog / PEM / program name | `X` in mono | `X` |
 | `\mcmd{X}` | a command on a softkey, by its softkey label | softkey cap | `X` |
-| `\mfam{X}` | a softkey label that stands for the whole family sharing it (`PER.` for IPER., FPER., RPER.) | softkey cap | `X (members)` |
+| `\mfam{X}` | a softkey label that names the whole family sharing it (`PER.` for IPER., FPER., RPER.) | softkey cap | `X (members)` |
 | `\fcmd{X}`, `\gcmd{X}`, `\pcmd{X}` | a command drawn as the f-shifted, g-shifted or primary key that runs it | keycap | `X` |
 | `\menu{NAME}` | a menu named in prose | `[NAME]` | `NAME (menu)` |
 | `\mmenu{NAME}` | a menu on a softkey | reverse-video cap | `NAME (menu)` |
@@ -348,17 +348,17 @@ listing whose rejig round trip changes it.
 ### Stack traces
 
 `\begin{rpntrace}[OPTIONS]{heading}` … `\end{rpntrace}` shows keys and
-the stack after each step; `\rpntracefile[OPTIONS]{NAME}{heading}` reads
+the stack after each step; `\rpntracefile[OPTIONS]{NAME}{heading}` takes
 the rows from `tex/programs/NAME/trace.tex`, whose first column
 `make refdb47-check-trace` compares with `program.tex` step for step.
 A row is `keys & X & Y & Z & T & note \\`; the last row has no `\\`.
 
 * **Options:** `num` numbers the steps, `dense` takes one size less and
-  tighter register gaps, for rows that carry whole sub-expressions (the
+  tighter register gaps, for rows with whole sub-expressions (the
   Mach trace). A trace is set in `\small`, a dense one in
   `\footnotesize`. There is no other size.
 * **Heading:** name the inputs as the formula does and give the result.
-* **Note column:** what a value stands for, in `\footnotesize`, maths
+* **Note column:** what a value is, in `\footnotesize`, maths
   allowed. It takes the room the line has left: a short note stays on
   its row, a longer one wraps, so keep notes short. It is out of the
   copy text. For a trace of a program, the notes are the step comments
@@ -649,13 +649,13 @@ RVAR  tex/08-fractions.tex:9  \cmd{D.MAX} → 'D.MAX'
       'D.MAX' is a reserved variable (CAT_RVAR in items.c) and no command; write \vr{D.MAX}
 ```
 
-**AMBIGUOUS** — a softkey label several commands share, written as if it
+**AMBIGUOUS**: a softkey label several commands share, written as if it
 named one: `\mcmd{PER.}` could be IPER., FPER. or RPER. Name the one
 meant, `\mcmdi{RPER.}{PER.}`, or write `\mfam{PER.}` for the whole
 family. A label that is also a catalog name, `EDIT`, names that command
 and is not reported. Exits 1.
 
-**FAMILY** — `\mfam{X}` where X is no label several commands share. It
+**FAMILY**: `\mfam{X}` where X is no label several commands share. It
 names one command, so it takes that command's macro. Exits 1.
 
 ```
