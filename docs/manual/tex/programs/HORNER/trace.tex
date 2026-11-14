@@ -3,7 +3,8 @@
 %
 % The first column must match program.tex op for op --
 % tools/refdb47-check-trace.py enforces it, because this is the copy a
-% reader types in. Annotations stay on the C47 wire: `ax*x`, not `ax²`.
+% reader types in. The register cells are symbols, not what the display
+% shows, so they are maths ($ax+b$), not the calculator's numeric font.
 %
 % The last row carries no trailing \\ -- the environment supplies it.
 %
@@ -15,10 +16,10 @@
 % RCL lifts, so after step 2 the argument is in X alone; the copy in Y
 % arrives with ENTER at step 3 and is not consumed until step 6.
 LBL ‘HORNER’ &           &   &  &  \\
-\rpntab RCL ‘X’      & x         &   &  &  \\
-\rpntab ENTER        & x         & x &  &  \\
-\rpntab RCL× ‘a’     & ax        & x &  &  \\
-\rpntab RCL+ ‘b’     & ax+b      & x &  &  \\
-\rpntab ×            & (ax+b)x   &   &  &  \\
-\rpntab RCL+ ‘c’     & ax*x+bx+c &   &  &  \\
+\rpntab RCL ‘X’      & $x$       &   &  &  \\
+\rpntab ENTER        & $x$       & $x$ &  &  \\
+\rpntab RCL× ‘a’     & $ax$      & $x$ &  &  \\
+\rpntab RCL+ ‘b’     & $ax+b$    & $x$ &  &  \\
+\rpntab ×            & $(ax+b)x$ &   &  &  \\
+\rpntab RCL+ ‘c’     & $ax^2+bx+c$ &   &  &  \\
 \rpntab RTN          &           &   &  &
