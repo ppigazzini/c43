@@ -1529,6 +1529,9 @@ def main(argv: list[str] | None = None) -> int:
     # an error rather than a choice. See load_known's docstring.
     rvar_names = rvar_all - known_short
     shared_labels = load_shared_labels(items_path)
+    # WPER ➉, WCOM ➈, WDOT ⋅ and WTICK ' have a four-per-em space the text
+    # writes as \\, and the name as read drops it: look labels up without it.
+    shared_by_bare = {_strip_thin_spaces(k): v for k, v in shared_labels.items()}
     ambiguous: list[dict] = []
     family_bad: list[dict] = []
     family_calls = 0
@@ -1583,9 +1586,7 @@ def main(argv: list[str] | None = None) -> int:
         for macro, starred, arg, lineno, commented, keyed in extract_cmds(path):
             if macro in _FAMILY_MACROS and not commented:
                 family_calls += 1
-                # WPER ➉ has a four-per-em space the text writes as \\,
-                label = _strip_thin_spaces(canonicalise(arg)[0])
-                if not any(_strip_thin_spaces(k) == label for k in shared_labels):
+                if not shared_by_bare.get(_strip_thin_spaces(canonicalise(arg)[0])):
                     family_bad.append({"file": str(path), "line": lineno, "arg": arg})
                 continue
             if commented:
@@ -1599,7 +1600,7 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             if not keyed and macro not in _FLAG_MACROS \
                     and macro not in _MENU_MACROS and macro != "vr":
-                owners = shared_labels.get(canonicalise(arg)[0])
+                owners = shared_by_bare.get(_strip_thin_spaces(canonicalise(arg)[0]))
                 if owners:
                     ambiguous.append({
                         "file": str(path), "line": lineno,
