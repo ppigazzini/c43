@@ -218,6 +218,42 @@
 \newcommand{\cnameindexseemany}[3]{%
   \AtBeginDocument{\index[commands]{#1@\cnidxname{#2}|cnidxseemany{#3}}}}
 
+% \mfam{PER.} names a softkey label as the whole family that shares it,
+% IPER., FPER. and RPER. Its page is filed under the label and under
+% every member, each member's entry printing the label after it,
+% "IPER. (PER.)"; the label gets a "see also" line naming them all. The
+% table holds the writes per spelling, as \cnameindexpair does, and
+% refdb47 decides who is in the family, so a member the text never names
+% still has its entry and its link target. The "see also" lines are
+% collected and written just before \printindex, the last page the
+% index file sees (imakeidx closes it there), so makeindex files each
+% after its label's own pages.
+\makeatletter
+\renewcommand{\cnameindexfamily}[1]{%
+  \ifcsname cnidxfam@\detokenize{#1}\endcsname
+    \expandafter\@firstoftwo
+  \else
+    \expandafter\@secondoftwo
+  \fi
+  {\csname cnidxfam@\detokenize{#1}\endcsname}%
+  {\index[commands]{#1@\cnidxname{#1}|hyperpage}}}
+\newcommand{\cnidxseealso}[2]{\emph{\alsoname}\def\cnidx@sep{ }%
+  \@for\cnidx@id:=#1\do{\cnidx@sep
+    \hyperlink{cnidx.\cnidx@id}{\csname cnidxfamtext@\cnidx@id\endcsname}%
+    \def\cnidx@sep{, }}}
+\makeatother
+% A member in a "see also" line is named alone, IPER., not IPER. (PER.).
+\newcommand{\cnameindexfamname}[2]{%
+  \expandafter\def\csname cnidxfamtext@#1\endcsname{\cnidxname{#2}}}
+\newcommand{\cnameindexlabel}[2]{\index[commands]{#1@\cnidxname{#2}|hyperpage}}
+\newcommand{\cnameindexfamdef}[2]{%
+  \expandafter\def\csname cnidxfam@\detokenize{#1}\endcsname{#2}}
+\newcommand{\cnameindexseealsos}{}
+\makeatletter
+\newcommand{\cnameindexseealso}[3]{%
+  \g@addto@macro\cnameindexseealsos{\index[commands]{#1@\cnidxname{#2}|cnidxseealso{#3}}}}
+\makeatother
+
 % A section title is written to the PDF bookmarks as plain text, and
 % hyperref has no way of knowing what a naming macro means, so the raw
 % index argument reached the bookmark: `mutool show ... outline' printed
@@ -251,6 +287,8 @@
   \def\cnameindexcmd#1{}%
   \def\cnameindexmenu#1{}%
   \def\cnameindexmenuname#1{}%
+  \def\cnameindexfamily#1{}%
+  \def\mfam#1{#1}%
   \def\cmd#1{#1}%
   \def\cmdi#1#2{#1}%
   \def\cmdmenu#1{#1}%
@@ -872,6 +910,7 @@ Manual typeset \BuildDate.
 \input{34-appnotes.tex}
 \input{33-resources.tex}
 
+\cnameindexseealsos
 \printindex[commands]
 
 \end{document}

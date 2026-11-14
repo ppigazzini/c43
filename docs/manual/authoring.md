@@ -82,6 +82,7 @@ How things *look* is the next section.
 |---|---|---|---|
 | `\cmd{X}` | catalog / PEM / program name | `X` in mono | `X` |
 | `\mcmd{X}` | a command on a softkey, by its softkey label | softkey cap | `X` |
+| `\mfam{X}` | a softkey label that stands for the whole family sharing it (`PER.` for IPER., FPER., RPER.) | softkey cap | `X` and every member |
 | `\fcmd{X}`, `\gcmd{X}`, `\pcmd{X}` | a command drawn as the f-shifted, g-shifted or primary key that runs it | keycap | `X` |
 | `\menu{NAME}` | a menu named in prose | `[NAME]` | `NAME (menu)` |
 | `\mmenu{NAME}` | a menu on a softkey | reverse-video cap | `NAME (menu)` |
@@ -121,6 +122,17 @@ Which form, by where the name appears:
   keys stay `\key{}`, so ENTER pressed in every example does not fill
   the index; shifted keys keep `\fcmd` / `\gcmd`.
 * **Lists and tables of menus.** `\lmenu{NAME}`, without brackets.
+* **A softkey label several commands share.** The separators are the
+  common case: `PER.` is IPER., FPER. and RPER., the period in the
+  integer part, the fraction and the radix. Where the text means one of
+  them, it names that one, `\mcmdi{RPER.}{PER.}` for the radix. Where it
+  means the label as such, a table of what each separator looks like,
+  `\mfam{PER.}`: the page is filed under `PER.` and under every member,
+  and the index lists `IPER. (PER.)` and the others, with
+  "PER., see also FPER., IPER., RPER.". The family comes from refdb47,
+  so a member the text never names still gets its entry. A bare
+  `\mcmd{PER.}` is refused (AMBIGUOUS), and `\mfam` takes only a label
+  several commands share (FAMILY).
 * **Placeholders.** `NAME` or `MENU` in a convention list switch the
   index hook off locally, as section 1.4 does with
   `\renewcommand{\cnameindexmenumenu}[1]{}` inside the label.
@@ -603,6 +615,19 @@ accepted, so `\cmd{X}` and `\cmd{A}` are untouched. Exits 1.
 ```
 RVAR  tex/08-fractions.tex:9  \cmd{D.MAX} → 'D.MAX'
       'D.MAX' is a reserved variable (CAT_RVAR in items.c) and no command; write \vr{D.MAX}
+```
+
+**AMBIGUOUS** — a softkey label several commands share, written as if it
+named one: `\mcmd{PER.}` could be IPER., FPER. or RPER. Name the one
+meant, `\mcmdi{RPER.}{PER.}`, or write `\mfam{PER.}` for the whole
+family. A label that is also a catalog name, `EDIT`, names that command
+and is not reported. Exits 1.
+
+**FAMILY** — `\mfam{X}` where X is no label several commands share. It
+names one command, so it takes that command's macro. Exits 1.
+
+```
+AMBIGUOUS  tex/04-numentry.tex:277  \mcmd{PER.}: FPER., IPER., RPER.; write \mcmdi{FPER.}{PER.} or \mcmdi{IPER.}{PER.} or \mcmdi{RPER.}{PER.}, or \mfam{PER.} for the whole family
 ```
 
 **MENU-ARRAY** — the commonest menu mistake, and a silent one: you

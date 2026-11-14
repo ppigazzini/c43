@@ -219,6 +219,9 @@
 % place its markup behaved differently from a note's.
 \newcommand{\cnameindexmenuname}[1]{}
 \newcommand{\cnameindexmenumenu}[1]{}
+% The fifth, for a softkey label that stands for a whole family of
+% commands, \mfam below. Same shape and the same rule.
+\newcommand{\cnameindexfamily}[1]{}
 
 % ---------------------------------------------------------------------
 % The minus a name carries
@@ -413,6 +416,14 @@
 \newcommand{\mcmd}[1]{\cmdmenu{#1}}
 \newcommand{\mcmdi}[2]{\cmdmenui{#1}{#2}}
 \newcommand{\mcmds}[2]{\cmdmenus{#1}{#2}}
+
+% a softkey label that stands for the whole family of commands sharing
+% it: \mfam{PER.} is IPER., FPER. and RPER. at once, the separator in
+% the integer part, the fraction and the radix. One member is named
+% with \mcmdi{RPER.}{PER.}; the name checker refuses a bare
+% \mcmd{PER.} and accepts \mfam only for a label several commands
+% share.
+\newcommand{\mfam}[1]{\cnameindexfamily{#1}\mkey{#1}}
 
 % a menu, shown as the key that opens it
 \newcommand{\fmenu}[1]{\cnameindexmenuname{#1}\fkey{#1}}

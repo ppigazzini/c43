@@ -104,6 +104,17 @@ def index_keys(tex: Path) -> list[tuple[str, str, str]]:
     return keys
 
 
+# \\mfam{PER.}, a softkey label meaning the whole family that shares it.
+_FAM_RE = re.compile(r"\\mfam\{")
+
+
+def fam_keys(tex: Path) -> list[str]:
+    """The argument of every \\mfam in one file, comments skipped."""
+    lines = tex.read_text(encoding="utf-8").splitlines()
+    text = "\n".join(ln[:_check.comment_from(ln)] for ln in lines)
+    return [b[0] for m in _FAM_RE.finditer(text) if (b := _braced(text, m.end() - 1))]
+
+
 # The menu macros, which index "<name> (menu)" through \\cnameindexmenuname
 # and \\cnameindexmenumenu; the i forms name the key first, the s forms
 # give "sort@text".
@@ -338,7 +349,20 @@ def main(argv: list[str] | None = None) -> int:
               for label, owners in label_owners.items()
               if len(owners) > 1 and label not in catalog and label not in spellings}
     shared = {label: targets for label, targets in shared.items() if targets}
-    force = {t for targets in shared.values() for t in targets}
+
+    # A label written \\mfam{PER.} stands for its whole family. The members
+    # come from refdb47, all of them, not only the ones the text names: the
+    # page is filed under each, so each needs its entry and its anchor.
+    families: dict[str, set[str]] = collections.defaultdict(set)
+    for tex in args.tex:
+        for key in fam_keys(Path(tex)):
+            got = command(key)
+            if got and len(label_owners.get(got[0], ())) > 1 and got[0] not in catalog:
+                families[got[0]].add(key)
+    family_of = {m: label for label in families for m in label_owners[label]}
+    for label in families:
+        shared.pop(label, None)
+    force = {t for targets in shared.values() for t in targets} | set(family_of)
 
     lines, counts = [], collections.Counter()
     for entry in sorted(spellings):
@@ -376,6 +400,8 @@ def main(argv: list[str] | None = None) -> int:
             counts["pairs"] += 1
         else:
             counts["other"] += 1
+        if entry in family_of and not paired:
+            text = f"{text} ({_replace_unicodechars(_tex_text(family_of[entry]))})"
         # The sort key: the one the author gave with an s form,
         # \\cmds{i\\,C}{i\\,\\CC}, else the name with its letters (_sort_key).
         # Either way as plain text, never TeX code: a macro in a sort key
@@ -396,6 +422,26 @@ def main(argv: list[str] | None = None) -> int:
             lines.append(f"\\cnameindexpair{{{key}}}{{{sort}}}{{{ident}}}")
         if paired:
             lines.append(f"\\cnameindexsee{{{_sort_key(soft)}}}{{{soft_text}}}{{{ident}}}")
+
+    # Family members the text never names: an entry, so the label's pages
+    # and its "see also" have somewhere to go.
+    for member in sorted(set(family_of) - set(spellings)):
+        lines.append(f"% {member}")
+        lines.append(f"\\cnameindexentry{{{_id(member)}}}"
+                     f"{{{_tex_text(member)} ({_tex_text(family_of[member])})}}")
+        counts["members"] += 1
+    for label in sorted(families):
+        members = sorted(label_owners[label])
+        writes = (f"\\cnameindexlabel{{{_sort_key(label)}}}{{{_tex_text(label)}}}"
+                  + "".join(f"\\cnameindexpaired{{{_sort_key(m)}}}{{{_id(m)}}}" for m in members))
+        lines.append(f"% {label} = {', '.join(members)}")
+        for m in members:
+            lines.append(f"\\cnameindexfamname{{{_id(m)}}}{{{_tex_text(m)}}}")
+        for key in sorted(families[label]):
+            lines.append(f"\\cnameindexfamdef{{{key}}}{{{writes}}}")
+        lines.append(f"\\cnameindexseealso{{{_sort_key(label)}}}{{{_tex_text(label)}}}"
+                     f"{{{','.join(_id(m) for m in members)}}}")
+        counts["families"] += 1
 
     for label in sorted(shared):
         ids = ",".join(_id(t) for t in shared[label])
@@ -425,6 +471,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"WROTE  {args.out}: {counts['pairs'] + counts['other']} entries, "
           f"{counts['pairs']} of them name pairs, "
           f"{counts['shared']} shared labels with a see line, "
+          f"{counts['families']} families ({counts['members']} members named nowhere else), "
           f"{counts['menus']} menu sort keys")
     return 0
 
