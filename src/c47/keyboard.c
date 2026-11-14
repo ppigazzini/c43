@@ -240,7 +240,7 @@ static void executeFunction(const char *data, int16_t item_);
         sm = &softmenu[menuId];
         row = min(3, (sm->numItems + modulo(firstItem - sm->numItems, 6))/6 - firstItem/6) - 1;
         if(itemShift/6 <= row && firstItem + itemShift + fn < sm->numItems) {
-          item = (sm->softkeyItem)[firstItem + itemShift + fn] % 10000;
+          item = (sm->softkeyItem)[firstItem + itemShift + fn];
 
           if(item == ITM_PROD_SIGN) {
             item = (getSystemFlag(FLAG_MULTx) ? ITM_DOT : ITM_CROSS);
