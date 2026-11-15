@@ -179,6 +179,7 @@
     \newfontchars{0x24b6}{0x0041}{26}{sup} % superscript A-Z
     \newfontchars{0x24d0}{0x0041}{26}{sub} % subscript A-Z
     \newfontalt{⑽}{\ifmmode\mathsmaller{10}\else\textscale{0.75}{10}\fi} % 10 for x10
+    \newfontalt{−}{-} % replace minus with hyphen for StandardFont/NumericFont
 
     \newcommand{\supc}[1]{%
       \directlua{
@@ -214,8 +215,9 @@
     \catcode`\%=12
     \newcommand{\eex}[2][\;]{\directlua{
       local exps = string.gsub("#2", "%s*E(-?%d+)%s*", "×⑽"..[[\string\supc]].."{%1}")
+      local minus = string.gsub(exps, "-(%d+)", utf8.char(0x2212).."%1")
       local spc = [[\noexpand#1]]
-      local spcs = string.gsub(exps, "([%s%d]+)", function(mant)
+      local spcs = string.gsub(minus, "([%s%d]+)", function(mant)
         return string.gsub(mant, "%s+", spc)
       end)
       tex.sprint(spcs)
