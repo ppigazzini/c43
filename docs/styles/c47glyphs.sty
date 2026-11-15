@@ -276,8 +276,12 @@
 
 \newcommand{\lsub}[1]{{\raisebox{-0.25ex}{\textscale{0.75}{#1}}}}
 \newcommand{\lsup}[1]{{\raisebox{0.6ex}{\textscale{0.75}{#1}}}}
-\newcommand{\tamsub}[1][\textit{n}]{\lsub{#1}}
-\newcommand{\tamval}[1][\textit{n}]{\keysIn{#1}}
+\newcommand{\tamsub}[1][n]{%
+  \if n\detokenize{#1}\relax{\lsub{\textit{#1}}}%
+  \else\lsub{#1}\fi}
+\newcommand{\tamval}[1][n]{%
+  \if n\detokenize{#1}\relax{\keysIn{\textit{#1}}}%
+  \else\keysIn{#1}\fi}
 
 \newcommand{\ccmd}[1]{\mcmd{#1}\cdesign@sub{CAT}}
 \newcommand{\scmd}[2][\textit{n}]{\mcmdi{#2@#2\tamsub}{#2\tamsub[#1]}}
