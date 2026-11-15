@@ -141,7 +141,7 @@ Some rough guidance:
 \item \srbcmd[3]{ALL} is the safe default. It shows as many digits as fit.
 With \cbflag[s]{TRL0} set, the default, a value with more digits than
 fit is rounded to the line and keeps the zeros at its end:
-$1+10^{-30}$ shows as \screenRes{1.000\,000\,000\,000\,000\,000\,0}, so
+\keysIn{1+10\supc{-30}} shows as \screenEex{1.000 000 000 000 000 000 0}, so
 the zeros tell you the value is not exactly 1. With \cbflag[c]{TRL0}
 clear, it shows as \screenRes{1.}, the same as an exact 1. A value that
 fits, such as 0.25, shows the same either way.
@@ -263,8 +263,8 @@ For the typical Indian number system \enquote{\,12,34,567} set
 
 \scmd{IPGRP1x} keeps a lone leading digit in the first group:
 when the integer part has one digit more than that group and the digit is
-\tamval\ or smaller, no separator is set, so \screenRes{1\,234} displays as
-\screenRes{1234}. With \scmd[9]{IPGRP1x}, which the \mcmd{USA} preset sets, every
+\tamval\ or smaller, no separator is set, so \screenEex{1 234} displays as
+\screenEex{1234}. With \scmd[9]{IPGRP1x}, which the \mcmd{USA} preset sets, every
 four-digit number is unbroken, and \scmd[0]{IPGRP1x}, the default, turns it off.
 \end{tip}
 
@@ -378,7 +378,7 @@ For the gory details, see \refan{0014}.
 \item For \srbcmd{SIG}: \keysIn{\tamval+1} significant digits.
 \item For \srbcmd{ALL}: the maximum number of trailing zeros allowed
 before falling back to a more compact format. The default is 3, which
-means a real \shows{1.0000} is displayed as \screenRes{1.000\,0} but
+means a real \shows{1.0000} is displayed as \screenEex{1.000 0} but
 \shows{1.00000} switches to scientific to avoid an excess of zeros.
 \item For \srbcmd{UNIT}: \keysIn{\tamval+1} significant digits, but with the exponent
 expressed as an SI prefix.
@@ -403,7 +403,7 @@ calculator to display \enquote{$\approx 0$} instead of the actual value when
 $|x| < 10^{-n}$.
 This is useful in matrices and other compound displays where tiny
 floating-point residue would otherwise clutter the screen with
-\texttt{1.234E-30}-shaped noise. \scmd[0]{HIDE} disables the
+\calcRes{\eex{1.234E-30}}-shaped noise. \@\scmd[0]{HIDE} disables the
 behaviour.
 
 \section{Examples of display formats in action}
@@ -415,9 +415,9 @@ Set \srbcmd[4]{FIX}, then enter \pi:
 
 \fcmd{SHOW} reveals the underlying \texttt{3.141592653589793238462643383279503}.
 
-\medskip\noindent Switch to \srbcmd[4]{SCI}: \texttt{3.1416E0}. Switch
-to \srbcmd[4]{ENG}: \texttt{3.1416E0}. Switch to \srbcmd[4]{UNIT}:
-\screenRes{3.1416} (no prefix, since $|\pi| < 1\text{k}$).
+\medskip\noindent Switch to \srbcmd[4]{SCI}: \screenEex{3.141 6E0}. Switch
+to \srbcmd[4]{ENG}: \screenEex{3.141 6E0}. Switch to \srbcmd[4]{UNIT}:
+\screenEex{3.141 6} (no suffix, since |\pi|$ < 1\text{k}$).
 
 \medskip\noindent Now enter $1\,234\,567$ and watch:
 \srbcmd[4]{FIX} \texttt{1\,234\,567.0000};
