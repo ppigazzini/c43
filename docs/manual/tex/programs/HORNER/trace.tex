@@ -3,7 +3,8 @@
 %
 % The first column must match program.tex op for op --
 % tools/refdb47-check-trace.py enforces it, because this is the copy a
-% reader types in. Annotations stay on the C47 wire: `ax*x`, not `ax²`.
+% reader types in. The register cells are symbols, not what the display
+% shows, so they are maths ($ax+b$), not the calculator's numeric font.
 %
 % The last row carries no trailing \\ -- the environment supplies it.
 %
@@ -12,19 +13,16 @@
 % the PDF layer, so the copy is unchanged -- and refdb47-check-trace
 % strips it from column one.
 %
-% END is flush with LBL, the way the calculator's program-entry view
-% reads it: the two delimit the program, the steps between them are the
-% body. program.tex is rendered the same way, by unindent_end() in
-% tools/refdb47-regen-programs.py.
+% The sixth column holds the notes: the step comments of program.tex,
+% shortened where needed. It is out of the copy text and of the check.
 %
 % RCL lifts, so after step 2 the argument is in X alone; the copy in Y
 % arrives with ENTER at step 3 and is not consumed until step 6.
 LBL ‘HORNER’ &           &   &  &  \\
-\rpntab RCL ‘X’      & x         &   &  &  \\
-\rpntab ENTER        & x         & x &  &  \\
-\rpntab RCL× ‘a’     & ax        & x &  &  \\
-\rpntab RCL+ ‘b’     & ax+b      & x &  &  \\
-\rpntab ×            & (ax+b)x   &   &  &  \\
-\rpntab RCL+ ‘c’     & ax*x+bx+c &   &  &  \\
-\rpntab RTN          &           &   &  &  \\
-END                  &           &   &  &
+\rpntab RCL ‘X’      & $x$       &   &  &  \\
+\rpntab ENTER        & $x$       & $x$ &  &  & copy of $x$ in Y \\
+\rpntab RCL× ‘a’     & $ax$      & $x$ &  &  \\
+\rpntab RCL+ ‘b’     & $ax+b$    & $x$ &  &  \\
+\rpntab ×            & $(ax+b)x$ &   &  &  & takes the copy \\
+\rpntab RCL+ ‘c’     & $ax^2+bx+c$ &   &  &  \\
+\rpntab RTN          &           &   &  &

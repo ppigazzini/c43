@@ -542,7 +542,7 @@ make refdb47-emit-layout LAYOUT=C47 STYLE=table
 make refdb47-emit-verb-card VERB=SOLVE
 # pass extra flags via EMITFLAGS, e.g.
 make refdb47-emit-layout LAYOUT=C47 STYLE=sketch \
-  EMITFLAGS='--output=tex/figures/c47-keyboard.tex'
+  EMITFLAGS='--output=sketch.tex'
 ```
 
 Tracked vs. ephemeral output: snippets are emitted to stdout by

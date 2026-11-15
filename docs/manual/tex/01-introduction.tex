@@ -1,8 +1,4 @@
 % =============================================================================
-\part{Tutorial}\label{part:tutorial}
-% =============================================================================
-
-% =============================================================================
 \chapter{Introduction}\label{ch:intro}
 % =============================================================================
 
@@ -233,7 +229,7 @@ create this syntax and the other ones is specified in README.md
 and authoring.md.}
 means: open the \mmenu{PREF} menu, then press \key{F1}.
 Where a menu has more than one page, the page number follows
-the menu name: \mmenuati{PREF}{PREF.2}{F1} is \key{F1} on page~2 of
+the menu name: \mmenup[2]{PREF}\atp{F1} is \key{F1} on page~2 of
 \mmenu{PREF}. A page has up to \emph{eighteen} entries, six softkeys in each
 of three rows (unshifted, \fkey{}-shifted and \gkey{}-shifted).
 
@@ -313,6 +309,10 @@ legend above the key), not the key's own label: \fcmd{\ii} means
 shift key.
 \item[\gkey{NAME}] The same for the blue \gkey{} shift, naming the
 blue legend. On the C47/DM42 this is two taps of the single shift key.
+\item[\fkeybare{NAME}] Once a passage has shown the shift, a later
+mention may leave it out: the legend is shown alone in the colour of its
+shift, orange for \fkey{}, blue for \gkey{}. So \fcmdb{\undo} after
+\fcmd{\undo} is the same key.
 \item[{\renewcommand{\cnameindexmenumenu}[1]{}\mmenuat{NAME}{Fn}}] Menu page \texttt{NAME}, softkey \texttt{Fn}.
 For example \mmenuat{DISP}{F4} means \enquote{in the \mmenu{DISP} menu,
 page~1, press softkey \key{F4}}.
@@ -328,7 +328,7 @@ and their {labels} show the current value. In the manual, the
 \tamval\ after the label stands for that current value.
 \item[\mkey{CHOICE\rb}] Some softkeys are members of a radio button group,
 usually shown \set\ or \clear\ according to their default state.
-\item[\cbflag{FLAG}] A flag is a check box, also usually shown \set\ 
+\item[\mkey{FLAG\cb}] A flag is a check box, also usually shown \set\ 
 or \clear\ according to its default state.
 \item[\texttt{NAME}] On-screen calculator text. This can refer to
 named identifiers, commands, functions, settings, variables,
@@ -350,19 +350,23 @@ full.
 
 \textbf{An item can have two names.} A catalog entry has a full name
 and a short label that fits above a softkey, and the two need not
-match: \ccmd{ASSIGN}{FCNS} is the name you pick from the catalog,
+match: \ccmd{ASSIGN} is the name you pick from the catalog,
 \mcmd{ASN} the label the display prints for it. Both name the same
 item, and this manual uses whichever one appears in the place under
 discussion.
 
-\textbf{The same notation is written two ways.} In the tutorial chapters
-keys and softkey labels appear as boxes; in the reference part they
-are written compactly, so \pcmd{ENTER} becomes \cmd{ENTER},
-\mcmd{ASN} becomes \cmd{ASN} and \mmenu{KEYS} becomes \menu{KEYS}\@.
+\textbf{The same notation is written two ways.} In the 
+\autoref{part:tutorial} (\nameref{part:tutorial}) and 
+\autoref{part:reference} (\nameref{part:reference}) chapters keys 
+and softkey labels appear as boxes. In 
+\autoref{part:appendices} (\nameref{part:appendices}) the keys
+stay drawn, but softkey labels and menus are written compactly:
+\mcmd{ASN} becomes \cmd{ASN}, and \mmenu{KEYS} and \gmenu{KEYS} both
+become \menu{KEYS}, a menu named without the shift that opens it.
 The meaning is identical: only
 the depiction changes, and no difference should be read into it. The
-reference chapters are dense with key names, where full boxes would
-crowd the tables.
+chapters of \autoref{part:appendices} are dense with these names, where
+a box on each would crowd the tables.
 
 \textbf{Digits and alpha text have no box at all}, and are written as
 you would type them: \fcmd{\ii} between \keysIn{0.5} and \keysIn{0.75}
@@ -384,7 +388,7 @@ The R47 is uncompromisingly RPN\@. If you have never used an RPN
 calculator before, read \autoref{sec:rpn-primer} (the RPN primer) first
 and then come back. The short version: RPN takes operands first,
 operators afterwards. \@\keysIn{3 4 +} computes \shows{3+4}; \keysIn{3
-\pcmd{ENTER} 4 +} on the R47 does the same. The stack is a small bag of
+\pcmd{ENTER} 4 \pcmd{+}} on the R47 does the same. The stack is a small bag of
 intermediate results that the calculator manages for you.
 
 \section{Getting help while you read}

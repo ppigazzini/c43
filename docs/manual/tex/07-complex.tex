@@ -245,7 +245,7 @@ adiabatic equation $A = \sqrt{I^2 t}/94$.
 \begin{example}
 \noindent\textbf{Engineering display setup} (R47):
 \begin{quote}
-\keysIn{\fmenu{DISP} \mcmd{SIG} 3}\quad ; 3 significant digits \\
+\keysIn{\fmenu{DISP} \srbcmd[3]{SIG}}\quad ; 3 significant digits \\
 \keysIn{\key{\uparrow} \mcmd{CPX\jj} \mcmd{CPXmul} \mcmd{MULT·}}\quad ; complex format \enquote{1.234+j$\cdot$4.567} \\
 \keysIn{\gmenu{TRG} \mcmd{DEG}}\quad ; angles in degrees \\
 \keysIn{\gmenu{CPX} \mcmd{RECT}}\quad ; rectangular output
@@ -295,7 +295,7 @@ complex argument, and the result inherits the tag's angular display
 mode for polar display.
 \item For per-unit (p.u.) calculations one would use \srbcmd[3]{FIX}
 instead of \srbcmd[3]{SIG}; the example is in absolute units to
-exercise \mcmd{SIG} formatting.
+exercise \srbcmd{SIG} formatting.
 \end{itemize}
 
 (C47 keystrokes for the same problem differ slightly. Consult

@@ -22,13 +22,13 @@ Inside the stopwatch:
 \textbf{Key} & \textbf{Cmd} & \textbf{Effect} \\
 \midrule
 \key{R/S}              & \cmd{R/S}                     & start / stop the running timer \\
-\key{$\leftarrow$}     & \cmd{RESET}                   & reset both the running and lap times \\
+\key{\leftarrow}     & \cmd{RESET}                   & reset both the running and lap times \\
 \key{ENTER}            & \cmd{TIM$\to$R}              & store the running time in a number-indexed global register \\
 \key{.}                & \cmd{LAP$\to$R}              & store the lap time in that same manner, then reset the lap timer \\
 \key{$\Sigma+$}        & \cmd{TIM$\to\Sigma$}         & append the running time to the \texttt{STATS} matrix instead of \R{00}\dots{} \\  % keys-ok: the firmware draws this hint as [Sigma+] on both, softmenus.c:3654
 \key{+}                & \cmd{LAP$\to\Sigma$}         & append the lap time to \texttt{STATS} and reset the lap timer \\
 \key{0}--\key{9}       & ---                           & override the current register index \\
-\key{$\uparrow$}, \key{$\downarrow$} & ---             & increment / decrement the current register index \\
+\key{\uparrow}, \key{\downarrow} & ---             & increment / decrement the current register index \\
 \fkey{F2}              & \cmd{REGS}                    & open the register browser \\
 \fkey{F3}              & \cmd{RCL}                     & recall a register value into the running timer \\
                        & \cmd{RCL⧖}                    & recall a register value into the countdown timer \\
@@ -67,8 +67,8 @@ countdown timer (when set) appears below the running timer with a
 
 The CRA (Current Register Address) is shown in square brackets:
 this is the register where the next \cmd{TIM$\to$R} or \cmd{LAP$\to$R}
-will store. Increment with \key{$\uparrow$}, decrement with
-\key{$\downarrow$}, or set directly by typing two digits.
+will store. Increment with \key{\uparrow}, decrement with
+\key{\downarrow}, or set directly by typing two digits.
 
 \section{Use cases}
 
@@ -96,7 +96,7 @@ R/S                  ; start
 
 \noindent The display shows the countdown with \ann{⧖} below the
 running timer. A beep at zero signals the end. Press \cmd{RESET}
-(\key{$\leftarrow$}) to clear and reuse.
+(\key{\leftarrow}) to clear and reuse.
 \end{example}
 
 \paragraph{Statistical timing.} \cmd{TIM$\to\Sigma$} appends the
@@ -148,5 +148,5 @@ $100\,\mathrm{ms}$.
 Pressing \key{EXIT} in the stopwatch leaves the app, but the running
 timer keeps counting (so an incidental key-press in the main calculator
 does not lose your measurement). Re-enter via \cmd{STOPW} and the
-display picks up where it left off. Press \key{$\leftarrow$}
+display picks up where it left off. Press \key{\leftarrow}
 (\cmd{RESET}) inside the stopwatch to zero everything.

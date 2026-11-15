@@ -94,7 +94,7 @@ For the \emph{Hewlett-Packard} feel, clear \emph{eRPN}; for the
 matches your habits.
 \end{tip}
 
-\subsection{A second calculation: chained operations}
+\subsection{A second calculation: chained operations}\label{sec:chained}
 
 To get a feel for how the stack stores intermediate results
 automatically, compute
@@ -103,10 +103,14 @@ automatically, compute
   \frac{12 + (6\times 4 - 4)}{8}
 \]
 
-\noindent{\footnotesize\emph{(Left of the \emph{;} is what you
-press; right of it is the stack afterwards: annotation, not
-keystrokes. The notation is introduced properly in
-\autoref{sec:trace-notation}.)}}
+\noindent The calculation is shown as a \emph{stack trace}, read in two
+halves. Left of the \texttt{;} is what you press; right of it, under
+\X, \Y, \Z, \T, is the stack after those keys, and a note names what
+a value is: annotation, not keystrokes. A blank cell means the
+register is empty, and the columns stop at four, as deep as most work
+goes; the machine has eight (\autoref{sec:ssize}). Here every row is
+one step, numbered on the left; a longer trace puts several keys in a
+row.
 
 \begin{rpntrace}[num]{evaluate (12 + (6*4 - 4)) / 8, result: \screenNum{4}}
 6      &    &  &  &  & (in NIM) \\
@@ -159,7 +163,7 @@ ENTER & 200 &     &  &  \\
 \end{rpntrace}
 
 \noindent The point is the third row, and it is the first time \Y\
-earns its keep: \mcmd{\%} lifts the \keysIn{19} in, works out \shows{19\,\%}
+earns its keep: \mcmd{\%} lifts the \keysIn{19} in, works out \calcRes{19\,\%}
 of \keysIn{200}, and puts the answer in \X\ while \emph{leaving the
 original \keysIn{200} behind in} \Y. That is what makes the \pcmd{+} on
 the fourth row possible. A percent command that consumed its base would
@@ -230,7 +234,7 @@ USB, etc., see \autoref{ch:statusbar});
 by default; see \autoref{ch:stack});
 \item the current \emph{softkey menu} along the bottom: up to three
 rows of six labels mapped to \key{F1}--\key{F6} (unshifted on
-the bottom, f-shifted in the middle, g-shifted on top); pressing
+the bottom, \fkey{}-shifted in the middle, \gkey{}-shifted on top); pressing
 \fkey{} or \gkey{} underlines the active row.
 \end{enumerate}
 
@@ -297,9 +301,9 @@ presses, for technical reasons. The other keys all do.
 
 \subsection{Undo}\label{sec:undo}
 
-\cmd{UNDO} (\fcmd{\undo}, or the catalog) reverses
+\fcmd{\undo} (\ccmd{UNDO}) reverses
 the last stack operation. The undo buffer is a single step deep; it is
-not a session history. \@\cmd{UNDO} is most useful when you have just run a long
+not a session history. The \fcmdb{\undo} action is most useful when you have run a long
 calculation that did not produce the expected result and want to back
 up one step before figuring out what went wrong.
 
@@ -391,9 +395,9 @@ quickest way to the third page.
 row offers \srbcmd{FIX}, \srbcmd{SCI}, \srbcmd{ENG},
 \srbcmd{UNIT}, \srbcmd{SIG} and \srbcmd[3]{ALL}. They take a
 digit count, so \srbcmd[4]{FIX} shows four decimals and displays
-\pi\ as \screenRes{3.141\,6}, the gap being the digit grouping you just
-chose. \mcmd{SCI} is scientific, \mcmd{ENG} engineering in powers of a
-thousand, and \mcmd{ALL} every significant figure.
+\pi\ as \screenEex{3.141 6}, the gap being the digit grouping you just
+chose. \@\srbcmd{SCI} is scientific, \srbcmd{ENG} engineering in powers of a
+thousand, and \srbcmd{ALL} every significant figure.
 
 \paragraph{The angle unit, before any trigonometry.} \gmenu{TRG} opens
 with \rbcmd[s]{DEG}, \rbcmd{RAD} and \rbcmd{GRAD} on its first three
@@ -447,7 +451,7 @@ the catalog jumps to the first entry at or after them. The letters appear
 in the status bar. Only the first two letters are used for the search;
 3~seconds after the last press the search input resets, and you can type 2 letters again.
 Pick the primary softkey, or \fkey{} or \gkey{} for the second
-or third row; \key{\leftarrow} leaves the catalog.
+or third row; \key{EXIT} leaves the catalog.
 
 \subsection{Two ways to call a function}
 
@@ -488,11 +492,11 @@ without using the shift key, menus included: \lkey{CHS} opens
 \mmenu{MODE} on the C47 and \mmenu{DISP} on the R47. \@\key{EEX} and 
 \key{\leftarrow} do not cycle, and neither do the
 shift keys: on the R47 they sit in the same two rows, but they
-carry nothing to cycle to. The flags \rbflag[s]{M.1234}, \rbflag{M.124},
-\rbflag{M.14} configure the cycle (full / skip-\gkey{} / skip-\fkey{}-and-\gkey{}).
+carry nothing to cycle to. The flags \rbcmd[s]{M.1234}, \rbcmd{M.124},
+\rbcmd{M.14} configure the cycle (full / skip-\gkey{} / skip-\fkey{}-and-\gkey{}).
 \item \emph{Function keys} (\key{F1}--\key{F6}) follow the same logic
-with flags \rbflag{F.1234}, \rbflag[s]{F.124}, \rbflag{F.14}. Default behaviour
-on R47 is \rbflag[s]{F.124} (skip \gkey{}-shift on long-press, because \gkey{}-shift is
+with flags \rbcmd{F.1234}, \rbcmd[s]{F.124}, \rbcmd{F.14}. Default behaviour
+on R47 is \rbcmd[s]{F.124} (skip \gkey{}-shift on long-press, because \gkey{}-shift is
 still reachable via the \cbflag[s]{g.2Tp} double-tap described below).
 \item \emph{Numeric and arrow keys} do not have a long-press to keep
 arithmetic snappy.
@@ -519,7 +523,7 @@ firmware loading, the system reset, the clock, and USB mass storage.
 You will not need it for any of the arithmetic in this manual, and a
 new calculator needs it only to set the date and time.
 
-Reach it with \fmenu{PREF}\atp{F1} \mcmd{DMCP} and leave it with \key{EXIT},
+Reach it with \mcmd{DMCP}\mviap{\fmenu{PREF}}{F1} and leave it with \key{EXIT},
 which returns to R47 without resetting anything. Inside you will see
 roughly:
 
@@ -587,8 +591,8 @@ accident and its behaviour is startling if you do not know what it is.
 
 \fcmd{PRGM} toggles \emph{program-entry mode}, PEM\@. In it, most keys
 stop executing and start \emph{recording}: press \pcmd{+} and nothing is
-added: a step reading \keysIn{+} is written into the program instead.
-The status bar shows the step number, which is the indication.
+added: a step reading \screenStd{0001: +} is written into the program instead.
+The left side shows the step number, which is the indication.
 
 \begin{tip}
 \fcmd{PRGM} again leaves PEM and hands the keyboard back. If the

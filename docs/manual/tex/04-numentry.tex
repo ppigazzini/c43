@@ -84,12 +84,12 @@ exercises like \enquote{compute $100!$ exactly} or \enquote{factor $2^{67}-1$}
 practical:
 
 \begin{example}
-\noindent\keysIn{50 \fcmdi{x"!}{x!}}\quad gives \texttt{30414093201713378043612608166064768844377641568960512000000000000}
+\noindent\keysIn{50 \fcmdi{x"!}{x!}}\quad gives \calcRes{30414093201713378043612608166064768844377641568960512000000000000}
 (a long integer).
 
 \noindent\keysIn{50. \fcmdi{x"!}{x!}}\quad gives the same value but as a real in
 scientific notation (rounded to 34 significant digits), displaying as
-approximately \shows{3.041\,409{\times}10^{64}}.
+approximately \shows{\eex{3.041 409E64}}.
 
 \noindent\keysIn{50 \fcmdi{x"!}{x!} 49 \fcmdi{x"!}{x!} \pcmd{÷}}\quad gives the long integer \screenRes{50}, not
 $50.000\ldots$.
@@ -107,12 +107,12 @@ The R47 supports six numeric display modes, all configured from the
 \toprule
 \textbf{Format} & \textbf{Description} \\
 \midrule
-\cmd{ALL} & Show as many digits as fit. A number below $10^{-n}$, or too large for the line, is shown with a power of ten, in SCI form, or in ENG form with \rbcmd[s]{ENGOVR}; with $n=0$ only when digits would be lost. The default is ALL~3, so 0.001 stays as it is and 0.0005 becomes $5\times10^{-4}$. With \cbflag[s]{TRL0} set, the default, zeros fill the line to indicate the presence of non-zero digits smaller than the display precision. \\
-\cmd{FIX} & Fixed point with $n$ decimals after the radix. \\
-\cmd{SCI} & Scientific, $n+1$ significant digits. \\
-\cmd{ENG} & Engineering: scientific with the exponent always a multiple of 3.\label{disp:eng} \\
-\cmd{SIG} & Significant digits, falling back to SCI/ENG when trailing zeros become awkward. With \cbflag[s]{TRL0} set, the default, zeros replace (or pad) digits beyond the required display precision setting $n$. \\
-\cmd{UNIT} & SI-prefix notation (k, M, G, m, $\mu$, n, $\ldots$). With \cbflag[s]{1024⒏} \set, use binary (kibi/mebi/$\ldots$) prefixes; long-integer values are flagged with the prefix {\zz}:. \\
+\srbcmd[?]{ALL} & Show as many digits as fit. A number below \keysIn{10\lsup{\tamval}}, or too large for the line, is shown with a power of ten, in \srbcmd{SCI} form, or in \srbcmd{ENG} form with \rbcmd[s]{ENGOVR}; with \keysIn{\tamval=0} only when digits would be lost. The default is \srbcmd[3]{ALL}, so \keysIn{0.001} stays as it is and \keysIn{0.0005} becomes \screenNum{\eex{5E-4}}. With \cbflag[s]{TRL0} \set, the default, zeros fill the line to indicate the presence of non-zero digits smaller than the display precision. \\
+\srbcmd[?]{FIX} & Fixed point with \tamval\ decimals after the radix. \\
+\srbcmd[?]{SCI} & Scientific, \keysIn{\tamval+1} significant digits. \\
+\srbcmd[?]{ENG} & Engineering: scientific with the exponent always a multiple of 3.\label{disp:eng} \\
+\srbcmd[?]{SIG} & Significant digits, falling back to \srbcmd{SCI}/\srbcmd{ENG} when trailing zeros become awkward. With \cbflag[s]{TRL0} set, the default, zeros replace (or pad) digits beyond the required display precision setting \tamval. \\
+\srbcmd[?]{UNIT} & SI-prefix notation (k, M, G, m, $\mu$, n, \dots). With \cbflag[s]{1024⒏} \set, use binary (kibi/mebi/\dots) prefixes; long-integer values are flagged with the prefix {\zz}:. \\
 \bottomrule
 \end{tabularx}
 
@@ -141,23 +141,23 @@ Some rough guidance:
 \item \srbcmd[3]{ALL} is the safe default. It shows as many digits as fit.
 With \cbflag[s]{TRL0} set, the default, a value with more digits than
 fit is rounded to the line and keeps the zeros at its end:
-$1+10^{-30}$ shows as \screenRes{1.000\,000\,000\,000\,000\,000\,0}, so
+\keysIn{1+10\supc{-30}} shows as \screenEex{1.000 000 000 000 000 000 0}, so
 the zeros tell you the value is not exactly 1. With \cbflag[c]{TRL0}
 clear, it shows as \screenRes{1.}, the same as an exact 1. A value that
 fits, such as 0.25, shows the same either way.
 \item \srbcmd{FIX} pins the number of decimals: good for currency
 ($n=2$) or engineering quantities measured in fixed units.
 \item \srbcmd{SCI} or \srbcmd{ENG} are best when the magnitude varies
-widely. \mcmd{ENG} is nice for electronics ($\mu$F, mA, k$\Omega$,
+widely. \@\srbcmd{ENG} is nice for electronics ($\mu$F, mA, k$\Omega$,
 \dots).
 \item \srbcmd{SIG} is similar to ALL but SIG restricts the digit count whereas ALL fills the line with all the digits that can fit;
 SIG is useful when you want a concise display but worry that FIX will
 suppress important small digits in tiny numbers. SIG with \cbflag[c]{TRL0} clear produces all integer digits, and will only add decimals to have a total of $n+1$ significant digits.
 \item \srbcmd{UNIT} is engineering notation written with SI prefixes
 instead of powers of ten: \texttt{2.7\,k} instead of \texttt{2.7$\times$10$^{3}$}.
-\mcmd{FSE} in \fmenu{PFX}\atp{F6} switches to \mcmd{UNIT} on the first
-press; each further press steps on to \mcmd{SIG}, \mcmd{ALL},
-\mcmd{FIX}, \mcmd{SCI}, \mcmd{ENG} and back to \mcmd{UNIT}, with the
+\mcmd{FSE} in \fmenu{PFX}\atp{F6} switches to \srbcmd{UNIT} on the first
+press; each further press steps on to \srbcmd{SIG}, \srbcmd{ALL},
+\srbcmd{FIX}, \srbcmd{SCI}, \srbcmd{ENG} and back to \srbcmd{UNIT}, with the
 same digit count.
 \end{itemize}
 
@@ -171,7 +171,7 @@ modes of Table~\ref{tab:rmode}. While \mmenu{DRMODE} is open, its
 keys set the display mode only. The
 default is \mcmd{½↑}, so a tie rounds away from zero.
 
-The rounding mode determines the last digit that \mcmd{FIX}, \mcmd{SCI} and \mcmd{ENG}
+The rounding mode determines the last digit that \srbcmd{FIX}, \srbcmd{SCI} and \srbcmd{ENG}
 display, and \mcmd{ROUND}, rounds $X$ to this number on screen.
 With \srbcmd[2]{FIX}, $1.005$ rounds to \screenRes{1.01}
 under \mcmd{½↑} and to \screenRes{1.00} under \mcmd{½↓}. The stored value
@@ -189,7 +189,7 @@ program uses \cmd{DRM} and \cmd{RM}. The fourth page of \gmenu{INFO} has
 When you \emph{do} need to see all 34 digits of a real number that the
 display mode is hiding, press \fcmd{SHOW}. The screen redraws with
 group separators on every digit and survives until you press another
-key. \fcmd{SHOW} is non-destructive: it does not change the value or
+key. The \fcmdb{SHOW} action is non-destructive: it does not change the value or
 the mode.
 
 When the value is longer than one screen, \key{R/S} pages on to the
@@ -199,13 +199,13 @@ out. That is what makes \fcmd{SHOW} usable on a 1000-digit XFN triplet
 
 \subsection{The \cmd{SCIOVR} / \cmd{ENGOVR} settings}
 
-When \mcmd{ALL}, \mcmd{FIX}, or \mcmd{SIG} cannot keep a real in plain
+When \srbcmd{ALL}, \srbcmd{FIX}, or \srbcmd{SIG} cannot keep a real in plain
 fixed form, the display overflows to exponential notation. Under the
-default \rbcmd[s]{SCIOVR} setting, the display uses \mcmd{SCI} rules for this,
+default \rbcmd[s]{SCIOVR} setting, the display uses \srbcmd{SCI} rules for this,
 but the user may instead enable the \rbcmd{ENGOVR} setting, which uses
 \hyperref[disp:eng]{engineering} rules instead.
 
-These flags have no effect in \mcmd{SCI}, \mcmd{ENG}, or \mcmd{UNIT} modes.
+These flags have no effect in \srbcmd{SCI}, \srbcmd{ENG}, or \srbcmd{UNIT} modes.
 
 Given the R47's 20-digit display width, the general overflow point is
 $\lvert x\rvert\geq10^{20}$ or $\lvert x\rvert\leq10^{-20}$, but
@@ -238,8 +238,8 @@ date                   & YMD    & YMD     & DMY    & DMY     & YMD    & DMY/MDY 
 \cmd{IPGRP1}           & 0      & 0       & 0      & 3       & 0      & 0/0           \\
 \cmd{IPGRP1x}          & 0      & 0       & 0      & 0       & 0      & 0/9           \\
 \cmd{FPGRP}            & 3      & 4       & 3      & 2       & 3      & 3             \\
-\cmd{IPART}            & \mcmd{SPC} & \mcmdi{ICOM,}{COM,} & \mcmd{SPC} & \mcmdi{ICOM,}{COM,} & \mcmd{SPC} & \mcmd{SPC}/\mcmdi{ICOM,}{COM,} \\
-\cmd{FPART}            & \mcmd{SPC} & \mcmdi{FCOM,}{COM,} & \mcmd{SPC} & \mcmdi{FCOM,}{COM,} & \mcmd{SPC} & \mcmd{SPC}/\mcmdi{FNONE}{NONE} \\
+\cmd{IPART}            & \mcmdi{ISPC␣}{SPC␣} & \mcmdi{ICOM,}{COM,} & \mcmdi{ISPC␣}{SPC␣} & \mcmdi{ICOM,}{COM,} & \mcmdi{ISPC␣}{SPC␣} & \mcmdi{ISPC␣}{SPC␣}/\mcmdi{ICOM,}{COM,} \\
+\cmd{FPART}            & \mcmdi{FSPC␣}{SPC␣} & \mcmdi{FCOM,}{COM,} & \mcmdi{FSPC␣}{SPC␣} & \mcmdi{FCOM,}{COM,} & \mcmdi{FSPC␣}{SPC␣} & \mcmdi{FSPC␣}{SPC␣}/\mcmdi{FNONE}{NONE} \\
 \cmd{RADIX}            & \mcmdi{RPER.}{PER.} & \mcmdi{RPER.}{PER.} & \mcmdi{RCOM,}{COM,} & \mcmdi{RPER.}{PER.} & \mcmdi{RPER.}{PER.} & \mcmdi{RPER.}{PER.} \\
 \bottomrule
 \end{tabular}
@@ -263,8 +263,8 @@ For the typical Indian number system \enquote{\,12,34,567} set
 
 \scmd{IPGRP1x} keeps a lone leading digit in the first group:
 when the integer part has one digit more than that group and the digit is
-\tamval\ or smaller, no separator is set, so \screenRes{1\,234} displays as
-\screenRes{1234}. With \scmd[9]{IPGRP1x}, which the \mcmd{USA} preset sets, every
+\tamval\ or smaller, no separator is set, so \screenEex{1 234} displays as
+\screenEex{1234}. With \scmd[9]{IPGRP1x}, which the \mcmd{USA} preset sets, every
 four-digit number is unbroken, and \scmd[0]{IPGRP1x}, the default, turns it off.
 \end{tip}
 
@@ -274,20 +274,20 @@ four-digit number is unbroken, and \scmd[0]{IPGRP1x}, the default, turns it off.
 \toprule
 \textbf{Soft menu} & \textbf{Glyph} & \textbf{Soft menu} & \textbf{Glyph} \\
 \midrule
-\mkey{PER.}     & period \texttt{.}      & \mkey{COM,}   & comma \texttt{,} \\
-\mkey{DOT$\cdot$} & midline dot $\cdot$  & \mcmd{WPER}   & wide period \\
-\mcmd{WCOM}     & wide comma             & \mcmd{WDOT}   & wide midline dot \\
-\mcmd{TICK'}    & narrow tick \,'\,      & \mcmd{WTICK}  & wide tick \\
-\mcmd{SPC}      & punctuation space      & \mcmd{WSPC}   & wide space \\
-\mcmd{NSPC}     & narrow space           & \mkey{UNDR\_} & underscore \\
-\mkey{NONE}     & no separator           & & \\
+\mfam{PER.}     & period \texttt{.}      & \mfam{COM,}   & comma \texttt{,} \\
+\mfam{DOT·}     & midline dot $\cdot$    & \mfam{WPER\,➉} & wide period \\
+\mfam{WCOM\,➈}  & wide comma             & \mfam{WDOT\,⋅} & wide midline dot \\
+\mfam{TICKʼ}    & narrow tick \,'\,      & \mfam{WTICK\,'} & wide tick \\
+\mfam{SPC␣}     & punctuation space      & \mfam{WSPC⎵⎵} & wide space \\
+\mfam{NSPC⎵}    & narrow space           & \mfam{UNDR\_} & underscore \\
+\mfam{NONE}     & no separator           & & \\
 \bottomrule
 \end{tabular}
 
 The same glyphs are available for the integer part (via the
 \mmenu{IPART} sub-menu of \fmenu{DISP}) and the fractional part
 (\mmenu{FPART}). The radix is restricted to \mcmdi{RPER.}{PER.}, \mcmdi{RCOM,}{COM,},
-\mcmdi{RDOT·}{DOT$\cdot$}, \mcmd{WPER}, \mcmd{WCOM}, \mcmd{WDOT}.
+\mcmdi{RDOT·}{DOT·}, \mcmdi{RWPER\,➉}{WPER\,➉}, \mcmdi{RWCOM\,➈}{WCOM\,➈}, \mcmdi{RWDOT\,⋅}{WDOT\,⋅}.
 
 \section{Angles, dates, and times: a first look}
 
@@ -313,7 +313,7 @@ gives a value in degrees:
 With ADM = \rbcmd[s]{RAD}: \\
 \keysIn{30 \mcmd{{\toAngle}DEG}}\mvia{\gmenu{TRG}}{\fkey{F1}} \fcmd{SIN} \\
 gives \screenRes{0.5}. The \mcmd{{\toAngle}DEG} verb tags the \shows{30} on the stack
-as a degree value, so \fcmd{SIN} interprets it correctly even though
+as a degree value, so \fcmdb{SIN} interprets it correctly even though
 the global mode is radians. The tag persists across stores and recalls.
 \end{example}
 
@@ -371,16 +371,16 @@ For the gory details, see \refan{0014}.
 \scmd{DSP} sets the number of digits shown:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item For \mcmd{FIX}: $n$ digits after the radix (\srbcmd[3]{FIX} shows
+\item For \srbcmd{FIX}: \tamval\ digits after the radix (\srbcmd[3]{FIX} shows
 \screenRes{1.234}).
-\item For \mcmd{SCI}, \mcmd{ENG}: $n+1$ significant digits
+\item For \srbcmd{SCI}, \srbcmd{ENG}: \keysIn{\tamval+1} significant digits
 (\srbcmd[3]{SCI} shows \texttt{1.234E0}).
-\item For \mcmd{SIG}: $n+1$ significant digits.
-\item For \mcmd{ALL}: the maximum number of trailing zeros allowed
+\item For \srbcmd{SIG}: \keysIn{\tamval+1} significant digits.
+\item For \srbcmd{ALL}: the maximum number of trailing zeros allowed
 before falling back to a more compact format. The default is 3, which
-means a real \shows{1.0000} is displayed as \screenRes{1.000\,0} but
+means a real \shows{1.0000} is displayed as \screenEex{1.000 0} but
 \shows{1.00000} switches to scientific to avoid an excess of zeros.
-\item For \mcmd{UNIT}: $n+1$ significant digits, but with the exponent
+\item For \srbcmd{UNIT}: \keysIn{\tamval+1} significant digits, but with the exponent
 expressed as an SI prefix.
 \end{itemize}
 
@@ -389,7 +389,7 @@ precision (set by \scmd{SDIGS}) is independent and can be the full 34.
 
 \section{The exponent range: \cmd{RNG}}
 
-\scmd[\textit{nn}]{RNG}, in \fmenu{DISP}, sets the exponent range as $10^{nn}$,
+\scmd[nn]{RNG}, in \fmenu{DISP}, sets the exponent range as $10^{nn}$,
 with $99 \le nn \le 6145$. The default is $6145$, which is the maximum supported by the
 \texttt{decNumber} library. Lower it only if you want the calculator
 to generate \texttt{Overflow at $\pm\infty$} errors more aggressively
@@ -403,7 +403,7 @@ calculator to display \enquote{$\approx 0$} instead of the actual value when
 $|x| < 10^{-n}$.
 This is useful in matrices and other compound displays where tiny
 floating-point residue would otherwise clutter the screen with
-\texttt{1.234E-30}-shaped noise. \scmd[0]{HIDE} disables the
+\calcRes{\eex{1.234E-30}}-shaped noise. \@\scmd[0]{HIDE} disables the
 behaviour.
 
 \section{Examples of display formats in action}
@@ -415,9 +415,9 @@ Set \srbcmd[4]{FIX}, then enter \pi:
 
 \fcmd{SHOW} reveals the underlying \texttt{3.141592653589793238462643383279503}.
 
-\medskip\noindent Switch to \srbcmd[4]{SCI}: \texttt{3.1416E0}. Switch
-to \srbcmd[4]{ENG}: \texttt{3.1416E0}. Switch to \srbcmd[4]{UNIT}:
-\screenRes{3.1416} (no prefix, since $|\pi| < 1\text{k}$).
+\medskip\noindent Switch to \srbcmd[4]{SCI}: \screenEex{3.141 6E0}. Switch
+to \srbcmd[4]{ENG}: \screenEex{3.141 6E0}. Switch to \srbcmd[4]{UNIT}:
+\screenEex{3.141 6} (no suffix, since |\pi|$ < 1\text{k}$).
 
 \medskip\noindent Now enter $1\,234\,567$ and watch:
 \srbcmd[4]{FIX} \texttt{1\,234\,567.0000};

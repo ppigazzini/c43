@@ -61,7 +61,11 @@
 % ---------------------------------------------------------------------------------------------------
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{c47keys}[2026/08/31 v1.0 C47/R47 key legend spellings]
+\ProvidesPackage{c47keys}[2026/11/14 v1.1 C47/R47 key legend spellings and keyboard maps]
+
+% The keyboard maps at the end draw with TikZ and the colours keyink, fcol and gcol of c47styles.sty.
+\RequirePackage{tikz}
+\providecommand{\kbfont}{\sffamily}
 
 % --- arithmetic and the stack ----------------------------------------------------------------------
 \newcommand{\klMUL}{×}          % U+00D7  STD_CROSS
@@ -72,6 +76,15 @@
 \newcommand{\klRUP}{R↑}         % U+2191  STD_UP_ARROW
 \newcommand{\klRDOWN}{R↓}       % U+2193  STD_DOWN_ARROW
 \newcommand{\klXEXY}{x⇄y}       % U+21C4  STD_RIGHT_OVER_LEFT_ARROW
+
+% --- icons the faceplate prints instead of a name -------------------------------------------------
+% c47-gtk/gtkGui.c::labelCaptionNormal replaces these f legends with icons, and the faceplate prints
+% the icons (AN0018, figure 2). The R47 and the C47 bezel take different arrows for BST and SST.
+\newcommand{\klUNDO}{⎌}         % U+238C  STD_UNDO
+\newcommand{\klRBST}{⇌⭡}        % U+21CC  STD_HAMBURGER + U+2B61  STD_UP_BLOCKARROW      R47
+\newcommand{\klRSST}{⇌⭣}        % U+21CC  STD_HAMBURGER + U+2B63  STD_DOWN_BLOCKARROW    R47
+\newcommand{\klCBST}{⇌⇉}        % U+21CC  STD_HAMBURGER + U+21C9  STD_BST                C47
+\newcommand{\klCSST}{⇌⇋}        % U+21CC  STD_HAMBURGER + U+21CB  STD_SST                C47
 
 % --- powers and roots ------------------------------------------------------------------------------
 \newcommand{\klXSQ}{xⅢ}         % U+2162  STD_SUP_2                 the superscript 2, see above
@@ -147,3 +160,150 @@
 \newcommand{\klPI}{π}           % U+03C0  STD_pi
 \newcommand{\klSIGMAPLUS}{Σ+}   % U+03A3  STD_SIGMA
 \newcommand{\klDPCT}{Δ\%}       % U+0394  STD_DELTA
+
+% ---------------------------------------------------------------------------------------------------
+% Keyboard maps
+%
+% Both maps are drawn here so that an application note and the owner's manual print the same picture.
+% \kbfont is the face the legends are set in; it defaults to the sans face, c47appnote.sty points it at
+% C47__StandardFont.ttf and the manual at the same font through c47glyphs.sty.
+%
+% \kc{x}{y}{w}{f}{primary}{g}   one key, positioned in millimetres
+% \shiftcell[above]{x}{y}{w}{label}  a key with no shifted functions of its own
+% \ckeyboard  \rkeyboard        the whole map, ready to drop on a page
+%
+% NOTE: RefDB47 could be used more directly. The positions and legends below are typed by hand, but
+% docs/refdb47/data/keyboard.utf8.tsv has both for every layout: row and column per key, and in its
+% legend column the text the faceplate prints, taken from c47-gtk/gtkGui.c::labelCaptionNormal (the
+% icons for UNDO, BST and SST included). docs/manual/tools/refdb47-emit-tex.py layout already parses
+% that file; emitting these \kc lines from it would keep the maps in step with the firmware the way the
+% manual's tables are. Until then, check a changed legend against that file.
+% ---------------------------------------------------------------------------------------------------
+% The key legends are set at twice the size the first draft used, 18pt on the key and 12.6pt for the
+% f and g labels.
+%
+% x² is drawn as \klXSQ, the superscript 2 at U+2162. The header of this file gives the reason. The \prog and
+% \screen boxes are set in JuliaMono and write x² with U+00B2, which the calculator font does not have,
+% so one key is spelled two ways in a note.
+%
+% \kbnarrow narrows the drawing. Every key width and every x coordinate is multiplied by it, and the row
+% pitch and the key height are left alone, so the keys stop being wide and squat and the whole
+% picture loses the same fraction of its width. \resizebox takes the same fraction of the text
+% width, so narrowing the drawing does not magnify what is inside it.
+\newcommand{\kbnarrow}{0.666}
+% The legends are twice the size they were, so the band between two key rows now has to contain two
+% lines of 12.6pt rather than two of 6.3pt. \kbtall opens the row pitch by the same measure, which
+% keeps a clear gap between one key's g label and the next key's f label. There is page height for
+% it: the drawing still finishes well inside the text block.
+\newcommand{\kbtall}{1.15}
+% Every legend goes through \cnsetname, as a name in the text does: the - of the minus key becomes
+% \cnminus, the real minus U+2212 where the face has one (the manual's key font) and the hyphen where
+% it has none (C47__StandardFont, so the notes keep what they print). Without c47names.sty the legend
+% is set as typed.
+\AtBeginDocument{\providecommand{\cnsetname}[1]{#1}}
+\newlength{\kbw}
+\newlength{\kbxp}
+\newlength{\kbyp}
+\tikzset{kbcell/.style={draw=keyink, line width=0.6pt, rounded corners=1pt, fill=white,
+  minimum height=8mm, inner sep=1pt, font=\kbfont\fontsize{18}{20}\selectfont, text=keyink}}
+\newcommand{\kc}[6]{%
+  \setlength{\kbw}{#3mm}\setlength{\kbw}{\kbnarrow\kbw}%
+  \setlength{\kbxp}{#1mm}\setlength{\kbxp}{\kbnarrow\kbxp}%
+  \setlength{\kbyp}{#2mm}\setlength{\kbyp}{\kbtall\kbyp}%
+  \node[kbcell, minimum width=\kbw] at (\kbxp,\kbyp) {\cnsetname{#5}};%
+  \node[font=\kbfont\fontsize{12.6}{14}\selectfont, text=fcol, anchor=south] at (\kbxp,\kbyp+5.1mm) {\cnsetname{#4}};%
+  \node[font=\kbfont\fontsize{12.6}{14}\selectfont, text=gcol, anchor=north] at (\kbxp,\kbyp-5.1mm) {\cnsetname{#6}};}
+% The optional argument is a legend printed above a shift key that is no f function: the R47 prints
+% HOME and CUST there, the menus a long press opens (RefDB47 keyboard.utf8.tsv, keys 35 and 36). It
+% takes the key ink, not orange.
+\newcommand{\shiftcell}[5][]{%
+  \setlength{\kbw}{#4mm}\setlength{\kbw}{\kbnarrow\kbw}%
+  \setlength{\kbxp}{#2mm}\setlength{\kbxp}{\kbnarrow\kbxp}%
+  \setlength{\kbyp}{#3mm}\setlength{\kbyp}{\kbtall\kbyp}%
+  \node[kbcell, minimum width=\kbw] at (\kbxp,\kbyp) {#5};%
+  \if\relax\detokenize{#1}\relax\else
+    \node[font=\kbfont\fontsize{12.6}{14}\selectfont, text=keyink, anchor=south] at (\kbxp,\kbyp+5.1mm) {#1};%
+  \fi}
+
+\newcommand{\ckeyboard}{%
+\begin{center}\resizebox{\kbnarrow\textwidth}{!}{\begin{tikzpicture}[x=1mm,y=1mm]
+\kc{12}{0}{22}{\klTOI}{\klSIGMAPLUS}{a b/c}
+\kc{36}{0}{22}{\klYX}{1/x}{\#}
+\kc{60}{0}{22}{\klXSQ}{\klSQRT}{.ms}
+\kc{84}{0}{22}{\klTENX}{LOG}{.d}
+\kc{108}{0}{22}{\klEX}{LN}{LBL}
+\kc{132}{0}{22}{\klALPHA}{XEQ}{GTO}
+\kc{12}{-21}{22}{|x|}{STO}{\klANGLE}
+\kc{36}{-21}{22}{\%}{RCL}{\klDPCT}
+\kc{60}{-21}{22}{\klPI}{\klRDOWN}{\klXROOTY}
+\kc{84}{-21}{22}{ASIN}{SIN}{\klI}
+\kc{108}{-21}{22}{ACOS}{COS}{\klTOR}
+\kc{132}{-21}{22}{ATAN}{TAN}{\klTOP}
+\kc{24}{-42}{46}{COMPLEX}{ENTER}{CPX}
+\kc{60}{-42}{22}{LASTx}{\klXEXY}{STK}
+\kc{84}{-42}{22}{MODE}{+/-}{TRG}
+\kc{108}{-42}{22}{DISP}{E}{EXP}
+\kc{132}{-42}{22}{\klUNDO}{\klBACKSP}{CLR}
+\kc{14.4}{-63}{27}{\klCBST}{\klUP}{REGS}
+\kc{43.2}{-63}{27}{EQN}{7}{HOME}
+\kc{72}{-63}{27}{ADV}{8}{FIN}
+\kc{100.8}{-63}{27}{MATX}{9}{X.FN}
+\kc{129.6}{-63}{27}{STAT}{\klDIV}{PLOT}
+\kc{14.4}{-84}{27}{\klCSST}{\klDOWN}{FLGS}
+\kc{43.2}{-84}{27}{BASE}{4}{BITS}
+\kc{72}{-84}{27}{CONV}{5}{CLK}
+\kc{100.8}{-84}{27}{FLAG}{6}{REAL}
+\kc{129.6}{-84}{27}{PROB}{\klMUL}{INTS}
+\shiftcell{14.4}{-105}{27}{\textcolor{fcol}{f}\,/\,\textcolor{gcol}{g}}
+\kc{43.2}{-105}{27}{ASN}{1}{KEYS}
+\kc{72}{-105}{27}{USER}{2}{\klALPHAFN}
+\kc{100.8}{-105}{27}{P.FN}{3}{LOOP}
+\kc{129.6}{-105}{27}{PRINT}{-}{I/O}
+\kc{14.4}{-126}{27}{OFF}{EXIT}{SNAP}
+\kc{43.2}{-126}{27}{VIEW}{0}{STOPW}
+\kc{72}{-126}{27}{SHOW}{.}{INFO}
+\kc{100.8}{-126}{27}{PRGM}{R/S}{TEST}
+\kc{129.6}{-126}{27}{CAT}{+}{CNST}
+\end{tikzpicture}}\end{center}}
+
+\newcommand{\rkeyboard}{%
+\begin{center}\resizebox{\kbnarrow\textwidth}{!}{\begin{tikzpicture}[x=1mm,y=1mm]
+\kc{12}{0}{22}{\klI}{\klXSQ}{\klTOR}
+\kc{36}{0}{22}{\klICPX}{\klSQRT}{\klTOP}
+\kc{60}{0}{22}{x!}{1/x}{.ms}
+\kc{84}{0}{22}{\klXROOTY}{\klYX}{.d}
+\kc{108}{0}{22}{\klTENX}{LOG}{\klTOI}
+\kc{132}{0}{22}{\klEX}{LN}{\#}
+\kc{12}{-21}{22}{|x|}{STO}{\klANGLE}
+\kc{36}{-21}{22}{\%}{RCL}{\klDPCT}
+\kc{60}{-21}{22}{\klPI}{\klRDOWN}{\klRUP}
+\kc{84}{-21}{22}{USER}{DRG}{ASN}
+\shiftcell[HOME]{108}{-21}{22}{\textcolor{fcol}{f}}
+\shiftcell[CUST]{132}{-21}{22}{\textcolor{gcol}{g}}
+\kc{24}{-42}{46}{COMPLEX}{ENTER}{CPX}
+\kc{60}{-42}{22}{LASTx}{\klXEXY}{STK}
+\kc{84}{-42}{22}{DISP}{CHS}{TRG}
+\kc{108}{-42}{22}{PFX}{EEX}{EXP}
+\kc{132}{-42}{22}{\klUNDO}{\klBACKSP}{CLR}
+\kc{14.4}{-63}{27}{\klALPHA}{XEQ}{GTO}
+\kc{43.2}{-63}{27}{SIN}{7}{ASIN}
+\kc{72}{-63}{27}{COS}{8}{ACOS}
+\kc{100.8}{-63}{27}{TAN}{9}{ATAN}
+\kc{129.6}{-63}{27}{STAT}{\klDIV}{PLOT}
+\kc{14.4}{-84}{27}{\klRBST}{\klUP}{REGS}
+\kc{43.2}{-84}{27}{BASE}{4}{BITS}
+\kc{72}{-84}{27}{INTS}{5}{REAL}
+\kc{100.8}{-84}{27}{MATX}{6}{X.FN}
+\kc{129.6}{-84}{27}{EQN}{\klMUL}{ADV}
+\kc{14.4}{-105}{27}{\klRSST}{\klDOWN}{FLGS}
+\kc{43.2}{-105}{27}{PREF}{1}{KEYS}
+\kc{72}{-105}{27}{CONV}{2}{CLK}
+\kc{100.8}{-105}{27}{FLAG}{3}{\klALPHAFN}
+\kc{129.6}{-105}{27}{PROB}{-}{FIN}
+\kc{14.4}{-126}{27}{OFF}{EXIT}{INFO}
+\kc{43.2}{-126}{27}{VIEW}{0}{I/O}
+\kc{72}{-126}{27}{SHOW}{.}{a b/c}
+\kc{100.8}{-126}{27}{PRGM}{R/S}{P.FN}
+\kc{129.6}{-126}{27}{CAT}{+}{CNST}
+\end{tikzpicture}}\end{center}}
+

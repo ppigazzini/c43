@@ -12,9 +12,9 @@
 \textbf{Combo} & \textbf{Command} & \textbf{Effect} \\
 \midrule
 \endhead
-double \key{$\leftarrow$}    & \cmd{DROPx}   & Drop $X$ from the stack (when \flag{$\leftarrow$DROP} clear). \\
-long-press \key{$\leftarrow$} & \cmd{CLSTK}  & Clear the entire stack. \\
-long-press \key{$\leftarrow$} (NIM) & \cmd{CLN} & Clear the entry buffer. \\
+double \key{\leftarrow}    & \cmd{DROPx}   & Drop $X$ from the stack (when \flag{{\leftarrow}DROP} clear). \\
+long-press \key{\leftarrow} & \cmd{CLSTK}  & Clear the entire stack. \\
+long-press \key{\leftarrow} (NIM) & \cmd{CLN} & Clear the entry buffer. \\
 long-press \key{EXIT}        & \cmd{CLRMOD}  & Exit all menus, modes, fractions, \texttt{\#BASE}. \\
 long-press \key{XEQ}         & \cmd{$\alpha$} & Open alpha entry. \\
 long-press \fkey{} (NM)      & \cmd{HOME}    & Open the \menu{HOME} menu (if \flag{KEY.LP}). \\
@@ -25,9 +25,13 @@ long-press \key{EXIT} (NM)   & \cmd{SNAP}    & Take a screenshot. \\
 double-press softkey (math) & f-shifted     & Equivalent to \fkey{} + softkey. \\
 press-and-hold softkey (math) & f-shifted, then g-shifted, then NOP & Cycle, release on the wanted state. \\
 \fkey{}+\key{ENTER} (AIM)    & \cmd{X.EDIT}  & Edit the current $X$-string. \\
-long-press \fkey{CASE UP} / \fkey{CASE DN} (AIM) & \cmd{CAPS} cycle & Walk a$\to$A$\to$symbols. \\
+long-press \fkey{}+\key{↑} / \fkey{}+\key{↓} (AIM) & \cmd{CAPS} cycle & Walk a$\to$A$\to$symbols. \\
 \bottomrule
 \end{longtable}
+
+A mode in parentheses limits the shortcut to it. NM is normal mode, with
+no entry open. NIM is numeric input mode (\autoref{sec:nim}), AIM alpha
+input mode (\autoref{ch:alpha}).
 
 \section{Long-press \key{EXIT}: a context-sensitive escape ladder}
 
@@ -52,7 +56,7 @@ Equation (EIM)& \cmd{EXIT}~--~\lmenu{Myα}~--~\cmd{CLRMOD}~--~\cmd{NOP}    & \cm
 A long press saves a snapshot with \cmd{SNAP} or, held to \cmd{NOP}, does
 nothing; in both cases \cmd{SHOW} is displayed again from its first page.
 
-\section{Long-press \key{$\leftarrow$}: clear ladder}
+\section{Long-press \key{\leftarrow}: clear ladder}
 
 Same idea on the backspace key: clear options appropriate to the
 current mode.
@@ -70,7 +74,7 @@ Equation (EIM) & \cmd{BKSPC}~--~\cmd{CLA}~--~\cmd{EDIT}~--~\cmd{NOP}  & \cmd{CLA
 \end{tabular}
 
 \noindent *\cmd{CLX} is replaced by \cmd{DROPx} when the flag
-\flag{$\leftarrow$DROP} is set.
+\flag{{\leftarrow}DROP} is set.
 
 \section{Long-press \key{ENTER} in AIM/EIM}
 
@@ -99,15 +103,15 @@ third page of \fmenu{PREF}.
 \toprule
 \textbf{Setting} & \textbf{Meaning} \\
 \midrule
-\cmd{F.14}    & function-key long-press skips f and g \\
-\cmd{F.124}   & function-key long-press skips g \\
-\cmd{F.1234}  & function-key long-press cycles unshifted$\to$f$\to$g$\to$NOP \\
-\cmd{M.14}    & math-key long-press skips f and g \\
-\cmd{M.124}   & math-key long-press skips g \\
-\cmd{M.1234}  & math-key long-press cycles unshifted$\to$f$\to$g$\to$NOP \\
-\cmd{fg.GR}   & grey-style softkey indicator bands \\
-\cmd{fg.LIM}  & limited f/g highlighting \\
-\cmd{fg.FUL}  & full f/g highlighting (default) \\
+\rbcmd{F.14}    & function-key long-press skips f and g \\
+\rbcmd{F.124}   & function-key long-press skips g \\
+\rbcmd{F.1234}  & function-key long-press cycles unshifted$\to$f$\to$g$\to$NOP \\
+\rbcmd{M.14}    & math-key long-press skips f and g \\
+\rbcmd{M.124}   & math-key long-press skips g \\
+\rbcmd{M.1234}  & math-key long-press cycles unshifted$\to$f$\to$g$\to$NOP \\
+\cbflag{fg.GR}   & grey-style softkey indicator bands \\
+\cbflag{fg.LIM}  & limited f/g highlighting \\
+\cbflag{fg.FUL}  & full f/g highlighting (default) \\
 \cmd{g.2Tp}   & double-tap function keys for g-shift \\
 \cmd{SH.4s}   & shift state times out after 4 seconds \\
 \bottomrule
@@ -116,7 +120,7 @@ third page of \fmenu{PREF}.
 \section{Reaching shifted functions without the shift key}
 
 If you do not enjoy double-tapping the shift key, the long-press
-cycle on math keys is for you. With \flag{M.1234} set, holding any
+cycle on math keys is for you. With \rbcmd{M.1234} set, holding any
 math key (above the numeric pad) steps through:
 
 \begin{quote}\ttfamily
@@ -127,13 +131,13 @@ Release on the desired state. The currently-selected state is shown
 in the top-left of the screen. \cmd{NOP} is a safe \enquote{release without
 firing anything} state if you started a long-press by accident.
 
-The same logic applies to the softkeys (\flag{F.1234}, etc.) and to
-the \key{$\leftarrow$} key (whose long-press cycle is
+The same logic applies to the softkeys (\rbcmd{F.1234}, etc.) and to
+the \key{\leftarrow} key (whose long-press cycle is
 \cmd{CLX}~$\to$~\cmd{CLSTK}~$\to$~\cmd{EDIT}~$\to$~\cmd{NOP}).
 
-\subsection*{Two HP-41C-style exceptions to \cmd{M.14}}
+\subsection*{Two HP-41C-style exceptions to \rbcmd{M.14}}
 
-With \flag{M.14} set, math-key long-press skips the f and g
+With \rbcmd{M.14} set, math-key long-press skips the f and g
 shifts, with two exceptions designed to keep the HP-41C feel:
 
 \begin{itemize}[leftmargin=*,nosep]
@@ -144,7 +148,7 @@ shifts, with two exceptions designed to keep the HP-41C feel:
 \end{itemize}
 
 This mirrors the HP-41C habit of using long-press on \key{XEQ} for
-alpha-mode entry. \cmd{M.124} and \cmd{M.1234} apply the cycle
+alpha-mode entry. \rbcmd{M.124} and \rbcmd{M.1234} apply the cycle
 uniformly to all math keys, dropping these exceptions.
 
 \subsection*{Long-press on number-entry keys}
@@ -160,8 +164,8 @@ on \cmd{NOP}.
 Some keys have specific double-press meanings:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \key{$\leftarrow$} double: \cmd{DROPx} (when
-\flag{$\leftarrow$DROP} is clear).
+\item \key{\leftarrow} double: \cmd{DROPx} (when
+\flag{{\leftarrow}DROP} is clear).
 \item \key{.}\,\key{.} (in a number entry): improper-fraction
 shortcut. \texttt{13..16} enters the fraction $13/16$ directly.
 \item \key{.}\,\key{.} (rare): used in \cmd{GTO}\,.. to mean

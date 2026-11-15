@@ -357,7 +357,7 @@ _CMD_OPEN_RE = re.compile(
     r"|lmenui|lmenus|lmenu"
     r"|fmenui|fmenus|fmenu|gmenui|gmenus|gmenu"
     r"|menuati|menuats|menuat|menui|menus|menu"
-    r"|frmenu|grmenu|rmenu|fmkey|gmkey|flag|vr"
+    r"|frmenu|grmenu|rmenu|fmkey|gmkey|flag|vr|mfam"
     r"|rbcmd|srbcmd|scmd|ccmd|cbflag|rbflag|mflag)(\*?)(\[[^]\n]*\])?\{"
 )
 
@@ -410,6 +410,13 @@ _MENU_MACROS = frozenset({"menu", "menuat", "rmenu",
 # in items.c, so checking them against this namespace would report the
 # whole status-bar chapter.
 _FLAG_MACROS = frozenset({"flag"})
+
+# `\mfam{PER.}` names a softkey label as the label of a whole family, the
+# commands that share it (IPER., FPER. and RPER.). Its argument has to be
+# such a label: one no command has as its catalog name and more than one
+# command shows on a softkey. Anything else names one command, and takes
+# that command's macro.
+_FAMILY_MACROS = frozenset({"mfam"})
 _FLAG_FN_POINTERS = frozenset({
     "fnGetSystemFlag", "SetSetting", "fnFlipFlag", "fnLongPressSwitches",
 })
@@ -1061,8 +1068,9 @@ def load_shared_labels(items_tsv: Path) -> dict[str, list[str]]:
     COM, is ICOM, FCOM, and RCOM,. A bare `\\mcmd{NEW}` cannot tell which,
     and its index entry would mix them. The `i` form names the command,
     `\\mcmdi{EQ.NEW}{NEW}`, and a label meant for the whole family is
-    `\\mkey{NEW}`, which files nothing. A name that is also a catalog
-    name, EDIT or SOLVE, names that command and is not listed.
+    `\\mfam{NEW}`, which files the page under the label and every
+    member. A name that is also a catalog name, EDIT or SOLVE, names
+    that command and is not listed.
     """
     rows = list(csv.DictReader(without_banner(items_tsv.open(encoding="utf-8")),
                                delimiter="\t"))
@@ -1521,7 +1529,12 @@ def main(argv: list[str] | None = None) -> int:
     # an error rather than a choice. See load_known's docstring.
     rvar_names = rvar_all - known_short
     shared_labels = load_shared_labels(items_path)
+    # WPER ➉, WCOM ➈, WDOT ⋅ and WTICK ' have a four-per-em space the text
+    # writes as \\, and the name as read drops it: look labels up without it.
+    shared_by_bare = {_strip_thin_spaces(k): v for k, v in shared_labels.items()}
     ambiguous: list[dict] = []
+    family_bad: list[dict] = []
+    family_calls = 0
     ignore = load_ignore(Path(args.ignore))
     softmenus_path = Path(args.softmenus)
     if not softmenus_path.exists():
@@ -1571,6 +1584,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"ERROR: tex file not found: {path}", file=sys.stderr)
             return 2
         for macro, starred, arg, lineno, commented, keyed in extract_cmds(path):
+            if macro in _FAMILY_MACROS and not commented:
+                family_calls += 1
+                if not shared_by_bare.get(_strip_thin_spaces(canonicalise(arg)[0])):
+                    family_bad.append({"file": str(path), "line": lineno, "arg": arg})
+                continue
             if commented:
                 # Commented-out source: reported at the end, never a
                 # failure, and kept out of every count that measures the
@@ -1582,7 +1600,7 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             if not keyed and macro not in _FLAG_MACROS \
                     and macro not in _MENU_MACROS and macro != "vr":
-                owners = shared_labels.get(canonicalise(arg)[0])
+                owners = shared_by_bare.get(_strip_thin_spaces(canonicalise(arg)[0]))
                 if owners:
                     ambiguous.append({
                         "file": str(path), "line": lineno,
@@ -1933,7 +1951,13 @@ def main(argv: list[str] | None = None) -> int:
                     for o in m["owners"])
                 print(f"  {m['file']}:{m['line']}  \\{m['macro']}{{{m['arg']}}}: "
                       f"{', '.join(m['owners'])}; write {forms}, "
-                      f"or \\mkey{{{m['arg']}}} for the whole family")
+                      f"or \\mfam{{{m['arg']}}} for the whole family")
+        if family_bad:
+            print(f"\n# FAMILY — \\mfam names no label several commands share "
+                  f"({len(family_bad)}):")
+            for m in family_bad:
+                print(f"  {m['file']}:{m['line']}  \\mfam{{{m['arg']}}}: "
+                      f"name the command with its own macro")
         if flag_bad:
             print(f"\n# FLAG-UNKNOWN — names no flag and no setting ({len(flag_bad)}):")
             for m in flag_bad:
@@ -1981,6 +2005,7 @@ def main(argv: list[str] | None = None) -> int:
             f"{len(arg_forms)} arg-form, "
             f"{len(unknowns)} unknown, "
             f"{len(ambiguous)} ambiguous, "
+            f"{family_calls} family ({len(family_bad)} bad), "
             f"{len(commented_hits)} commented, "
             f"{len(rvar_hits)} reserved variable, "
             f"{len(withdrawn_hits)} withdrawn name, "
@@ -2022,7 +2047,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # Exit non-zero only on real failures; candidates are informational.
     return 1 if (unknowns or rvar_hits or withdrawn_hits or menu_bad or flag_bad
-                 or vr_near or vr_command or ambiguous) else 0
+                 or vr_near or vr_command or ambiguous or family_bad) else 0
 
 
 if __name__ == "__main__":
