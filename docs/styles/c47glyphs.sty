@@ -250,7 +250,8 @@
 \newenvironment{cdesignfonts}
 {
   \keysfont{hard}
-  \renewcommand{\flag}{\mflag}
+  \renewcommand{\flag}[1]{\flagi{##1}{##1}}
+
   \unicodechar{\leftarrow}{←}
   \unicodechar{\uparrow}{↑}
   \unicodechar{\rightarrow}{→}
@@ -287,7 +288,7 @@
   \if?\detokenize{#1}\relax{\,⚀}%
   \expandafter\else\csname glyphs@tamcb@#1\endcsname%
   \fi}
-\newcommand{\cbflag}[2][c]{\mflag{#2\cb[#1]}}
+\newcommand{\cbflag}[2][c]{\mflagi{#2@\texttt{#2\cb[?]}}{#2\cb[#1]}}
 
 \def\glyphs@tamrb@c{\,◯}
 \def\glyphs@tamrb@s{\,⦿}

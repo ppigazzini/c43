@@ -221,6 +221,9 @@
 % place its markup behaved differently from a note's.
 \newcommand{\cnameindexmenuname}[1]{}
 \newcommand{\cnameindexmenumenu}[1]{}
+% Indexing for flags
+\newcommand{\cnameindexflagname}[1]{}
+\newcommand{\cnameindexflagmenu}[1]{}
 % The fifth, for a softkey label that stands for a whole family of
 % commands, \mfam below. Same shape and the same rule.
 \newcommand{\cnameindexfamily}[1]{}
@@ -481,8 +484,12 @@
 % table on the same footing as \cmd -- see the migration path in the
 % proposal.
 % ---------------------------------------------------------------------
+\newcommand{\flagi}[2]{\cnameindexflagname{#1@\texttt{#1\cb[?]}}\texttt{#2}}
 \newcommand{\flag}[1]{\texttt{#1}}
-\newcommand{\mflag}[1]{\mkey{#1}}
+
+\newcommand{\mflagi}[2]{\cnameindexflagmenu{#1}\mkey{#2}}
+\newcommand{\mflag}[1]{\mflagi{#1@\texttt{#1\cb[?]}}{#1}}
+
 \newcommand{\ann}[1]{\textbf{\texttt{#1}}}
 
 % ---------------------------------------------------------------------

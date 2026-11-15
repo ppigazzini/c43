@@ -343,6 +343,11 @@
 % The index table, after every hook it fills.
 \input{index-pairs.tex}
 
+% Indexing for flags
+\newcommand{\cnameindexflagany}[1]{\index[commands]{#1|hyperpage}}
+\renewcommand{\cnameindexflagname}[1]{\cnameindexflagany{#1}}
+\renewcommand{\cnameindexflagmenu}[1]{\cnameindexflagany{#1}}
+
 % ---- screenNum/screenStd: inline boxes using the R47 fonts ------------
 % and with 'lcdbg' background color
 \newcommand{\screenNum}[1]{%
