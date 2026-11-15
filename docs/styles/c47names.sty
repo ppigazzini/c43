@@ -196,6 +196,8 @@
   \providecommand{\frmenu}[1]{\cname@shift{f}{\rmenu}{#1}}%
   \providecommand{\grmenu}[1]{\cname@shift{g}{\rmenu}{#1}}%
   \providecommand{\fmenukey}[1]{\fkey{#1}}%
+  \providecommand{\fkeybare}[1]{\key{#1}}%
+  \providecommand{\gkeybare}[1]{\key{#1}}%
   \providecommand{\gmenukey}[1]{\gkey{#1}}%
 }
 
@@ -416,6 +418,12 @@
 \newcommand{\gcmd}[1]{\cnameindexcmd{#1}\gkey{#1}}
 \newcommand{\gcmdi}[2]{\cnameindexcmd{#1}\gkey{#2}}
 \newcommand{\gcmds}[2]{\cnameindexcmd{#1@#2}\gkey{#2}}
+
+% the same command once the shift is clear from the text: the legend in
+% its f or g frame, without the badge. A separate name, not \fcmd*, by
+% rule 1 above: a star is an argument too.
+\newcommand{\fcmdb}[1]{\cnameindexcmd{#1}\fkeybare{#1}}
+\newcommand{\gcmdb}[1]{\cnameindexcmd{#1}\gkeybare{#1}}
 
 \newcommand{\pcmd}[1]{\cnameindexcmd{#1}\key{#1}}
 \newcommand{\pcmdi}[2]{\cnameindexcmd{#1}\key{#2}}

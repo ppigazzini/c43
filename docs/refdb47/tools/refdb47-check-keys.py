@@ -77,7 +77,7 @@ from pathlib import Path
 # name, \atf{F1}, names the key's own label, not a shifted one: f or g
 # is pressed first, then the key labelled ↓ or F1. The fourth group
 # (fpkey, gpkey, atp, atf, atg) is therefore checked as \key.
-_KEY_RE = re.compile(r"\\(?:(key|fkey|gkey|lkey)|(pcmd|fcmd|gcmd|fmenu|gmenu)(i|s)?"
+_KEY_RE = re.compile(r"\\(?:(key|fkey|gkey|lkey)|(pcmd|fcmdb|gcmdb|fcmd|gcmd|fmenu|gmenu)(i|s)?"
                      r"|(fpkey|gpkey|atp|atf|atg))\{")
 
 # A command or a menu drawn as its key (c47names.sty, c43 !1906) asserts
@@ -85,6 +85,7 @@ _KEY_RE = re.compile(r"\\(?:(key|fkey|gkey|lkey)|(pcmd|fcmd|gcmd|fmenu|gmenu)(i|
 # that macro. The i and s forms carry an index key first; the legend is
 # their second argument.
 _AS_KEY = {"pcmd": "key", "fcmd": "fkey", "gcmd": "gkey",
+           "fcmdb": "fkey", "gcmdb": "gkey",
            "fmenu": "fkey", "gmenu": "gkey"}
 
 

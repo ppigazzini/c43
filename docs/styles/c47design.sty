@@ -554,6 +554,9 @@
     \if\relax\detokenize{##1}\relax\else\,\key{##1}\fi}%
   \DeclareRobustCommand{\fpkey}[1]{\fkey{##1}}%
   \DeclareRobustCommand{\gpkey}[1]{\gkey{##1}}%
+  % a shifted legend without the badge, in the colour of its shift
+  \DeclareRobustCommand{\fkeybare}[1]{\textcolor{fcol!80!black}{\key{##1}}}%
+  \DeclareRobustCommand{\gkeybare}[1]{\textcolor{gcol}{\key{##1}}}%
   \cdesign@names@text
   \DeclareRobustCommand{\lkey}[1]{\key{##1}\cdesign@long}}
 
@@ -572,6 +575,9 @@
   \DeclareRobustCommand{\gmkey}[1]{\texorpdfstring{\cdesign@mshifted{gcol}{g}{##1}}{g ##1}}%
   \DeclareRobustCommand{\fpkey}[1]{\texorpdfstring{\cdesign@pshifted{fcol}{f}{##1}}{f [##1]}}%
   \DeclareRobustCommand{\gpkey}[1]{\texorpdfstring{\cdesign@pshifted{gcol}{g}{##1}}{g [##1]}}%
+  % the shifted cap of \fkey and \gkey alone, without the badge
+  \DeclareRobustCommand{\fkeybare}[1]{\texorpdfstring{\cdesign@cap{fcol}{##1}}{##1}}%
+  \DeclareRobustCommand{\gkeybare}[1]{\texorpdfstring{\cdesign@cap{gcol}{##1}}{##1}}%
   \DeclareRobustCommand{\rmenu}[1]{\texorpdfstring{\cdesign@rcap{##1}}{##1}}%
   \DeclareRobustCommand{\frmenu}[1]{\texorpdfstring{\cdesign@rshifted{fcol}{f}{##1}}{f ##1}}%
   \DeclareRobustCommand{\grmenu}[1]{\texorpdfstring{\cdesign@rshifted{gcol}{g}{##1}}{g ##1}}%
@@ -604,6 +610,8 @@
 \newcommand{\lkey}[1]{}
 \newcommand{\fmenukey}[1]{}
 \newcommand{\gmenukey}[1]{}
+\newcommand{\fkeybare}[1]{}
+\newcommand{\gkeybare}[1]{}
 \keystyle{text}
 
 % \mvia{<how the menu is opened>}{<which soft key>} -- the access note

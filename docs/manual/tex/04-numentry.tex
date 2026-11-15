@@ -189,7 +189,7 @@ program uses \cmd{DRM} and \cmd{RM}. The fourth page of \gmenu{INFO} has
 When you \emph{do} need to see all 34 digits of a real number that the
 display mode is hiding, press \fcmd{SHOW}. The screen redraws with
 group separators on every digit and survives until you press another
-key. \fcmd{SHOW} is non-destructive: it does not change the value or
+key. The \fcmdb{SHOW} action is non-destructive: it does not change the value or
 the mode.
 
 When the value is longer than one screen, \key{R/S} pages on to the
@@ -313,7 +313,7 @@ gives a value in degrees:
 With ADM = \rbcmd[s]{RAD}: \\
 \keysIn{30 \mcmd{{\toAngle}DEG}}\mvia{\gmenu{TRG}}{\fkey{F1}} \fcmd{SIN} \\
 gives \screenRes{0.5}. The \mcmd{{\toAngle}DEG} verb tags the \shows{30} on the stack
-as a degree value, so \fcmd{SIN} interprets it correctly even though
+as a degree value, so \fcmdb{SIN} interprets it correctly even though
 the global mode is radians. The tag persists across stores and recalls.
 \end{example}
 

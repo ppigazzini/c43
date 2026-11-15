@@ -506,7 +506,7 @@ result \screenRes{0.5}. The original was never lost.
 \noindent For plain undoing, \fcmd{\undo} (\autoref{sec:undo}) is usually
 the better reflex: it puts the whole stack back as it was, where
 \fcmd{LASTx} hands you one value and leaves you to rebuild around it.
-\fcmd{LASTx} keeps two advantages. It survives longer: the undo
+\fcmdb{LASTx} keeps two advantages. It survives longer: the undo
 buffer is one step deep and the next operation consumes it, while \LL\
 holds its value until something else consumes \X\, and it gives you
 the consumed operand as a value, which is what you want when you mean

@@ -84,6 +84,7 @@ How things *look* is the next section.
 | `\mcmd{X}` | a command on a softkey, by its softkey label | softkey cap | `X` |
 | `\mfam{X}` | a softkey label that names the whole family sharing it (`PER.` for IPER., FPER., RPER.) | softkey cap | `X (members)` |
 | `\fcmd{X}`, `\gcmd{X}`, `\pcmd{X}` | a command drawn as the f-shifted, g-shifted or primary key that runs it | keycap | `X` |
+| `\fcmdb{X}`, `\gcmdb{X}` | the same f- or g-shifted key once the passage has shown its shift: the first mention keeps `\fcmd`/`\gcmd`, a later one may drop the badge. Not `\fcmd*`: an index macro takes no star or optional argument (`c47names.sty`, rule 1) | keycap in the shift colour, no badge | `X` |
 | `\menu{NAME}` | a menu named in prose | `[NAME]` | `NAME (menu)` |
 | `\mmenu{NAME}` | a menu on a softkey | reverse-video cap | `NAME (menu)` |
 | `\fmenu{NAME}`, `\gmenu{NAME}` | a menu drawn as the shifted key that opens it; in Part III (`\keystyle{compact}`) the menu name alone, `[NAME]`, as `\menu` | keycap | `NAME (menu)` |
