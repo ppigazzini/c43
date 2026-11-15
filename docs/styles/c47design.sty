@@ -450,8 +450,11 @@
 % 51 call-sites write \fkey{} / \gkey{} with an EMPTY argument, meaning
 % "the f shift key itself" rather than a shifted key. Under the drawn
 % style an empty cap would be a stray empty box, so emit the badge alone.
-% Draw it, but contribute nothing to the PDF text layer.
-\newcommand{\cdesign@nocopy}[1]{\BeginAccSupp{ActualText={}}#1\EndAccSupp{}}
+% Draw it, but contribute nothing to the PDF text layer. \leavevmode first:
+% at the start of a paragraph or list item the span would otherwise open
+% before the paragraph, a page break could fall between, and the page
+% after would start with an unmatched EMC.
+\newcommand{\cdesign@nocopy}[1]{\leavevmode\BeginAccSupp{ActualText={}}#1\EndAccSupp{}}
 
 % The two cases differ on the clipboard, deliberately:
 %   \fkey{}   the shift key IS the subject -- must copy as "f".
