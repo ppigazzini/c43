@@ -243,7 +243,7 @@
 \newcommand{\unicodechar}[2]{
   \expandafter\let\csname cglyphs@math\string#1\endcsname#1
   \cglyphs@mathchar{#1}{\meaning#1} % redefine if it's a \mathchar
-  \renewcommand{#1}{%
+  \DeclareRobustCommand{#1}{%
     \expandafter\ifmmode\csname cglyphs@math\string#1\endcsname\else#2\fi%
   }
 }
