@@ -83,8 +83,8 @@ ready in flash. The program runs as soon as the calculator wakes up.
 manually \cmdi{IPGRP}{IPGRP\,2} and \cmdi{IPGRP1}{IPGRP1\,3}.
 
 \paragraph{Long-press control.} \fmenu{PREF}, third page, navigate to the
-flags \flag{F.14}, \flag{F.124}, \flag{F.1234}, \flag{M.14},
-\flag{M.124}, \flag{M.1234}, \flag{fg.GR}, \flag{fg.LIM},
+flags \rbcmd{F.14}, \rbcmd{F.124}, \rbcmd{F.1234}, \rbcmd{M.14},
+\rbcmd{M.124}, \rbcmd{M.1234}, \flag{fg.GR}, \flag{fg.LIM},
 \flag{fg.FUL}, \flag{g.2Tp}, \flag{SH.4s}; pick the cycle behaviour
 you prefer.
 
@@ -139,7 +139,7 @@ so that switching between, say, European-engineering mode and
 US-finance mode takes a single \cmd{XEQ}.
 
 Every soft menu setting in the calculator is a programmable
-command: \cmdi{SIG}{SIG\,3}, \cmd{ENGOVR}, \cmdi{DMX}{DMX\,12},
+command: \srbcmd[3]{SIG}, \cmd{ENGOVR}, \cmdi{DMX}{DMX\,12},
 \cmdi{SF}{SF\,'IRFRAC'}, \cmdi{CF}{CF\,'CONVⓗⓟ'}, \cmd{S.EUR},
 \mfamown{RWDOT\,⋅}\cmd{RWDOT\,⋅}, \cmdi{HIDE}{HIDE\,31}, \cmdi{RNG}{RNG\,6143}, \cmd{SSIZE8},
 and so on. Putting them all into a single labelled program turns
@@ -160,7 +160,7 @@ form with \cmdi{XPORTP}{XPORTP\,'SETT'}. To activate: \cmdi{XEQ}{XEQ\,'SETT'}.
 \end{example}
 
 \noindent A second program could impose a finance persona
-(\cmdi{FIX}{FIX\,2}, \cmd{RWDOT\,⋅}, US conventions, \cmd{CONVⓗⓟ} set,
+(\srbcmd[2]{FIX}, \cmd{RWDOT\,⋅}, US conventions, \cmd{CONVⓗⓟ} set,
 \dots): switching is then two keystrokes.
 
 \subsection*{Settings the example covers}
@@ -169,7 +169,7 @@ form with \cmdi{XPORTP}{XPORTP\,'SETT'}. To activate: \cmdi{XEQ}{XEQ\,'SETT'}.
 \toprule
 \textbf{Setting} & \textbf{Default} & \textbf{What the example sets} \\
 \midrule
-Display              & SIG/FIX/ENG cycle  & \cmdi{SIG}{SIG\,3} with \cmd{ENGOVR} \\
+Display              & SIG/FIX/ENG cycle  & \srbcmd[3]{SIG} with \cmd{ENGOVR} \\
 Radix                & comma              & wide dot \\
 Multiplier glyph     & $\times$           & $\cdot$ \\
 Complex unit         & $i$ on the right   & $j$ on the left (\cmd{CPXⅉ}, \cmd{CPXmul} clear) \\

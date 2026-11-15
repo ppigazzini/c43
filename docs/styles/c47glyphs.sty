@@ -279,7 +279,7 @@
 \newcommand{\tamval}[1][\textit{n}]{\keysIn{#1}}
 
 \newcommand{\ccmd}[1]{\mcmd{#1}\cdesign@sub{CAT}}
-\newcommand{\scmd}[2][\textit{n}]{\mcmdi{#2\tamsub}{#2\tamsub[#1]}}
+\newcommand{\scmd}[2][\textit{n}]{\mcmdi{#2@#2\tamsub}{#2\tamsub[#1]}}
 
 \def\glyphs@tamcb@c{\,☐}
 \def\glyphs@tamcb@s{\,☒}
@@ -295,11 +295,14 @@
   \if?\detokenize{#1}\relax{\,⚁}%
   \expandafter\else\csname glyphs@tamrb@#1\endcsname%
   \fi}
-\newcommand{\rbcmd}[2][c]{\mcmdi{#2}{#2\rb[#1]}}
+\newcommand{\rbcmd}[2][c]{\mcmdi{#2@#2\rb[?]}{#2\rb[#1]}}
+\newcommand{\rbcmdi}[3][c]{\mcmdi{#2@#2\rb[?]}{#3\rb[#1]}}
+\newcommand{\rbcmds}[3][c]{\mcmdi{#2@#3\rb[?]}{#3\rb[#1]}}
 \newcommand{\srbcmd}[2][]{%
-  \if\relax\detokenize{#1}\relax{\mcmdi{#2}{#2\rb[c]}}%
-  \else{\mcmdi{#2}{#2\tamsub[#1]\rb[s]}}%
-  \fi}
+  \if\relax\detokenize{#1}\relax{\mcmdi{#2@#2\rb[?]}{#2\rb[c]}}%
+  \else\if?\detokenize{#1}\relax{\mcmdi{#2@#2\rb[?]}{#2\tamsub\rb[s]}}%
+  \else{\mcmdi{#2@#2\rb[?]}{#2\tamsub[#1]\rb[s]}}%
+  \fi\fi}
 
 \newcommand{\set}{\emph{set}}
 \newcommand{\clear}{\emph{clear}}

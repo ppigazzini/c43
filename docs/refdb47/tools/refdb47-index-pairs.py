@@ -48,7 +48,7 @@ _MACRO_RE = re.compile(r"\\(cmd|cmdmenu|mcmd|fcmd|gcmd|pcmd)(i|s)?\{")
 # The drawing variants in c47glyphs.sty hand their name to \mcmd or
 # \mcmdi as the index key; \scmd appends \tamsub to it. Their optional
 # argument is a value or a state, never part of the key.
-_VARIANT_RE = re.compile(r"\\(rbcmd|srbcmd|scmd|ccmd)(?:\[[^]\n]*\])?\{")
+_VARIANT_RE = re.compile(r"\\(rbcmd|srbcmd|scmd|ccmd)(i|s)?(?:\[[^]\n]*\])?\{")
 
 
 def _braced(text: str, i: int) -> tuple[str, int] | None:
@@ -69,6 +69,8 @@ def _braced(text: str, i: int) -> tuple[str, int] | None:
         j += 1
     return None
 
+undefinedrb = "\\rb[?]"
+tamsub = "\\tamsub"
 
 def index_keys(tex: Path) -> list[tuple[str, str, str]]:
     """(index key, name, printed) of every naming macro in one file,
@@ -98,9 +100,33 @@ def index_keys(tex: Path) -> list[tuple[str, str, str]]:
         keys.append((first[0], first[0], first[0]))
     for m in _VARIANT_RE.finditer(text):
         first = _braced(text, m.end() - 1)
-        if first:
-            key = first[0] + ("\\tamsub" if m.group(1) == "scmd" else "")
+        if not first:
+            continue
+        if m.group(1) == "rbcmd":
+            if m.group(2) == "s":
+                j = first[1]
+                second = _braced(text, j) if j < len(text) and text[j] == "{" else None
+                if second:
+                    secondkey = second[0] + undefinedrb
+                    keys.append((f"{first[0]}@{secondkey}", secondkey, secondkey))
+                continue
+            if m.group(2) == "i":
+                j = first[1]
+                second = _braced(text, j) if j < len(text) and text[j] == "{" else None
+                firstkey = first[0] + undefinedrb
+                if second:
+                    secondkey = second[0] + undefinedrb
+                keys.append((f"{first[0]}@{firstkey}", firstkey, secondkey if second else firstkey))
+                continue
+        key = first[0]
+        if m.group(1) == "ccmd":
             keys.append((key, key, key))
+            continue
+        if m.group(1) == "scmd":
+            key = key + tamsub
+        else:
+            key = key + undefinedrb
+        keys.append((f"{first[0]}@{key}", key, key))
     return keys
 
 
@@ -160,9 +186,11 @@ def menu_keys(tex: Path) -> list[tuple[str, str, str]]:
 
 def _tex(name: str) -> str:
     """A firmware name as index text: the characters LaTeX reserves escaped."""
+    prefix = _remove_suffixes(name)
+    suffix = name.removeprefix(prefix)
     for ch in "\\#$%&_{}":
-        name = name.replace(ch, "\\" + ch)
-    return name
+        prefix = prefix.replace(ch, "\\" + ch)
+    return prefix + suffix
 
 
 # Superscript and subscript characters, ⁻¹ in A⁻¹. The typewriter face of
@@ -198,6 +226,8 @@ def load_ranks(fonts_tsv: Path) -> None:
                 if len(ch) == 1:
                     _RANKS.setdefault(ch, (int(r["sort_rank1"]), r["sort_as"]))
 
+def _remove_suffixes(key: str) -> str:
+    return key.removesuffix(undefinedrb).removesuffix(tamsub)
 
 def _sort_key(name: str) -> str:
     """A sort key that files a name the way the calculator's catalog does.
@@ -210,7 +240,7 @@ def _sort_key(name: str) -> str:
     letter and keeps the catalog order among them. A glyph the table has
     no rank for falls back to its compatibility form (NFKC)."""
     out = []
-    for ch in name:
+    for ch in _remove_suffixes(name):
         if ch.isascii():
             out.append(ch)
             continue
@@ -309,22 +339,24 @@ def main(argv: list[str] | None = None) -> int:
 
     def command(key: str) -> tuple[str, bool] | None:
         """(the command a key names, whether it carries an argument)."""
+        prefix = _remove_suffixes(key)
+        suffix = key.removeprefix(prefix)
         # makeindex quoting, x"! for x!, is not part of the name.
-        canon, ok = _check.canonicalise(re.sub(r'"(.)', r"\1", key))
+        canon, ok = _check.canonicalise(re.sub(r'"(.)', r"\1", prefix))
         if not ok:
             return None
         for v in _check._lookup_variants(canon):
             if v in known:
-                return v, False
+                return v + suffix, False
         for v in _check._lookup_variants(canon):
             if v in known_thin:
-                return known_thin[v], False
+                return known_thin[v] + suffix, False
         base = _check.strip_arg_suffix(canon, known)
         if base:
-            return base, True
+            return base + suffix, True
         # A name the checker accepts by rule rather than from the table,
         # such as the conversion HMS→HR, files under its own spelling.
-        return canon, False
+        return canon + suffix, False
 
     # Per command (a softkey label of a pair counts as its catalog name):
     # each source spelling, how often, and what it names.
@@ -334,7 +366,7 @@ def main(argv: list[str] | None = None) -> int:
     printed_labels: dict[str, set[str]] = collections.defaultdict(set)  # entry -> labels printed
     for tex in args.tex:
         for key, name, printed in index_keys(Path(tex)):
-            got = names.get(key) or command(name)
+            got = names.get(key) or command(name.removesuffix(undefinedrb).removesuffix(tamsub))
             if got is None:
                 continue
             names[key] = got

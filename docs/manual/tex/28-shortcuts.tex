@@ -103,12 +103,12 @@ third page of \fmenu{PREF}.
 \toprule
 \textbf{Setting} & \textbf{Meaning} \\
 \midrule
-\cmd{F.14}    & function-key long-press skips f and g \\
-\cmd{F.124}   & function-key long-press skips g \\
-\cmd{F.1234}  & function-key long-press cycles unshifted$\to$f$\to$g$\to$NOP \\
-\cmd{M.14}    & math-key long-press skips f and g \\
-\cmd{M.124}   & math-key long-press skips g \\
-\cmd{M.1234}  & math-key long-press cycles unshifted$\to$f$\to$g$\to$NOP \\
+\rbcmd{F.14}    & function-key long-press skips f and g \\
+\rbcmd{F.124}   & function-key long-press skips g \\
+\rbcmd{F.1234}  & function-key long-press cycles unshifted$\to$f$\to$g$\to$NOP \\
+\rbcmd{M.14}    & math-key long-press skips f and g \\
+\rbcmd{M.124}   & math-key long-press skips g \\
+\rbcmd{M.1234}  & math-key long-press cycles unshifted$\to$f$\to$g$\to$NOP \\
 \cmd{fg.GR}   & grey-style softkey indicator bands \\
 \cmd{fg.LIM}  & limited f/g highlighting \\
 \cmd{fg.FUL}  & full f/g highlighting (default) \\
@@ -120,7 +120,7 @@ third page of \fmenu{PREF}.
 \section{Reaching shifted functions without the shift key}
 
 If you do not enjoy double-tapping the shift key, the long-press
-cycle on math keys is for you. With \flag{M.1234} set, holding any
+cycle on math keys is for you. With \rbcmd{M.1234} set, holding any
 math key (above the numeric pad) steps through:
 
 \begin{quote}\ttfamily
@@ -131,13 +131,13 @@ Release on the desired state. The currently-selected state is shown
 in the top-left of the screen. \cmd{NOP} is a safe \enquote{release without
 firing anything} state if you started a long-press by accident.
 
-The same logic applies to the softkeys (\flag{F.1234}, etc.) and to
+The same logic applies to the softkeys (\rbcmd{F.1234}, etc.) and to
 the \key{\leftarrow} key (whose long-press cycle is
 \cmd{CLX}~$\to$~\cmd{CLSTK}~$\to$~\cmd{EDIT}~$\to$~\cmd{NOP}).
 
-\subsection*{Two HP-41C-style exceptions to \cmd{M.14}}
+\subsection*{Two HP-41C-style exceptions to \rbcmd{M.14}}
 
-With \flag{M.14} set, math-key long-press skips the f and g
+With \rbcmd{M.14} set, math-key long-press skips the f and g
 shifts, with two exceptions designed to keep the HP-41C feel:
 
 \begin{itemize}[leftmargin=*,nosep]
@@ -148,7 +148,7 @@ shifts, with two exceptions designed to keep the HP-41C feel:
 \end{itemize}
 
 This mirrors the HP-41C habit of using long-press on \key{XEQ} for
-alpha-mode entry. \cmd{M.124} and \cmd{M.1234} apply the cycle
+alpha-mode entry. \rbcmd{M.124} and \rbcmd{M.1234} apply the cycle
 uniformly to all math keys, dropping these exceptions.
 
 \subsection*{Long-press on number-entry keys}
