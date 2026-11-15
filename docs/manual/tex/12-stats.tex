@@ -184,8 +184,8 @@ permutations of $x$ out of $y$, are the softkeys \mcmd{C⒴⒳} and
 Seventeen probability distributions are supported (Table~\ref{tab:distr}).
 Each distribution offers four verbs, derived from the menu prefix
 \texttt{Xxx}: the density \cmd{Xxx⒫} (PDF), the left-tail
-cumulative \cmd{Xxx$\blacktriangleleft$} ($\Pr[X \le x]$), the right-tail
-cumulative \cmd{Xxx$\blacktriangleright$} ($\Pr[X \ge x]$), and the
+cumulative \cmd{Xxx◭} ($\Pr[X \le x]$), the right-tail
+cumulative \cmd{Xxx◮} ($\Pr[X \ge x]$), and the
 inverse \cmd{Xxx\supc{-1}} (quantile of a probability). The standard
 normal $N(0,1)$ has the additional historical synonym $\Phi$ for
 its left CDF. The parametrised sub-menus
@@ -252,12 +252,32 @@ is the probability of \emph{three or more} defects?
 Set up: $p$ goes in register $P$, $n$ in $N$. Then evaluate the
 right-tail CDF at $x=3$:
 
-\noindent\keysIn{0.02 \pcmd{STO} P\quad 100 \pcmd{STO} N\quad 3} \mcmd{Binom$\blacktriangleright$}\quad gives $0.3233$.
+\noindent\keysIn{0.02 \pcmd{STO} P\quad 100 \pcmd{STO} N\quad 3} \mcmd{Binom◮}\quad gives $0.3233$.
 \end{example}
 
 \noindent So about a 32~\% chance of three or more defects. The
 left-tail form gives the complement:
-2 \cmd{Binom$\blacktriangleleft$} returns $\Pr[X \le 2] = 0.6767$.
+2 \cmd{Binom◭} returns $\Pr[X \le 2] = 0.6767$.
+
+\begin{note}
+\mcmd{NBin⒫}, the negative binomial on \fkey{} of the same menu, counts
+the other way round from most textbooks. With $p$ in $P$ and $n$ in
+$N$ it gives:
+\[ \Pr[X = x] = \binom{x+n-1}{x}\, p^{x} (1-p)^{n} \]
+This is the probability of $x$ outcomes of probability $p$ before the $n$-th
+outcome of the other kind. \cmd{NBin◭},
+\cmd{NBin◮} and \cmd{NBin\supc{-1}} follow the same
+convention. Textbooks, and software such as SciPy, Boost and R, attach
+$p$ to the outcome waited for: $\binom{k+n-1}{k}\, p^{n} (1-p)^{k}$ for
+$k$ failures before the $n$-th success. A problem in that form has to
+be translated: $P$ takes the probability of the outcome that is
+counted. For $7$ failures before the $5$th success at a success
+probability of $p = 0.4$, the failures are counted, so $P$ takes the
+failure probability $1 - 0.4 = 0.6$, and $N$ the $5$ successes waited
+for: \keysIn{0.6 \pcmd{STO} P\quad 5 \pcmd{STO} N\quad 7} \mcmd{NBin⒫}
+gives $0.0946$. \cmd{Geom⒫} uses the textbook form, $p\,(1-p)^{x}$,
+so \mcmd{NBin⒫} with $n = 1$ equals \cmd{Geom⒫} with $1-p$.
+\end{note}
 
 \subsection{Example: Poisson event count}
 
@@ -270,7 +290,7 @@ Store $\lambda$ in $R$, then evaluate the discrete density at $x=5$:
 \noindent\keysIn{4 \pcmd{STO} R\quad 5} \mcmd{Poiss⒫}\quad gives $0.1563$.
 
 \medskip\noindent Cumulative form:
-5 \cmd{Poiss$\blacktriangleleft$} returns $\Pr[X \le 5] = 0.7851$
+5 \cmd{Poiss◭} returns $\Pr[X \le 5] = 0.7851$
 (so $\Pr[X \ge 6] = 0.2149$, equivalently the right-tail value).
 \end{example}
 
