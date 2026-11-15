@@ -247,7 +247,7 @@
 %   \keystyle{caps}   drawn keycap   -- shows the physical key, good when
 %                                       teaching someone the calculator
 %   \keystyle{compact} drawn keycaps, softkey labels and menus as in
-%                                       text -- for reference chapters
+%                                       text -- for dense tables
 %
 % Switch as often as you like, including between chapters; it is just a
 % macro redefinition. **No call-site ever changes** -- authors keep
@@ -580,7 +580,7 @@
   \DeclareRobustCommand{\lkey}[1]{\texorpdfstring{\cdesign@cap{keyink}{##1}\cdesign@long}{##1 long}}}
 
 % \keystyle{compact}: the physical keys drawn as in caps, the names on
-% the display written as in text. For reference chapters: a key is
+% the display written as in text. For chapters of dense tables: a key is
 % seen as one key in any place, while a column of softkey labels
 % and menus stays light.
 \newcommand{\cdesign@keystyle@compact}{%

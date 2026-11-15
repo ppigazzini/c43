@@ -86,7 +86,7 @@ How things *look* is the next section.
 | `\fcmd{X}`, `\gcmd{X}`, `\pcmd{X}` | a command drawn as the f-shifted, g-shifted or primary key that runs it | keycap | `X` |
 | `\menu{NAME}` | a menu named in prose | `[NAME]` | `NAME (menu)` |
 | `\mmenu{NAME}` | a menu on a softkey | reverse-video cap | `NAME (menu)` |
-| `\fmenu{NAME}`, `\gmenu{NAME}` | a menu drawn as the shifted key that opens it; in the reference part (`\keystyle{compact}`) the menu name alone, `[NAME]`, as `\menu` | keycap | `NAME (menu)` |
+| `\fmenu{NAME}`, `\gmenu{NAME}` | a menu drawn as the shifted key that opens it; in Part III (`\keystyle{compact}`) the menu name alone, `[NAME]`, as `\menu` | keycap | `NAME (menu)` |
 | `\lmenu{NAME}` | a menu in a list or a table | `NAME` in mono | `NAME (menu)` |
 | `\menuat{NAME}{SLOT}` | a menu, and a softkey *within* it | `[NAME] SLOT` | `NAME (menu)` |
 | `\flag{X}` | a flag name | `X` in mono | no |
@@ -491,11 +491,11 @@ Calculator glyphs (`ℂ`, `◭`, `ⅅ` …) render in the C47 firmware font
 inside a cap as they do in prose. That routing is independent of
 either setting.
 
-The manual ships **mixed**: drawn caps through the tutorial chapters,
-where a reader is still learning the machine, and `compact` from
-"Part 2" onward, where dense reference tables would be hurt by a box on
+The manual ships **mixed**: drawn caps through Parts I and II (Tutorial
+and Reference), where a reader is still learning the machine, and
+`compact` in Part III, where dense reference tables would be hurt by a box on
 every softkey label and menu. The physical keys stay drawn there, and
-`cdesignfonts` spans both parts, so calculator glyphs and the key font
+`cdesignfonts` spans all three parts, so calculator glyphs and the key font
 are the same throughout: `[CASE UP]` in brackets
 looks like two words, a cap like one key. The table of contents is set in
 `text`. The seam is two lines in `tex/C47_R47_calc.tex`, next to the
