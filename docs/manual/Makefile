@@ -413,7 +413,7 @@ redline:
 	@../tools/manual-redline.sh --old '$(REVIEW_OLD)' \
 	  $(if $(MERGE),--merge '$(MERGE)') $(if $(NEW),--new '$(NEW)') \
 	  $(if $(LTX),--doc '$(LTX)') \
-	  $(if $(KEEP),--keep) --variant '$(REVIEW_VARIANT)' --font '$(FONT)' \
+	  $(if $(NOTES),--notes) $(if $(KEEP),--keep) --variant '$(REVIEW_VARIANT)' --font '$(FONT)' \
 	  $(if $(filter-out file,$(origin PAPER)),--paper '$(PAPER)') \
 	  $(if $(filter-out file,$(origin MARGIN)),--margin '$(MARGIN)') \
 	  $(if $(filter-out file,$(origin SCALE)),--scale '$(SCALE)')

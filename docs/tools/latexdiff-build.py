@@ -1253,7 +1253,14 @@ def main(argv: list[str] | None = None) -> int:
         if args.mode == "redline":
             # The red-only rules went to latexdiff above; this adds only
             # what both modes need.
-            preamble = PREAMBLE + PAGES.replace("WRAP", PAGES_ADD)
+            # In the redline \DIFunknown prints through \DIFadd, which
+            # NOTES already collects; its own collecting copy would list
+            # each new command twice in the note.
+            preamble = (PREAMBLE
+                        + (NOTES + "\\makeatletter\\let\\DIFunknown"
+                           "\\DIF@origunknown\\makeatother\n"
+                           if args.notes else "")
+                        + PAGES.replace("WRAP", PAGES_ADD))
             for pattern, replacement in NOTE_FIXUPS if note else ():
                 body = re.sub(pattern, replacement, body)
         else:

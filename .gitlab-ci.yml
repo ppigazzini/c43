@@ -263,6 +263,7 @@ docs-manual:
       # release tag has no predecessor in the clone, so there this file
       # is missing and the job reports that rather than failing.
       - docs/manual/C47_R47_calc_Diff_Crop.pdf
+      - docs/manual/C47_R47_calc_Redline_Crop.pdf
   tags:
     - saas-linux-small-amd64
 
@@ -293,6 +294,7 @@ docs-appnotes:
     expire_in: 1 week
     paths:
       - docs/appnotes/*_Diff_Crop.pdf
+      - docs/appnotes/*_Redline_Crop.pdf
   tags:
     - saas-linux-small-amd64
 
