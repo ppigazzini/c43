@@ -95,17 +95,12 @@ from pathlib import Path
 # markup, one cell spans the row, and a tabularx collapses while a
 # longtable pairs a code with the next row's message. whole_where_rows_move()
 # finds those tables and wraps them in DIFnomarkup on both sides, so they
-# come through whole, as every table did before. The manual's redline keeps
-# all its tables whole: there a cell whose maths changed drops a line below
-# its row.
+# come through whole, as every table did before. The redline does the
+# same: a cell that opens with an insertion starts its line before the red
+# (appnote-redline-preamble.tex), so its row stays on one line.
 TABLE_ENVS = ("tabularx", "tabular", "longtable")
 PICTURE_ENV = (
     r"(?:picture|tikzpicture|circuitikz|DIFnomarkup|rpncode|example|ntable|ftable)"
-    r"[\w\d*@]*"
-)
-PICTURE_ENV_TABLES = (
-    r"(?:picture|tikzpicture|circuitikz|DIFnomarkup|tabularx|tabular|longtable|rpncode|example"
-    r"|ntable|ftable)"
     r"[\w\d*@]*"
 )
 
@@ -1128,13 +1123,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"parted `$$` in {n_old + n_new} file(s)")
 
         # A table whose rows come or go is taken whole on both sides; the
-        # others are marked inside, cell by cell. The manual's redline keeps
-        # all its tables whole and needs none of this.
-        if args.mode != "redline":
-            new_where = new / where if (args.merge or args.new) else copy
-            n_tables = whole_where_rows_move(old / where, new_where, pattern)
-            if n_tables:
-                print(f"{n_tables} table(s) taken whole, a row added or removed or the opening changed")
+        # others are marked inside, cell by cell, in either mode.
+        new_where = new / where if (args.merge or args.new) else copy
+        n_tables = whole_where_rows_move(old / where, new_where, pattern)
+        if n_tables:
+            print(f"{n_tables} table(s) taken whole, a row added or removed or the opening changed")
 
         # Safe by the rule above: everything the new tree defines, in
         # the shared styles or in the document itself. `fresh` is what
@@ -1214,12 +1207,11 @@ def main(argv: list[str] | None = None) -> int:
                # A note's own text commands, so a word added inside one is
                # marked. The manual's are in the safe list above.
                *([f"--append-textcmd={NOTE_TEXTCMD}"] if note else []),
-               # A note's redline marks its tables: the \cmidrule and \hd
-               # entries of NOTE_FIXUPS are for exactly that. The manual's
-               # redline takes its tables whole, the diff marks inside them.
-               *(["--config", "PICTUREENV=" + (PICTURE_ENV_TABLES
-                                               if args.mode == "redline"
-                                               else PICTURE_ENV)]
+               # A note's redline marks its tables, ntable and ftable as
+               # well: the \cmidrule and \hd entries of NOTE_FIXUPS are for
+               # exactly that. Everywhere else the list is the same in both
+               # modes.
+               *(["--config", "PICTUREENV=" + PICTURE_ENV]
                  if not (note and args.mode == "redline") else []),
                str(old / doc), str(new_doc)]
         print("latexdiff …", flush=True)
