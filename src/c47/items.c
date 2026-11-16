@@ -953,6 +953,7 @@ bool_t isFunctionOldParam16(uint16_t func) {
   void fnLog10                     (uint16_t unusedButMandatoryParameter) {}
   void fnLn                        (uint16_t unusedButMandatoryParameter) {}
   void fnLogXY                     (uint16_t unusedButMandatoryParameter) {}
+  void fnEML                       (uint16_t unusedButMandatoryParameter) {}
   void fnLnP1                      (uint16_t unusedButMandatoryParameter) {}
   void fnLnGamma                   (uint16_t unusedButMandatoryParameter) {}
   void fnLnBeta                    (uint16_t unusedButMandatoryParameter) {}
@@ -4583,7 +4584,7 @@ TO_QSPI const item_t indexOfItems[] = {
 /* 2595 */  { fnSwapN,                         4,                           "4SWAP",                                       "4SWAP",                                       (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         | RESULT_IN_X },
 
 /* 2596 */  { itemToBeCoded,                   NOPARAM,                     "2596",                                        "2596",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 2597 */  { itemToBeCoded,                   NOPARAM,                     "2597",                                        "2597",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
+/* 2597 */  { fnEML,                           NOPARAM,                     "EML",                                         "EML",                                         (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_ENABLED  | PTP_NONE         | HG_ENABLED         | RESULT_IN_X },
 
 /* 2598 */  { fnMtoTheta,                    NOPARAM,                       "m" STD_RIGHT_ARROW STD_theta_m,               "m" STD_RIGHT_ARROW STD_theta_m,               (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         },
 /* 2599 */  { fnThetatoM,                    NOPARAM,                       STD_theta_m STD_RIGHT_ARROW "m",               STD_theta_m STD_RIGHT_ARROW "m",               (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         },
