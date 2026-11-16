@@ -7,6 +7,8 @@
 
 #include "c47.h"
 
+#if defined(OPTION_EML)
+
 static void emlCplx(void);
 
 /********************************************//**
@@ -22,7 +24,7 @@ static void emlReal(void) {
     return;
   }
 
-  if (realIsNegative(&x) && getFlag(FLAG_CPXRES)) {
+  if(realIsNegative(&x) && getFlag(FLAG_CPXRES)) {
     emlCplx();
     return;
   }
@@ -49,7 +51,7 @@ static void emlReal(void) {
       return;
     }
   }
-  else if (realIsInfinite(&x)) {
+  else if(realIsInfinite(&x)) {
     if(!getSystemFlag(FLAG_SPCRES)) {
       displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -59,7 +61,7 @@ static void emlReal(void) {
     }
     else if(realIsPositive(&x)) {
       realExp(&y, &exp, &ctxtReal39);
-      if (realIsInfinite(&exp)) {
+      if(realIsInfinite(&exp)) {
         realSetNaN(&x);
       }
       else {
@@ -74,18 +76,18 @@ static void emlReal(void) {
   else {
     realExp(&y, &exp, &ctxtReal75);
     WP34S_Ln(&x, &ln, &ctxtReal75);
-    realSubtract(&exp, &ln, &x,  &ctxtReal75);
+    realSubtract(&exp, &ln, &x, &ctxtReal75);
   }
   convertRealToResultRegister(&x, REGISTER_X, amNone);
 }
 
 /********************************************//**
- * \brief Y(complex34) ^ 1/X(complex34) ==> X(complex34)
+ * \brief e^Y(complex34) - Ln X(complex34) ==> X(complex34)
  *
  * \param void
  * \return void
  ***********************************************/
-static void emlCplx(void) {                       //checked
+static void emlCplx(void) {
   cplx_t x, y, exp, ln;
 
   if(!getRegisterAsComplex(REGISTER_Y, &y) || !getRegisterAsComplex(REGISTER_X, &x)) {
@@ -116,3 +118,4 @@ static void emlCplx(void) {                       //checked
 void fnEML(uint16_t unusedButMandatoryParameter) {
   processRealComplexDyadicFunction(&emlReal, &emlCplx);
 }
+#endif // OPTION_EML
