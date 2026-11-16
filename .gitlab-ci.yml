@@ -250,6 +250,11 @@ docs-manual:
       changes: *docs-manual-changes
     - if: $CI_COMMIT_BRANCH
       changes: *docs-manual-changes
+  before_script:
+    # latexdiff needs Encode::Locale for --preamble, which only the redline
+    # passes; the image does not carry the module. Installed only when it
+    # is missing, so an image that has it pays nothing.
+    - perl -MEncode::Locale -e1 2> /dev/null || { apt-get update -qq && apt-get install -qq -y libencode-locale-perl; }
   script:
     - make -C docs/manual pdf VARIANT=crop
     - docs/tools/ci-diff.sh manual
@@ -288,6 +293,8 @@ docs-appnotes:
     # image carries no promise of one. Installed only when it is missing,
     # so an image that has it pays nothing.
     - command -v zsh > /dev/null || { apt-get update -qq && apt-get install -qq -y zsh; }
+    # Encode::Locale for latexdiff's --preamble, as in docs-manual.
+    - perl -MEncode::Locale -e1 2> /dev/null || { apt-get update -qq && apt-get install -qq -y libencode-locale-perl; }
   script:
     - docs/tools/ci-diff.sh appnotes
   artifacts:

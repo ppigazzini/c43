@@ -1216,9 +1216,14 @@ def main(argv: list[str] | None = None) -> int:
                str(old / doc), str(new_doc)]
         print("latexdiff …", flush=True)
         r = subprocess.run(cmd, text=True, stdout=diff.open("w"),
-                           stderr=subprocess.DEVNULL)
+                           stderr=subprocess.PIPE)
         if r.returncode or not diff.stat().st_size:
-            print("ERROR: latexdiff failed", file=sys.stderr)
+            # latexdiff's own message names the cause, a missing Perl
+            # module or an option it refuses; its warnings otherwise stay
+            # out of the log.
+            tail = r.stderr.strip().splitlines()[-5:]
+            print("ERROR: latexdiff failed" + "".join("\n  " + l for l in tail),
+                  file=sys.stderr)
             return 1
         body = diff.read_text(encoding="utf-8")
         if fresh:
