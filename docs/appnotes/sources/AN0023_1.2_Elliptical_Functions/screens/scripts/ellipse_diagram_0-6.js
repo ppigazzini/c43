@@ -82,23 +82,23 @@ function draw() {
   endShape();
 
   // thin dashed line O to outer circle at phi (anchors phi arc)
-  stroke(200, 0, 0); strokeWeight(1.2);
+  stroke(179, 51, 31); strokeWeight(1.2);
   drawingContext.setLineDash([3, 3]);
   line(0, 0, PPx, PPy);
   drawingContext.setLineDash([]);
 
   // OQ line (phi — amplitude, red)
-  stroke(200, 0, 0); strokeWeight(2);
+  stroke(179, 51, 31); strokeWeight(2);
   line(0, 0, Qx, Qy);
 
   // vertical construction line Q to axis (dotted orange)
-  stroke(200, 0, 0); strokeWeight(1.2);
+  stroke(179, 51, 31); strokeWeight(1.2);
   drawingContext.setLineDash([5, 4]);
   line(Qx, Qy, Rqx, Rqy);
   drawingContext.setLineDash([]);
 
   // right angle mark at Rq
-  stroke(200, 0, 0); strokeWeight(1); noFill();
+  stroke(179, 51, 31); strokeWeight(1); noFill();
   beginShape();
   vertex(Rqx, Rqy + rm); vertex(Rqx - rm, Rqy + rm); vertex(Rqx - rm, Rqy);
   endShape();
@@ -108,7 +108,7 @@ function draw() {
   arc(0, 0, 90, 90, 0, theta);
 
   // phi arc (orange, radius 50)
-  stroke(200, 0, 0); strokeWeight(1); noFill();
+  stroke(179, 51, 31); strokeWeight(1); noFill();
   arc(0, 0, 50, 50, 0, phi);
 
   // points — all black
@@ -142,7 +142,7 @@ function draw() {
   textAlign(CENTER);
   text('\u03b8', 45, 14);
   // phi: centred at x=25, below axis
-  fill(200, 0, 0);
+  fill(179, 51, 31);
   text('\u03c6', 25, 14);
   textAlign(LEFT);
 
@@ -191,6 +191,6 @@ function draw() {
   // slider readouts
   fill(0); textSize(11);
   text('\u03b8 = ' + tTheta.value() + '\u00b0  k = ' + k.toFixed(4) + '  m = ' + m.toFixed(4), -225, 262);
-  fill(200, 0, 0);
+  fill(179, 51, 31);
   text('\u03c6 = ' + tPhi.value() + '\u00b0  (amplitude — independent of \u03b8)', -225, 276);
 }

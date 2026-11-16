@@ -136,7 +136,7 @@ define buildnote
 	echo "$(1)$(3): $$built PDF written"
 endef
 
-.PHONY: all list stdcrop diff redline $(NOTES)
+.PHONY: all list stdcrop diff redline changed $(NOTES)
 
 # First, so a bare `make' builds every note.
 all: $(NOTES)
@@ -167,6 +167,34 @@ ifeq ($(filter-out redline,$(MAKECMDGOALS)),)
 else
 	@:
 endif
+
+# `changed' named beside a note number cuts each redline that `redline' just built to its changed pages,
+# the front page plus every page latexdiff marked, and drops the rest: `make AN0007 redline changed'. It
+# reads <published name>_Redline<tail>.pdf and writes <published name>_Redline<paper>_ChangedPages.pdf,
+# through ../tools/redline-select-changed-pages.py. The dark-red C47-difference and Caution boxes are
+# dropped by colour, so a page is kept by its bright markup, and CHANGEDMIN is the floor. A note with its
+# own bright red, a red callout circle or rectangle on a figure as some older notes use, needs a higher
+# CHANGEDMIN: the colour test cannot tell that from markup.
+CHANGEDMIN ?= 5
+
+changed:
+	@notes='$(if $(filter all,$(MAKECMDGOALS)),$(NOTES),$(filter $(NOTES),$(MAKECMDGOALS)))'; \
+	found=0; \
+	for note in $$notes; do \
+	  for f in sources/$${note}_*/*.ltx(N); do \
+	    [[ $$f == *_Diff.ltx || $$f == *_Redline.ltx ]] && continue; \
+	    base=$${f:t:r}; \
+	    name=$$(awk -F'\t' -v b="$$base" '$$1 == b { print $$2 }' $(PUBLISHED)); \
+	    [ -n "$$name" ] || name=$$base; \
+	    rl=$${name}_Redline$(REVIEW_TAIL).pdf; \
+	    [ -e "$$rl" ] || continue; \
+	    out=$${name}_Redline$(PAPERSUFFIX)_ChangedPages.pdf; \
+	    python3 ../tools/redline-select-changed-pages.py $$rl $$out --pages $${rl:r}.pages --min $(CHANGEDMIN) || exit 1; \
+	    echo "changed: $$out written"; \
+	    found=$$((found + 1)); \
+	  done; \
+	done; \
+	[ $$found -gt 0 ] || { echo "changed: no redline PDF; name a note and redline, as make AN0007 redline changed"; exit 1; }
 
 # One rule for every note, and VARIANT decides which build it runs.  The screen build takes one window
 # for the whole note, MARGIN at the sides and then top and bottom.  The sides are the tighter pair because a screen is wider than it is tall.  The plain build runs

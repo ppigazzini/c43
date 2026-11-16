@@ -120,6 +120,23 @@ make redline OLD=a80509068^                 shows differences in red, not highli
 make diff OLD=a80509068^ NEW=a80509068      shows deletions and additions
 ```
 
+### The changed pages only
+`make redline changed` cuts the redline to the front page plus the pages latexdiff marked, and drops the
+others. Name `changed` beside `redline` on the same line.
+
+```
+make stdcrop redline changed              the published redline, cut to its changed pages
+make redline changed OLD=<version>        the same against another version
+```
+
+- It writes `C47_R47_calc_Redline<suffix>_ChangedPages.pdf` beside the full redline, and needs poppler
+  (`pdfseparate`, `pdfunite`) and Ghostscript.
+- The pages come from the build: `latexdiff-build.py` records the page of every mark it sets and writes
+  the list beside the PDF, `C47_R47_calc_Redline_Crop.pages`. A diff writes one too.
+- A redline built before that list existed is scanned instead: a page is kept by the count of bright-red
+  markup pixels on it, and `CHANGEDMIN` is the floor.
+- The tool is `../tools/redline-select-changed-pages.py`, and it also serves `docs/appnotes`.
+
 ## Checks
 ```
 make refdb47-check-commands - Check the \cmd and \cmdmenu names in CHAPTER (default tex/30-fnref.tex)
