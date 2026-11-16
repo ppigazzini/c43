@@ -457,3 +457,7 @@ Driving the TVM solver by key (menu TVM, store then solve):
   the solver. Press a variable's key with nothing entered to solve for it. A solve with no answer stops on an error and the X it leaves is not a result.
     ./t47 --reset --exec 'menu TVM; nim 10; press F2; nim 1000; chs; press F3; nim 200; press F4; nim 0; press F5; nim 1; press @f; press F4; nim 1; press @f; press F5; press F1; puts "n=[reg X]"'
     (7.272540897341719083319903674960022, ln2/ln1.1, for I/a 10, PV -1000, PMT 200, FV 0, pp/a cp/a 1; store the five knowns, then press the sixth to solve it)
+  The same by name, no menu and no key. Each TVM variable is a command: n, i/a, pv, pmt, fv, pp/a, cp/a and i%. It stores after a number is entered and solves
+  otherwise, as the key does and as the variable's own step does in a program (ENDP PMT in res/PROGRAMS/tvm/P1.p47u).
+    ./t47 --reset --exec 'nim 360; n; nim 15; i/a; nim 100000; pv; nim 0; fv; pmt; puts "PMT=[reg X]"'
+    (-1264.444021565043387690640169724623, the softkey route gives the same 34 digits)
