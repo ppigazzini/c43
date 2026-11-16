@@ -561,26 +561,55 @@ PREAMBLE = r"""%DIF A table whose rows come or go between the revisions is wrapp
 # kept two pages too many with it. Wrapped at
 # \begin{document}, after the notes and the red preamble have defined the
 # commands it wraps.
+#
+# A change that starts a paragraph is recorded at the paragraph's first
+# line as well: the mark skipped in vertical mode is taken by the
+# para/begin hook, inside the paragraph, so a new paragraph that starts at
+# the foot of a page and runs on keeps both pages. AN0035 lost page 52
+# without it. The mark after the text clears a request no paragraph took.
+#
+# The \DIFaddend mark expands to nothing between the rows of a table.
+# A \write there starts a cell, and the \caption, \cmidrule or \midrule
+# that follows stops the run on "Misplaced \noalign"; AN0035 has four such
+# places. Between two rows TeX is in vertical mode inside the alignment's
+# own group, type 6, and both tests are expandable, so the mark is not
+# \protected and its saved copy has a name of letters only: in a moving
+# argument it expands to the command it wraps.
 PAGES = r"""%DIF The pages that carry a change, one number per line in
 %DIF \jobname.difpages: see PAGES in latexdiff-build.py.
 \makeatletter
 \newwrite\DIF@pagefile
 \newcount\DIF@abspage
+\newif\ifDIF@pagepending
 \AddToHook{shipout/before}{\global\advance\DIF@abspage\@ne}
+\AddToHook{para/begin}{%
+  \ifDIF@pagepending
+    \global\DIF@pagependingfalse\write\DIF@pagefile{\the\DIF@abspage}%
+  \fi}
 \newcommand{\DIF@page}{%
-  \ifx\protect\@typeset@protect\ifvmode\else
+  \ifx\protect\@typeset@protect\ifvmode\global\DIF@pagependingtrue\else
+    \write\DIF@pagefile{\the\DIF@abspage}%
+  \fi\fi}
+\newcommand{\DIF@pageafter}{%
+  \ifx\protect\@typeset@protect\ifvmode\global\DIF@pagependingfalse\else
     \write\DIF@pagefile{\the\DIF@abspage}%
   \fi\fi}
 \newcommand{\DIF@pagemark}{%
-  \ifx\protect\@typeset@protect\write\DIF@pagefile{\the\DIF@abspage}\fi}
+  \ifx\protect\@typeset@protect
+    \ifnum\currentgrouptype=6 \ifvmode\else
+      \write\DIF@pagefile{\the\DIF@abspage}%
+    \fi\else
+      \write\DIF@pagefile{\the\DIF@abspage}%
+    \fi
+  \fi}
 \newcommand{\DIF@pagewrapmark}[1]{%
-  \expandafter\let\csname DIF@pg@\string#1\endcsname#1%
-  \protected\edef#1{\noexpand\DIF@pagemark
-    \expandafter\noexpand\csname DIF@pg@\string#1\endcsname}}
+  \expandafter\let\csname DIF@pg@\expandafter\@gobble\string#1\endcsname#1%
+  \edef#1{\noexpand\DIF@pagemark
+    \expandafter\noexpand\csname DIF@pg@\expandafter\@gobble\string#1\endcsname}}
 \newcommand{\DIF@pagewrap}[1]{%
   \expandafter\let\csname DIF@pg@\string#1\endcsname#1%
   \protected\edef#1##1{\noexpand\DIF@page
-    \expandafter\noexpand\csname DIF@pg@\string#1\endcsname{##1}\noexpand\DIF@page}}
+    \expandafter\noexpand\csname DIF@pg@\string#1\endcsname{##1}\noexpand\DIF@pageafter}}
 \AtBeginDocument{%
   \immediate\openout\DIF@pagefile=\jobname.difpages\relax
   WRAP}
@@ -629,6 +658,17 @@ NOTE_FIXUPS = (
     # of \@@@cmidrule has an extra }". It draws a line and takes no mark.
     (r"\\cmidrule\\DIFadd\{(\([a-z]*\))\}\{\\DIFadd\{([0-9]+-[0-9]+)\}\}",
      r"\\cmidrule\1{\2}"),
+    # A \cmidrule whose columns changed comes back with both ranges marked
+    # inside its argument, and stops the build the same way: AN0035,
+    # {4-7} becoming {4-5}. The new range is kept, unmarked.
+    (r"\\cmidrule(\([a-z]*\))?\{\\DIFdelbegin \\DIFdel\{[0-9]+-[0-9]+\}"
+     r"\\DIFdelend \\DIFaddbegin \\DIFadd\{([0-9]+-[0-9]+)\}\\DIFaddend \}",
+     r"\\cmidrule\1{\2}"),
+    # An argument that starts a continuation line comes back marked on its
+    # own. In AN0035 it is the second capture name of a \shotpair, a file
+    # name, and the build stops on a file that is not there. It takes no
+    # mark; the caption after it shows one.
+    (r"(?m)^(\s*)\{\\DIFadd\{([\w./-]+)\}\}(?=\{)", r"\1{\2}"),
     # A table header is set in capitals, and \MakeUppercase turns the
     # \color{red} of an insertion into \color{RED}, which is not a colour.
     # The header is left unmarked; its rows show the mark.
@@ -1298,6 +1338,10 @@ def main(argv: list[str] | None = None) -> int:
             nums = sorted({int(n) for n in marked.read_text().split() if n.isdigit()})
             out.with_suffix(".pages").write_text(" ".join(map(str, nums)) + "\n")
             print(f"changes on {len(nums)} pages, listed in {out.with_suffix('.pages').name}")
+            # A note is built in its own folder, in the work tree, and the
+            # note build removes its other work files but not this one.
+            if not args.keep:
+                marked.unlink()
         if not os.environ.get("CI"):
             copy = out.with_name(f"{out.stem}{vs}{out.suffix}")
             shutil.copy2(out, copy)
