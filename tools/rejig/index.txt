@@ -1,15 +1,6 @@
-rejig patches for the C47 op table, program/ops.go.
+rejig patches for the C47 op table, program/ops.go, against rejig trunk e801844761.
 
-CURRENT, against rejig trunk 62d1d72e: one patch reproduces our ops.go from pristine upstream. Apply it alone
-from the rejig folder rpn/r47/rejig:
-
-  patch -p0 < 2026-11-05_c47-all-ops_rejig-trunk_62d1d72ed6.patch
-
-Upstream 62d1d72e absorbed the earlier master ops, so the delta is now the FIN-12C package and the five fused
-tests T-XOR?, T-NOT?, T-GET, T-OR?, T-AND? only. BUILD.md is the build note.
-
-The patches below are against the earlier trunk e801844761 and are superseded by the line above. They are kept
-as record. The old two-step route was the master patch first, then one branch patch, from rpn/r47/rejig:
+Apply the master patch first, then one branch patch, from the rejig folder rpn/r47/rejig:
 
   patch -p1 < 2026-09-29_00_master_rejig-trunk_e801844761.patch
   patch -p1 < <date>_<branch>_on-00-master_rejig-trunk_e801844761.patch
