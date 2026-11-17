@@ -1,5 +1,9 @@
 C47__ManualFont change log:
 
+15. Created accents:
+- overbar (U+E006), to be combined with u, v, w, x, y and Z
+- under root (U+E007), to create x under root and y under root
+
 14. Moved manual specific ("invented") glyphs to the Private Use Area
 - menus arrow navigation (U+E000 and U+E001)
 - catalogs arrow navigation (U+E002 and U+E003)
