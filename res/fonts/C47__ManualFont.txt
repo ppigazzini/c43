@@ -1,5 +1,8 @@
 C47__ManualFont change log:
 
+17. Better looking STD_SST
+- replaced by nabla (U+2207) from Latin Modern Math
+
 16. Removed x under root and y under root
 - adjusted right limit of radical, 3rd root and xth root accordingly
 
