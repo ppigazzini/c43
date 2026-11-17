@@ -463,6 +463,7 @@
 \def\cdesign@alphaname{\alpha}
 \def\cdesign@alphamath{$\alpha$}
 \def\cdesign@alphachar{α}
+\def\cdesign@alphakl{\klALPHA}
 \newcommand{\cdesign@shifted}[3]{%
   \if\relax\detokenize{#3}\relax
     \cdesign@badge{#1}{#2}%
@@ -472,7 +473,8 @@
     \ifx\cdesign@arg\cdesign@alphaname\cdesign@alpha{#1}{#3}%
     \else\ifx\cdesign@arg\cdesign@alphamath\cdesign@alpha{#1}{#3}%
     \else\ifx\cdesign@arg\cdesign@alphachar\cdesign@alpha{#1}{#3}%
-    \else\cdesign@cap{#1}{#3}\fi\fi\fi%
+    \else\ifx\cdesign@arg\cdesign@alphakl\cdesign@alpha{#1}{#3}%
+    \else\cdesign@cap{#1}{#3}\fi\fi\fi\fi%
   \fi}
 
 % The softkey sibling of \cdesign@shifted: same badge, but the cap it
