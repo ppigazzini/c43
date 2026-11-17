@@ -264,8 +264,20 @@
   \keysfont{std}
 }
 
-\newcommand{\lsub}[1]{{\raisebox{-0.25ex}{\textscale{0.75}{#1}}}}
-\newcommand{\lsup}[1]{{\raisebox{0.6ex}{\textscale{0.75}{#1}}}}
+%=== About font scaling and raising
+% In C47__StandardFont
+% - full range goes from -200 to 800, 1000 in total (TrueType standard is 1024 or 2048)
+% - small letters go from 0 (baseline) to 450
+% - ascenders and descenders are 200, so f goes from 0 to 650, g goes from -200 to 450, 650 in total
+% - superscript and subscript small letters go from 300 to 650, respectively -100 to 250, 350 in total
+%   => scale by 0.777 = 350/450, and then raise / lower by 300/450ex / -100/450ex
+% - capital letters go from 0 to 600
+% - superscript and subscript capital letters go from 300 to 750, respectively -100 to 350, 450 in total
+%   => scale by 0.75 = 450/600
+% => choose global scale 0.75
+
+\newcommand{\lsub}[1]{{\raisebox{-0.222ex}{\textscale{0.75}{#1}}}} % -0.222 = -100/450; 0.75 = 450/600
+\newcommand{\lsup}[1]{{\raisebox{0.666ex}{\textscale{0.75}{#1}}}} % 0.666 = 300/450
 \newcommand{\tamsub}[1][n]{%
   \if n\detokenize{#1}\relax{\lsub{\textit{#1}}}%
   \else\lsub{#1}\fi}
