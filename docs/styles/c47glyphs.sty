@@ -174,6 +174,7 @@
     \newfontchars{0x2160}{0x0030}{10}{sup} % superscript digits
     \newfontchars{0x216a}{0x002b}{1}{sup} % superscript +
     \newfontchars{0x216b}{0x2212}{1}{sup} % superscript -
+    \newfontchars{0x2430}{0xe008}{4}{sub} % bell halves
     \newfontchars{0x2482}{0x0061}{26}{sup} % superscript a-z
     \newfontchars{0x249c}{0x0061}{26}{sub} % subscript a-z
     \newfontchars{0x24b6}{0x0041}{26}{sup} % superscript A-Z
@@ -269,8 +270,8 @@
     \newfontsubsupc{ѓ}{k}{∗}
     \newfontsubsupc{є}{1}{∗}
     \newfontsubsupl{і}{\;p}{\textscale{0.75}{2}\;}
-    \newfontsubsupl{ї}{\;◭}{2\;}
-    \newfontsubsupl{ј}{\;◮}{2\;}
+    \newfontsubsupl{ї}{\;\bellwithlefthalfblack}{\textscale{0.75}{2}\;}
+    \newfontsubsupl{ј}{\;\bellwithrighthalfblack}{\textscale{0.75}{2}\;}
     \newfontsup{ᵀ}{\textbf{T}}
     \newfontsup{ᵍ}{\textbf{g}}
     \newfontsup{ᶠ}{\textbf{f}}
@@ -282,6 +283,8 @@
     \newfontsub{⊖}{α}
     \newfontsub{⊗}{δ}
     \newfontsub{⊘}{μ}
+    \newfontsub{◭}{\bellwithlefthalfblack}
+    \newfontsub{◮}{\bellwithrighthalfblack}
     \newfontsubsupc{⧰}{y}{x}
     \newfontsubsupc{⧱}{f\ }{\ g}
     \newfontsub{Ɽ}{π}
@@ -464,6 +467,8 @@
 \newcommand{\T}{\regs{T}}
 \newcommand{\LL}{\regs{L}}
 
+\newcommand{\bellwithlefthalfblack}{}
+\newcommand{\bellwithrighthalfblack}{}
 \newcommand{\menuArrows}{}
 \newcommand{\catArrows}{}
 \newcommand{\undefinedcb}{}

@@ -1,5 +1,8 @@
 C47__ManualFont change log:
 
+18. Halves of tiny gaussian bells
+- Built by hand (U+E008 to U+E00B)
+
 17. Better looking STD_SST
 - replaced by nabla (U+2207) from Latin Modern Math
 
