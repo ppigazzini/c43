@@ -222,17 +222,6 @@
       tex.sprint(spcs)
     }}
     \catcode`\%=14
-
-    \newcommand{\cglyphs@mathchar}[2]{
-      \directlua{
-        local code = string.match([[#2]], "[a-fA-Z0-9]+$")
-        if code then
-          local backslash = utf8.char(0x5c)
-          local mathchardef = string.gsub([[|expandafter|mathchardef|csname cglyphs@math|string#1|endcsname="]]..code, "|", backslash)
-          tex.print(mathchardef)
-        end
-      }
-    }
 \fi
 
 % New environment into which the math commands used to create
@@ -242,7 +231,6 @@
 % the characters missing in the normal font are chosen from the calculator fonts
 \newcommand{\unicodechar}[2]{
   \expandafter\let\csname cglyphs@math\string#1\endcsname#1
-  \cglyphs@mathchar{#1}{\meaning#1} % redefine if it's a \mathchar
   \DeclareRobustCommand{#1}{%
     \expandafter\ifmmode\csname cglyphs@math\string#1\endcsname\else#2\fi%
   }
