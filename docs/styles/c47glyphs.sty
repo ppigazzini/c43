@@ -149,15 +149,15 @@
       suptable = {["-"] = utf8.char(0x216b)}
     }
     % Redirect uppercase and lowercase letters and digits
-    \newcommand{\newfontsub}[2]{\newunicodechar{#1}{%
-      \iffontchar\font`#1\begingroup\catcode`#1=12{#1}\endgroup%
-      \else\lsub{#2}\fi}}
-    \newcommand{\newfontsup}[2]{\newunicodechar{#1}{%
-      \iffontchar\font`#1\begingroup\catcode`#1=12{#1}\endgroup%
-      \else\lsup{#2}\fi}}
+    %=== Build a glyph with arbitrary tex code
     \newcommand{\newfontalt}[2]{\newunicodechar{#1}{%
       \iffontchar\font`#1\begingroup\catcode`#1=12{#1}\endgroup%
       \else{#2}\fi}}
+    %=== Build a subscript glyph
+    \newcommand{\newfontsub}[2]{\newfontalt{#1}{\lsub{#2}}}
+    %=== Build a superscript glyph
+    \newcommand{\newfontsup}[2]{\newfontalt{#1}{\lsup{#2}}}
+    %=== Build a range of characters from unicode values
     \newcommand{\newfontchars}[4]{
       \directlua{
         for i=0, (#3) - 1 do
