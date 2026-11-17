@@ -279,7 +279,7 @@
 \def\glyphs@tamcb@c{\,☐}
 \def\glyphs@tamcb@s{\,☒}
 \newcommand{\cb}[1][c]{%
-  \if?\detokenize{#1}\relax{\,⚀}%
+  \if?\detokenize{#1}\relax{\,\undefinedcb}%
   \expandafter\else\csname glyphs@tamcb@#1\endcsname%
   \fi}
 \newcommand{\cbflag}[2][c]{\mflagi{#2@\texttt{#2\cb[?]}}{#2\cb[#1]}}
@@ -295,7 +295,7 @@
 \def\glyphs@tamrb@c{\,◯}
 \def\glyphs@tamrb@s{\,⦿}
 \newcommand{\rb}[1][c]{%
-  \if?\detokenize{#1}\relax{\,⚁}%
+  \if?\detokenize{#1}\relax{\,\undefinedrb}%
   \expandafter\else\csname glyphs@tamrb@#1\endcsname%
   \fi}
 \newcommand{\rbcmd}[2][c]{\mcmdi{#2@#2\rb[?]}{#2\rb[#1]}}
@@ -345,8 +345,10 @@
 \newcommand{\T}{\regs{T}}
 \newcommand{\LL}{\regs{L}}
 
-\newcommand{\menuArrows}{▴▾}
-\newcommand{\catArrows}{▵▿}
+\newcommand{\menuArrows}{}
+\newcommand{\catArrows}{}
+\newcommand{\undefinedcb}{}
+\newcommand{\undefinedrb}{}
 
 \newcommand{\sumn}{∑\lsub{n}}
 \newcommand{\prodn}{∏\lsub{n}}

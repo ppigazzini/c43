@@ -1,5 +1,11 @@
 C47__ManualFont change log:
 
+14. Moved manual specific ("invented") glyphs to the Private Use Area
+- menus arrow navigation (U+E000 and U+E001)
+- catalogs arrow navigation (U+E002 and U+E003)
+- undefined check box (U+E004)
+- undefined radio button (U+E005)
+
 13. Re-add hyphen
 - Added from LMSans10-Regular
 
