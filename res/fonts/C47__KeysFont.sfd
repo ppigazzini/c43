@@ -22,7 +22,7 @@ OS2Version: 4
 OS2_WeightWidthSlopeOnly: 1
 OS2_UseTypoMetrics: 1
 CreationTime: 1363707854
-ModificationTime: 1794674899
+ModificationTime: 1795124262
 PfmFamily: 17
 TTFWeight: 400
 TTFWidth: 5
@@ -90,10 +90,11 @@ NameList: AGL For New Fonts
 DisplaySize: -48
 AntiAlias: 1
 FitToEm: 0
+WinInfo: 0 32 8
 BeginPrivate: 0
 EndPrivate
 TeXData: 1 0 0 419430 209715 139810 471859 1048576 139810 783286 444596 497025 792723 393216 433062 380633 303038 157286 324010 404750 52429 2506097 1059062 262144
-BeginChars: 65537 15
+BeginChars: 65537 16
 
 StartChar: x
 Encoding: 120 120 0
@@ -764,6 +765,7 @@ SplineSet
  500 0 l 1,6,-1
  0 250 l 1,0,-1
 EndSplineSet
+Validated: 1
 Comment: "Built by hand"
 EndChar
 
@@ -882,6 +884,7 @@ SplineSet
  200 500 l 1,6,-1
  700 250 l 1,0,-1
 EndSplineSet
+Validated: 1
 Comment: "Built by hand"
 EndChar
 
@@ -1215,6 +1218,25 @@ SplineSet
  670 230 670 230 659 230 c 2,0,-1
 EndSplineSet
 Validated: 1
+EndChar
+
+StartChar: hyphen
+Encoding: 45 45 15
+Width: 333
+Flags: W
+HStem: 193 58<11 276 11 276>
+VStem: 11 265<193 251 193 251>
+LayerCount: 2
+Fore
+SplineSet
+276 193 m 1,0,-1
+ 11 193 l 1,1,-1
+ 11 251 l 1,2,-1
+ 276 251 l 1,3,-1
+ 276 193 l 1,0,-1
+EndSplineSet
+Validated: 1
+Comment: "Latin Modern Sans"
 EndChar
 EndChars
 EndSplineFont

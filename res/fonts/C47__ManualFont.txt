@@ -1,5 +1,8 @@
 C47__ManualFont change log:
 
+13. Re-add hyphen
+- Added from LMSans10-Regular
+
 12. Missing glyph for the C47 SST legend
 - U+21cb (STD_SST) copied from C47__StandardFont
 - avoids the ⇋ harpoons from Latin Modern Math on the C47 keyboard map, as f3ae2237b did for U+21cc
