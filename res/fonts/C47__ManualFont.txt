@@ -1,5 +1,8 @@
 C47__ManualFont change log:
 
+16. Removed x under root and y under root
+- adjusted right limit of radical, 3rd root and xth root accordingly
+
 15. Created accents:
 - overbar (U+E006), to be combined with u, v, w, x, y and Z
 - under root (U+E007), to create x under root and y under root

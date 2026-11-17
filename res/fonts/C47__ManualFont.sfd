@@ -22,7 +22,7 @@ OS2Version: 4
 OS2_WeightWidthSlopeOnly: 1
 OS2_UseTypoMetrics: 1
 CreationTime: 1363707854
-ModificationTime: 1794915926
+ModificationTime: 1794916842
 PfmFamily: 17
 TTFWeight: 400
 TTFWidth: 5
@@ -90,7 +90,7 @@ NameList: AGL For New Fonts
 DisplaySize: -48
 AntiAlias: 1
 FitToEm: 0
-WinInfo: 0 32 11
+WinInfo: 0 32 7
 BeginPrivate: 0
 EndPrivate
 Grid
@@ -98,7 +98,7 @@ Grid
  2000 1057 l 1024
 EndSplineSet
 TeXData: 1 0 0 419430 209715 139810 471859 1048576 139810 783286 444596 497025 792723 393216 433062 380633 303038 157286 324010 404750 52429 2506097 1059062 262144
-BeginChars: 65537 61
+BeginChars: 65537 59
 
 StartChar: numbersign
 Encoding: 35 35 0
@@ -361,51 +361,8 @@ EndSplineSet
 Validated: 1
 EndChar
 
-StartChar: uni0232
-Encoding: 562 562 6
-Width: 600
-GlyphClass: 1
-Flags: W
-LayerCount: 2
-Fore
-SplineSet
-446 444 m 1,0,-1
- 228 -91 l 2,1,2
- 200 -160 200 -160 173.5 -182.5 c 128,-1,3
- 147 -205 147 -205 115 -205 c 0,4,5
- 78 -205 78 -205 43 -197 c 1,6,-1
- 37 -132 l 1,7,8
- 77 -148 77 -148 115 -148 c 0,9,10
- 125 -148 125 -148 131 -146 c 128,-1,11
- 137 -144 137 -144 148.5 -130.5 c 128,-1,12
- 160 -117 160 -117 172 -90 c 2,13,-1
- 208 0 l 1,14,-1
- 14 444 l 1,15,-1
- 93 444 l 1,16,-1
- 147 319 l 2,17,18
- 155 301 155 301 171.5 261 c 128,-1,19
- 188 221 188 221 211 154 c 128,-1,20
- 234 87 234 87 237 57 c 1,21,-1
- 238 57 l 1,22,23
- 241 126 241 126 371 444 c 1,24,-1
- 446 444 l 1,0,-1
-550 650 m 1,25,-1
- 0 650 l 1,26,-1
- 0 700 l 1,27,-1
- 550 700 l 1,28,-1
- 600 700 l 1,29,-1
- 601 650 l 1,30,-1
- 600 650 l 1,31,-1
- 600 550 l 2,32,33
- 600 525 600 525 575 525 c 128,-1,34
- 550 525 550 525 550 550 c 2,35,-1
- 550 650 l 1,25,-1
-EndSplineSet
-Validated: 1
-EndChar
-
 StartChar: uni02E3
-Encoding: 739 739 7
+Encoding: 739 739 6
 Width: 500
 GlyphClass: 1
 Flags: W
@@ -469,44 +426,8 @@ EndSplineSet
 Validated: 1
 EndChar
 
-StartChar: uni037F
-Encoding: 895 895 8
-Width: 600
-GlyphClass: 1
-Flags: W
-LayerCount: 2
-Fore
-SplineSet
-460 0 m 1,0,-1
- 377 0 l 1,1,-1
- 227 188 l 1,2,-1
- 82 0 l 1,3,-1
- 0 0 l 1,4,-1
- 194 229 l 1,5,-1
- 6 444 l 1,6,-1
- 89 444 l 1,7,-1
- 227 279 l 1,8,-1
- 361 444 l 1,9,-1
- 443 444 l 1,10,-1
- 260 229 l 1,11,-1
- 460 0 l 1,0,-1
-550 650 m 1,12,-1
- 0 650 l 1,13,-1
- 0 700 l 1,14,-1
- 550 700 l 1,15,-1
- 600 700 l 1,16,-1
- 601 650 l 1,17,-1
- 600 650 l 1,18,-1
- 600 550 l 2,19,20
- 600 525 600 525 575 525 c 128,-1,21
- 550 525 550 525 550 550 c 2,22,-1
- 550 650 l 1,12,-1
-EndSplineSet
-Validated: 1
-EndChar
-
 StartChar: Pi
-Encoding: 928 928 9
+Encoding: 928 928 7
 Width: 708
 GlyphClass: 1
 Flags: W
@@ -542,7 +463,7 @@ Comment: "CMR10 (C47_R47_calc.pdf)"
 EndChar
 
 StartChar: Sigma
-Encoding: 931 931 10
+Encoding: 931 931 8
 Width: 722
 GlyphClass: 1
 Flags: W
@@ -614,7 +535,7 @@ Comment: "CMR10 (C47_R47_calc.pdf)"
 EndChar
 
 StartChar: uni2102
-Encoding: 8450 8450 11
+Encoding: 8450 8450 9
 Width: 722
 GlyphClass: 1
 Flags: W
@@ -677,7 +598,7 @@ Comment: "MSBM10 (C47_R47_calc.pdf)"
 EndChar
 
 StartChar: uni2110
-Encoding: 8464 8464 12
+Encoding: 8464 8464 10
 Width: 388
 GlyphClass: 1
 Flags: W
@@ -728,7 +649,7 @@ Comment: "MSBM10 (C47_R47_calc.pdf)"
 EndChar
 
 StartChar: uni2115
-Encoding: 8469 8469 13
+Encoding: 8469 8469 11
 Width: 722
 GlyphClass: 1
 Flags: W
@@ -790,7 +711,7 @@ Comment: "MSBM10 (C47_R47_calc.pdf)"
 EndChar
 
 StartChar: uni211A
-Encoding: 8474 8474 14
+Encoding: 8474 8474 12
 Width: 777
 GlyphClass: 1
 Flags: W
@@ -887,7 +808,7 @@ Comment: "MSBM10 (C47_R47_calc.pdf)"
 EndChar
 
 StartChar: uni211D
-Encoding: 8477 8477 15
+Encoding: 8477 8477 13
 Width: 722
 GlyphClass: 1
 Flags: W
@@ -974,7 +895,7 @@ Comment: "MSBM10 (C47_R47_calc.pdf)"
 EndChar
 
 StartChar: uni2124
-Encoding: 8484 8484 16
+Encoding: 8484 8484 14
 Width: 666
 GlyphClass: 1
 Flags: W
@@ -1038,7 +959,7 @@ Comment: "MSBM10 (C47_R47_calc.pdf)"
 EndChar
 
 StartChar: uni2125
-Encoding: 8485 8485 17
+Encoding: 8485 8485 15
 Width: 666
 GlyphClass: 1
 Flags: W
@@ -1141,7 +1062,7 @@ Comment: "MSBM10 (C47_R47_calc.pdf)"
 EndChar
 
 StartChar: uni2138
-Encoding: 8504 8504 18
+Encoding: 8504 8504 16
 Width: 666
 GlyphClass: 1
 Flags: W
@@ -1203,7 +1124,7 @@ Comment: "MSBM10 (C47_R47_calc.pdf)"
 EndChar
 
 StartChar: uni2145
-Encoding: 8517 8517 19
+Encoding: 8517 8517 17
 Width: 722
 GlyphClass: 1
 Flags: W
@@ -1276,7 +1197,7 @@ Comment: "MSBM10 (C47_R47_calc.pdf)"
 EndChar
 
 StartChar: uni2147
-Encoding: 8519 8519 20
+Encoding: 8519 8519 18
 Width: 465
 GlyphClass: 1
 Flags: W
@@ -1329,7 +1250,7 @@ Validated: 1
 EndChar
 
 StartChar: uni2148
-Encoding: 8520 8520 21
+Encoding: 8520 8520 19
 Width: 404
 GlyphClass: 1
 Flags: W
@@ -1423,7 +1344,7 @@ Comment: "CMMIB10 (C47_R47_calc.pdf)"
 EndChar
 
 StartChar: uni2149
-Encoding: 8521 8521 22
+Encoding: 8521 8521 20
 Width: 470
 GlyphClass: 1
 Flags: W
@@ -1521,7 +1442,7 @@ Comment: "CMMIB10 (C47_R47_calc.pdf)"
 EndChar
 
 StartChar: arrowleft
-Encoding: 8592 8592 23
+Encoding: 8592 8592 21
 Width: 600
 GlyphClass: 1
 Flags: W
@@ -1580,7 +1501,7 @@ Comment: "Built by hand"
 EndChar
 
 StartChar: arrowup
-Encoding: 8593 8593 24
+Encoding: 8593 8593 22
 Width: 600
 GlyphClass: 1
 Flags: W
@@ -1643,7 +1564,7 @@ Comment: "Built by hand"
 EndChar
 
 StartChar: arrowright
-Encoding: 8594 8594 25
+Encoding: 8594 8594 23
 Width: 600
 GlyphClass: 1
 Flags: W
@@ -1702,7 +1623,7 @@ Comment: "Built by hand"
 EndChar
 
 StartChar: arrowdown
-Encoding: 8595 8595 26
+Encoding: 8595 8595 24
 Width: 600
 GlyphClass: 1
 Flags: W
@@ -1765,7 +1686,7 @@ Comment: "Built by hand"
 EndChar
 
 StartChar: uni21C4
-Encoding: 8644 8644 27
+Encoding: 8644 8644 25
 Width: 500
 GlyphClass: 1
 Flags: W
@@ -1849,7 +1770,7 @@ Comment: "Built by hand"
 EndChar
 
 StartChar: uni21C9
-Encoding: 8649 8649 28
+Encoding: 8649 8649 26
 Width: 885
 GlyphClass: 1
 Flags: W
@@ -1877,7 +1798,7 @@ Validated: 1
 EndChar
 
 StartChar: arrowdblright
-Encoding: 8658 8658 29
+Encoding: 8658 8658 27
 Width: 606
 GlyphClass: 1
 Flags: W
@@ -1941,7 +1862,7 @@ Comment: "Built by hand"
 EndChar
 
 StartChar: product
-Encoding: 8719 8719 30
+Encoding: 8719 8719 28
 Width: 750
 GlyphClass: 1
 Flags: W
@@ -2003,7 +1924,7 @@ Comment: "CMR10 (C47_R47_calc.pdf) - resized"
 EndChar
 
 StartChar: summation
-Encoding: 8721 8721 31
+Encoding: 8721 8721 29
 Width: 722
 GlyphClass: 1
 Flags: W
@@ -2093,7 +2014,7 @@ Comment: "CMR10 (C47_R47_calc.pdf) - resized"
 EndChar
 
 StartChar: minus
-Encoding: 8722 8722 32
+Encoding: 8722 8722 30
 Width: 777
 Flags: W
 HStem: 230 40<109.5 659 118 659>
@@ -2121,7 +2042,7 @@ Validated: 1
 EndChar
 
 StartChar: radical
-Encoding: 8730 8730 33
+Encoding: 8730 8730 31
 Width: 480
 GlyphClass: 1
 Flags: W
@@ -2197,7 +2118,7 @@ Validated: 1
 EndChar
 
 StartChar: uni221B
-Encoding: 8731 8731 34
+Encoding: 8731 8731 32
 Width: 480
 GlyphClass: 1
 Flags: W
@@ -2330,7 +2251,7 @@ Validated: 1
 EndChar
 
 StartChar: uni221C
-Encoding: 8732 8732 35
+Encoding: 8732 8732 33
 Width: 480
 GlyphClass: 1
 Flags: W
@@ -2456,7 +2377,7 @@ Validated: 1
 EndChar
 
 StartChar: orthogonal
-Encoding: 8735 8735 36
+Encoding: 8735 8735 34
 Width: 700
 GlyphClass: 1
 Flags: W
@@ -2482,7 +2403,7 @@ Validated: 1
 EndChar
 
 StartChar: angle
-Encoding: 8736 8736 37
+Encoding: 8736 8736 35
 Width: 722
 GlyphClass: 1
 Flags: W
@@ -2550,7 +2471,7 @@ Comment: "MSAM10 (C47_R47_calc.pdf)"
 EndChar
 
 StartChar: uni2221
-Encoding: 8737 8737 38
+Encoding: 8737 8737 36
 Width: 722
 GlyphClass: 1
 Flags: W
@@ -2637,7 +2558,7 @@ Comment: "MSAM10 (C47_R47_calc.pdf)"
 EndChar
 
 StartChar: uni2299
-Encoding: 8857 8857 39
+Encoding: 8857 8857 37
 Width: 700
 GlyphClass: 1
 Flags: W
@@ -2751,7 +2672,7 @@ Comment: "Noto Sans Symbols 2 Regular"
 EndChar
 
 StartChar: uni229A
-Encoding: 8858 8858 40
+Encoding: 8858 8858 38
 Width: 550
 GlyphClass: 1
 Flags: W
@@ -2857,7 +2778,7 @@ Comment: "Noto Sans Symbols 2 Regular"
 EndChar
 
 StartChar: uni238C
-Encoding: 9100 9100 41
+Encoding: 9100 9100 39
 Width: 500
 GlyphClass: 1
 Flags: W
@@ -2929,7 +2850,7 @@ Comment: "Chikin Variety Glyph Icons+AAoA-Undo SVG Vector+AAoA(undo-svgrepo-com.
 EndChar
 
 StartChar: uni23F1
-Encoding: 9201 9201 42
+Encoding: 9201 9201 40
 Width: 700
 GlyphClass: 1
 Flags: W
@@ -3168,7 +3089,7 @@ Comment: "Noto Sans Symbols 2 Regular"
 EndChar
 
 StartChar: uni23FB
-Encoding: 9211 9211 43
+Encoding: 9211 9211 41
 Width: 800
 GlyphClass: 1
 Flags: W
@@ -3286,7 +3207,7 @@ Comment: "UnicodeIECsymbol"
 EndChar
 
 StartChar: uni2434
-Encoding: 9268 9268 44
+Encoding: 9268 9268 42
 Width: 700
 GlyphClass: 1
 Flags: W
@@ -3420,7 +3341,7 @@ Comment: "Bootstrap usb-symbol.svg"
 EndChar
 
 StartChar: uni25EF
-Encoding: 9711 9711 45
+Encoding: 9711 9711 43
 Width: 600
 GlyphClass: 1
 Flags: W
@@ -3487,7 +3408,7 @@ Validated: 1
 EndChar
 
 StartChar: uni2610
-Encoding: 9744 9744 46
+Encoding: 9744 9744 44
 Width: 600
 GlyphClass: 1
 Flags: W
@@ -3522,7 +3443,7 @@ Validated: 1
 EndChar
 
 StartChar: uni2612
-Encoding: 9746 9746 47
+Encoding: 9746 9746 45
 Width: 600
 GlyphClass: 1
 Flags: W
@@ -3567,7 +3488,7 @@ Validated: 1
 EndChar
 
 StartChar: uni29BF
-Encoding: 10687 10687 48
+Encoding: 10687 10687 46
 Width: 600
 GlyphClass: 1
 Flags: W
@@ -3656,7 +3577,7 @@ Validated: 1
 EndChar
 
 StartChar: uni29D6
-Encoding: 10710 10710 49
+Encoding: 10710 10710 47
 Width: 512
 GlyphClass: 1
 Flags: W
@@ -3753,7 +3674,7 @@ Validated: 1
 EndChar
 
 StartChar: uni21CC
-Encoding: 8652 8652 50
+Encoding: 8652 8652 48
 Width: 700
 Flags: W
 LayerCount: 2
@@ -3784,7 +3705,7 @@ Validated: 1
 EndChar
 
 StartChar: uni21CB
-Encoding: 8651 8651 51
+Encoding: 8651 8651 49
 Width: 700
 Flags: W
 LayerCount: 2
@@ -3833,7 +3754,7 @@ Validated: 1
 EndChar
 
 StartChar: hyphen
-Encoding: 45 45 52
+Encoding: 45 45 50
 Width: 333
 Flags: W
 HStem: 193 58<11 276 11 276>
@@ -3851,7 +3772,7 @@ Validated: 1
 EndChar
 
 StartChar: uniE000
-Encoding: 57344 57344 53
+Encoding: 57344 57344 51
 Width: 450
 Flags: W
 LayerCount: 2
@@ -3890,7 +3811,7 @@ Validated: 1
 EndChar
 
 StartChar: uniE001
-Encoding: 57345 57345 54
+Encoding: 57345 57345 52
 Width: 450
 Flags: W
 LayerCount: 2
@@ -3929,7 +3850,7 @@ Validated: 1
 EndChar
 
 StartChar: uniE002
-Encoding: 57346 57346 55
+Encoding: 57346 57346 53
 Width: 475
 Flags: W
 LayerCount: 2
@@ -3987,7 +3908,7 @@ Validated: 1
 EndChar
 
 StartChar: uniE003
-Encoding: 57347 57347 56
+Encoding: 57347 57347 54
 Width: 475
 Flags: W
 LayerCount: 2
@@ -4045,7 +3966,7 @@ Validated: 1
 EndChar
 
 StartChar: uniE004
-Encoding: 57348 57348 57
+Encoding: 57348 57348 55
 Width: 600
 Flags: W
 LayerCount: 2
@@ -4100,7 +4021,7 @@ Validated: 1
 EndChar
 
 StartChar: uniE005
-Encoding: 57349 57349 58
+Encoding: 57349 57349 56
 Width: 600
 Flags: W
 LayerCount: 2
@@ -4164,7 +4085,7 @@ Comment: "Latin Modern Sans"
 EndChar
 
 StartChar: uniE006
-Encoding: 57350 57350 59
+Encoding: 57350 57350 57
 Width: 461
 Flags: W
 LayerCount: 2
@@ -4184,10 +4105,11 @@ SplineSet
  461 625 l 1,3,-1
  0 625 l 1,0,-1
 EndSplineSet
+Validated: 1
 EndChar
 
 StartChar: uniE007
-Encoding: 57351 57351 60
+Encoding: 57351 57351 58
 Width: 525
 Flags: W
 LayerCount: 2
@@ -4205,6 +4127,7 @@ SplineSet
  475 525 475 525 475 550 c 2,10,-1
  475 650 l 1,0,-1
 EndSplineSet
+Validated: 1
 EndChar
 EndChars
 EndSplineFont

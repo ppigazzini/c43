@@ -1,5 +1,9 @@
 C47__KeysFont change log:
 
+8. Removed x under root and y under root
+- and superscript 2 (U+2162)
+- adjusted right limit of xth root accordingly
+
 7. Re-add hyphen
 - Added from LMSans10-Regular
 
