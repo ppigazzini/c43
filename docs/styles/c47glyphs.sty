@@ -181,6 +181,109 @@
     \newfontalt{⑽}{\ifmmode\mathsmaller{10}\else\textscale{0.75}{10}\fi} % 10 for x10
     \newfontalt{−}{-} % replace minus with hyphen for StandardFont/NumericFont
 
+    \directlua{ dofile('../../styles/c47glyphs.lua') }
+    \DeclareRobustCommand{\settoslant}[1]{\directlua{cglyphs_settoslant()}{#1}}
+
+    %=== Kern computations
+    % For center alignment
+    %   center kern: move back the width of the left string, then adjust for the Δwidth
+    %   => -width(#3) + (width(#3) - width(#4))/2 = -width(#3) - width(#4) = -width(#3#4)
+    %   left kern: if the right string is wider than the left, must forward half the |Δwidth| to avoid overlapping the previous character
+    %   => if (width(#4) > width(#3)) then (width(#4) - width(#3))/2
+    %   right kern: if the left string is wider than the right, must forward half the |Δwidth| to avoid the next character overlapping
+    %   => if (width(#3) > width(#4)) then (width(#3) - width(#4))/2
+    % if left alignment
+    %   left kern: none
+    %   center kern: move back the width of the left string
+    %   right kern: twice as above
+    % if right alignment
+    %   left kern: twice as above
+    %   center kern: move back the width of the right string
+    %   right kern: none
+
+    %=== Build glyph with superimposed strings, centered or left or right aligned, with optional kerning adjustment
+    % [optional adjustment]{target char}{left string}{right string}{alignment:l/c/r}
+
+    \newdimen{\cglyphs@widthBoth}
+    \newdimen{\cglyphs@widthLeft}
+    \newdimen{\cglyphs@widthRight}
+    \newdimen{\cglyphs@slant}
+    \newcommand{\newfontsuperimpose}[6][]{
+      \newunicodechar{#2}{%
+        \begingroup\catcode`#2=12\iffontchar\font`#2{#2}%
+        \else%
+          % The widths must be computed for the current font
+          \let\widthBoth\cglyphs@widthBoth \settowidth{\widthBoth}{#3#4}%
+          \let\widthLeft\cglyphs@widthLeft \settowidth{\widthLeft}{#3}%
+          \let\widthRight\cglyphs@widthRight \settowidth{\widthRight}{#4}%
+          \let\slant\cglyphs@slant \settoslant{\slant}%
+          \def\kernSlant{\kern#5\slant}%
+          \def\kernLeft{\ifdim\widthRight>\widthLeft{%
+            \if c\detokenize{#6}\relax{\kern0.5\widthRight\kern-0.5\widthLeft}%
+            \else\if r\detokenize{#6}\relax{\kern\widthRight\kern-\widthLeft}%
+            \fi\fi}\fi}%
+          \def\kernCenter{%
+            \if c\detokenize{#6}\relax{\kern-0.5\widthBoth}%
+            \else\if l\detokenize{#6}\relax{\kern-\widthLeft}%
+            \else\if r\detokenize{#6}\relax{\kern-\widthRight}%
+            \fi\fi\fi}%
+          \def\kernRight{\ifdim\widthLeft>\widthRight{%
+            \if c\detokenize{#6}\relax{\kern0.5\widthLeft\kern-0.5\widthRight}%
+            \else\if l\detokenize{#6}\relax{\kern\widthLeft\kern-\widthRight}%
+            \fi\fi}\fi}%
+          \def\kernMore{\if\relax\detokenize{#1}\relax\else\kern#1\widthBoth\fi}%
+          {\kernLeft {#3}\kernCenter\kernSlant\kernMore {#4}\kernRight}%
+        \fi\endgroup}}
+    %=== Build glyph with subscript and superscript, centered or left or right aligned, with optional kerning adjustment
+    \newcommand{\newfontsubsup}[5][]{\newfontsuperimpose[#1]{#2}%
+      {\raisebox{-0.333ex}{\textscale{0.75}{#3}}}% -0.333 = -150/450; 0.75 = 450/600
+      {\raisebox{0.777ex}{\textscale{0.75}{#4}}}% 0.777 = 350/450
+      {1}{#5}} % 1 = 0.333 + 0.777
+    %=== Build glyph with subscript and superscript centered, with optional kerning adjustment
+    \newcommand{\newfontsubsupc}[4][]{\newfontsubsup[#1]{#2}{#3}{#4}{c}}
+    %=== Build glyph with subscript and superscript left aligned, with optional kerning adjustment
+    \newcommand{\newfontsubsupl}[4][]{\newfontsubsup[#1]{#2}{#3}{#4}{l}}
+    %=== Build glyph with character and accent centered, with optional kerning adjustment
+    \newcommand{\newfontaccent}[4][]{\newfontsuperimpose[#1]{#2}{#3}{#4}{0}{c}}
+    
+    \newfontsubsupc[.025]{©}{c}{o} % overflow and carry
+    \newfontalt{ſ}{Ā}
+    \newfontaccent{ȳ}{y}{}
+    \newfontsup{ʰ}{\textbf{h}}
+    \newfontsup{ʳ}{\textbf{r}}
+    \newfontaccent{͸}{x}{}
+    \newfontalt{͹}{\^x}
+    \newfontaccent{΀}{u}{}
+    \newfontaccent{΁}{v}{}
+    \newfontaccent{΂}{w}{}
+    \newfontaccent{΃}{z}{}
+    \newfontalt{΋}{\^v}
+    \newfontalt{΍}{\^z}
+    \newfontsubsupl{ѐ}{m}{\textscale{0.75}{(\textscale{1.333}{α})}}
+    \newfontsubsupc{ё}{n}{∗} % Asteriskmath
+    \newfontsubsupl{ђ}{d}{\textscale{0.75}{−1}}
+    \newfontsubsupc{ѓ}{k}{∗}
+    \newfontsubsupc{є}{1}{∗}
+    \newfontsubsupl{і}{\;p}{\textscale{0.75}{2}\;}
+    \newfontsubsupl{ї}{\;◭}{2\;}
+    \newfontsubsupl{ј}{\;◮}{2\;}
+    \newfontsup{ᵀ}{\textbf{T}}
+    \newfontsup{ᵍ}{\textbf{g}}
+    \newfontsup{ᶠ}{\textbf{f}}
+    \newfontalt{ẝ}{\raisebox{-0.444ex}{\textscale{1.538}{\textbf{f}}}} % -0.444 = -200/450; 1.538 = 1000/650
+    \newfontalt{ẟ}{\raisebox{0.239ex}{\textscale{1.538}{\textbf{g}}}} % 0.239 = (1000-650)/650 * 200/450
+    \newfontsup{₏}{∗}
+    \newfontsup{₞}{∞}
+    \newfontsub{₟}{∞}
+    \newfontsub{⊖}{α}
+    \newfontsub{⊗}{δ}
+    \newfontsub{⊘}{μ}
+    \newfontsubsupc{⧰}{y}{x}
+    \newfontsubsupc{⧱}{f\ }{\ g}
+    \newfontsub{Ɽ}{π}
+    \newfontsup{ⱥ}{π}
+    \newfontsup{ⱦ}{πr}
+
     \newcommand{\supc}[1]{%
       \directlua{
         local chars = "#1"
