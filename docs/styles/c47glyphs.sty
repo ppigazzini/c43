@@ -247,6 +247,8 @@
     \newcommand{\newfontaccent}[4][]{\newfontsuperimpose[#1]{#2}{#3}{#4}{0}{c}}
     
     \newfontsubsupc[.025]{©}{c}{o} % overflow and carry
+    \newfontsubsupc[.025]{}{c}{\hphantom{o}} % carry
+    \newfontsubsupc[.025]{}{\hphantom{c}}{o} % overflow
     \newfontalt{ſ}{Ā}
     \newfontaccent{ȳ}{y}{}
     \newfontsup{ʰ}{\textbf{h}}
@@ -464,6 +466,8 @@
 \newcommand{\catArrows}{}
 \newcommand{\undefinedcb}{}
 \newcommand{\undefinedrb}{}
+\newcommand{\carry}{} % U+E800
+\newcommand{\overflow}{} % U+E801
 
 \newcommand{\sumn}{∑\lsub{n}}
 \newcommand{\prodn}{∏\lsub{n}}
