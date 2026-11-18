@@ -778,7 +778,6 @@
   #define EXTRA_INFO_ON_CALC_ERROR 0
 #endif // TESTSUITE_BUILD
 
-#define RASPBERRY
 #define SIMULATOR_ON_SCREEN_KEYBOARD 1 // Onscreen keyboard in addition to the screen
 #if defined(RASPBERRY)
   #undef SIMULATOR_ON_SCREEN_KEYBOARD
