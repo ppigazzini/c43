@@ -40,15 +40,21 @@
     \edef\cglyphs@fontdir{\directlua{tex.sprint(os.getenv("C47_FONT_DIR")
         or "../../../res/fonts/")}}
     \directlua{luaotfload.add_fallback("rfontmanMN",
-      {"name:Latin Modern Sans:mode=node;",
-       "name:Latin Modern Math:mode=node;",
-       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;"})}
+      {"name:Latin Modern Sans:mode=node",
+       "name:Latin Modern Math:mode=node",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node"})}
     \directlua{luaotfload.add_fallback("rfontmanBN",
-      {"name:Latin Modern Sans:mode=node;embolden=3;"})}
+      {"name:Latin Modern Sans:mode=node;embolden=3",
+       "name:Latin Modern Math:mode=node;embolden=3",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;embolden=3"})}
     \directlua{luaotfload.add_fallback("rfontmanMI",
-      {"name:Latin Modern Sans:mode=node;slant=0.2;"})}
+      {"name:Latin Modern Sans:mode=node;slant=0.2",
+       "name:Latin Modern Math:mode=node;slant=0.2",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;slant=0.2"})}
     \directlua{luaotfload.add_fallback("rfontmanBI",
-      {"name:Latin Modern Sans:mode=node;embolden=3;slant=0.2;"})}
+      {"name:Latin Modern Sans:mode=node;embolden=3;slant=0.2",
+       "name:Latin Modern Math:mode=node;embolden=3;slant=0.2",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;embolden=3;slant=0.2"})}
     \newfontface\rfontman{C47__ManualFont.ttf}[
       Path=\cglyphs@fontdir,
       UprightFeatures={RawFeature={fallback=rfontmanMN}},
@@ -65,41 +71,52 @@
     
     % Font for the soft menus
     \directlua{luaotfload.add_fallback("rfontmnuMN",
-      {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5;",
-       "name:Latin Modern Math:mode=node;embolden=1.5;",
-       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;"})}
+      {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5",
+       "name:Latin Modern Math:mode=node;embolden=1.5",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node"})}
     \directlua{luaotfload.add_fallback("rfontmnuBN",
-      {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=5;"})}
+      {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=5",
+       "name:Latin Modern Math:mode=node;embolden=5",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;embolden=3"})}
     \directlua{luaotfload.add_fallback("rfontmnuMI",
-      {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5;slant=0.2;"})}
+      {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5;slant=0.2",
+       "name:Latin Modern Math:mode=node;embolden=1.5;slant=0.2",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;slant=0.2"})}
     \directlua{luaotfload.add_fallback("rfontmnuBI",
-      {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=5;slant=0.2;"})}
+      {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=5;slant=0.2",
+       "name:Latin Modern Math:mode=node;embolden=5;slant=0.2",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;embolden=3;slant=0.2"})}
     \newfontface\rfontmnu{C47__ManualFont.ttf}[
       Path=\cglyphs@fontdir,
       UprightFeatures={RawFeature={fallback=rfontmnuMN}},
       BoldFeatures={RawFeature={fallback=rfontmnuBN}},
       ItalicFeatures={RawFeature={fallback=rfontmnuMI}},
       BoldItalicFeatures={RawFeature={fallback=rfontmnuBI}},
-      FakeBold=1.5,
-      AutoFakeBold=5,
+      AutoFakeBold=3,
       AutoFakeSlant=0.2
     ]
     
     % Font for the hardware part, keys and faceplate
     \directlua{luaotfload.add_fallback("rfontkeyMN",
-      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=1.5;",
-       "name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5;",
-       "name:Latin Modern Math:mode=node;embolden=1.5;",
-       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;"})}
+      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=1.5",
+       "name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5",
+       "name:Latin Modern Math:mode=node;embolden=1.5",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node"})}
     \directlua{luaotfload.add_fallback("rfontkeyBN",
-      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=5;",
-       "name:Latin Modern Sans:mode=node;extend=0.9;embolden=5;"})}
+      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=5",
+       "name:Latin Modern Sans:mode=node;extend=0.9;embolden=5",
+       "name:Latin Modern Math:mode=node;embolden=5",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;embolden=3"})}
     \directlua{luaotfload.add_fallback("rfontkeyMI",
-      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=1.5;slant=0.2;",
-       "name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5;slant=0.2;"})}
+      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=1.5;slant=0.2",
+       "name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5;slant=0.2",
+       "name:Latin Modern Math:mode=node;embolden=1.5;slant=0.2",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;slant=0.2"})}
     \directlua{luaotfload.add_fallback("rfontkeyBI",
-      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=5;slant=0.2;",
-       "name:Latin Modern Sans:mode=node;extend=0.9;embolden=5;slant=0.2;"})}
+      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=5;slant=0.2",
+       "name:Latin Modern Sans:mode=node;extend=0.9;embolden=5;slant=0.2",
+       "name:Latin Modern Math:mode=node;embolden=5;slant=0.2",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;embolden=3;slant=0.2"})}
     \newfontface\rfontkey{C47__KeysFont.ttf}[
       Path=\cglyphs@fontdir,
       UprightFeatures={RawFeature={fallback=rfontkeyMN}},
@@ -132,9 +149,9 @@
     % the calculator's own font. A document face declared with RawFeature={fallback=c47fb}
     % picks it up, so a glyph with no \newunicodechar entry below still renders.
     \directlua{luaotfload.add_fallback("c47fb",
-      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;",
-       "name:Latin Modern Math:mode=node;",
-       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;"})}
+      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node",
+       "name:Latin Modern Math:mode=node",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node"})}
 
     % The opposite of c47fb: a codepoint as Unicode draws it, never the
     % calculator's glyph. For text that compares the two, such as the
@@ -144,8 +161,8 @@
     % only, and a face without Ⓩ would get a raised Z in its place. The
     % maths face comes last, as its radicals hang below the baseline.
     \directlua{luaotfload.add_fallback("unifb",
-      {"file:DejaVuSansMono.ttf:mode=node;",
-       "file:NewCMMath-Regular.otf:mode=node;"})}
+      {"file:DejaVuSansMono.ttf:mode=node",
+       "file:NewCMMath-Regular.otf:mode=node"})}
     \newfontface\cglyphs@uni{NewCM10-Book.otf}[RawFeature={fallback=unifb}]
     \newcommand{\uglyph}[1]{{\cglyphs@uni #1}}
 \fi
