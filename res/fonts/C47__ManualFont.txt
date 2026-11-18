@@ -1,5 +1,15 @@
 C47__ManualFont change log:
 
+20. Removed math glyphs, replaced with redirections to a specific font:
+- redirected to MSBM10:
+  double-struck C D I N Q R T Z and smaller Z
+- redirected to Latin Modern Math:
+  × ÷ euler e
+  complex i and j (resized)
+  Product and Summation (resized)
+- redirected to C47__StandardFont:
+  hamburger (U+21CC) and orthogonal (U+221F)
+
 19. Removed many glyphs
 - found in Latin Modern Sans or Latin Modern Math via the fallbacks:
   ° Pi Sigma Sun (U+2299) angle measuredangle

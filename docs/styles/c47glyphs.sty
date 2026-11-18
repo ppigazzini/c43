@@ -111,6 +111,22 @@
       AutoFakeSlant=0.2
     ]
 
+    % Several math fonts
+    \newfontface\cglyphs@rfontmsbm@x{msbm10.tfm}[FakeBold=1.5, AutoFakeBold=5, AutoFakeSlant=0.2]
+    \newfontface\cglyphs@rfontmath@x{Latin Modern Math}[AutoFakeBold=3, AutoFakeSlant=0.2]
+    \newfontface\cglyphs@rfontstd@x{C47__StandardFont.ttf}[
+      Path=\cglyphs@fontdir,
+      AutoFakeBold=3, AutoFakeSlant=0.2]
+    
+    % Adjusted math fonts for specific glyphs
+    \newfontface\cglyphs@rfont@cpxij@x{Latin Modern Math}[AutoFakeBold=3, AutoFakeSlant=0.2,
+      Scale=1.15, FakeStretch=0.87] % 0.87 = 1 / 1.15
+    \newfontface\cglyphs@rfont@prod@x{Latin Modern Math}[FakeBold=1.5, AutoFakeBold=5, AutoFakeSlant=0.2,
+      Scale=0.89, FakeStretch=0.91]
+    \newfontface\cglyphs@rfont@sum@x{Latin Modern Math}[FakeBold=1.5, AutoFakeBold=5, AutoFakeSlant=0.2,
+      Scale=0.89, FakeStretch=0.70]
+
+
     % A named fallback, the route the application notes take and the same mechanism
     % C47_R47_calc.tex uses for listings: a codepoint the text face lacks is drawn from
     % the calculator's own font. A document face declared with RawFeature={fallback=c47fb}
@@ -247,6 +263,11 @@
     %=== Build glyph with character and accent centered, with optional kerning adjustment
     \newcommand{\newfontaccent}[4][]{\newfontsuperimpose[#1]{#2}{#3}{#4}{0}{c}}
     
+    % Math operators from Latin Modern Math, to avoid a condensed version
+    % + and − (minus) remain in C47__ManualFont
+    \newfontalt{×}{{\cglyphs@rfontmath@x ×}}
+    \newfontalt{÷}{{\cglyphs@rfontmath@x ÷}}
+
     \newfontsubsupc[.025]{©}{c}{o} % overflow and carry
     \newfontsubsupc[.025]{}{c}{\hphantom{o}} % carry
     \newfontsubsupc[.025]{}{\hphantom{c}}{o} % overflow
@@ -281,8 +302,24 @@
     \newfontsup{₏}{∗}
     \newfontsup{₞}{∞}
     \newfontsub{₟}{∞}
+    \newfontalt{ℂ}{{\cglyphs@rfontmsbm@x C}}
+    \newfontalt{ⅅ}{{\cglyphs@rfontmsbm@x D}}
+    \newfontalt{ℐ}{{\cglyphs@rfontmsbm@x I}}
+    \newfontalt{ℕ}{{\cglyphs@rfontmsbm@x N}}
+    \newfontalt{ℚ}{{\cglyphs@rfontmsbm@x Q}}
+    \newfontalt{ℝ}{{\cglyphs@rfontmsbm@x R}}
+    \newfontalt{ℸ}{{\cglyphs@rfontmsbm@x T}}
+    \newfontalt{ℤ}{{\cglyphs@rfontmsbm@x Z}}
+    \newfontalt{℥}{\textscale{0.75}{\cglyphs@rfontmsbm@x Z}}
+    \newfontalt{ⅇ}{{\cglyphs@rfontmath@x 𝑒}}
+    \newfontalt{ⅈ}{{\cglyphs@rfont@cpxij@x 𝒊}}
+    \newfontalt{ⅉ}{{\cglyphs@rfont@cpxij@x 𝒋}}
     \newfontalt{⇉}{∆}
     \newfontalt{⇋}{∇}
+    \newfontalt{⇌}{{\cglyphs@rfontstd@x ⇌}}
+    \newfontalt{∏}{{\cglyphs@rfont@prod@x ∏}}
+    \newfontalt{∑}{{\cglyphs@rfont@sum@x ∑}}
+    \newfontalt{∟}{{\cglyphs@rfontstd@x ∟}}
     \newfontsub{⊕}{⊕}
     \newfontsub{⊚}{⊙}
     \newfontsub{⊖}{α}
