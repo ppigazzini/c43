@@ -7,13 +7,16 @@
 \DeclareRobustCommand{\DIFredon}{\DIF@redtrue}
 \@ifundefined{pdfstringdefDisableCommands}{}{\pdfstringdefDisableCommands{\let\DIFredon\relax}}
 \makeatother
-\providecommand{\DIFadd}[1]{{\protect\color{red}\DIFredon#1}}
+% A cell of a p or X column opens in internal vertical mode, and \color there would stand on a line of its own above the cell's text,
+% so an insertion that begins a cell starts the line first. Between paragraphs (outer vertical mode) nothing is started.
+\makeatletter\providecommand{\DIF@cellstart}{\ifvmode\ifinner\leavevmode\fi\fi}\makeatother
+\makeatletter\providecommand{\DIFadd}[1]{{\DIF@cellstart\protect\color{red}\DIFredon#1}}\makeatother
 \providecommand{\DIFdel}[1]{}
 \providecommand{\DIFaddbegin}{}
 \providecommand{\DIFaddend}{}
 \providecommand{\DIFdelbegin}{}
 \providecommand{\DIFdelend}{}
-\providecommand{\DIFaddFL}[1]{{\protect\color{red}\DIFredon#1}}
+\makeatletter\providecommand{\DIFaddFL}[1]{{\DIF@cellstart\protect\color{red}\DIFredon#1}}\makeatother
 \providecommand{\DIFdelFL}[1]{}
 \providecommand{\DIFaddbeginFL}{}
 \providecommand{\DIFaddendFL}{}

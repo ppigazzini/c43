@@ -245,7 +245,7 @@ adiabatic equation $A = \sqrt{I^2 t}/94$.
 \begin{example}
 \noindent\textbf{Engineering display setup} (R47):
 \begin{quote}
-\keysIn{\fmenu{DISP} \mcmd{SIG} 3}\quad ; 3 significant digits \\
+\keysIn{\fmenu{DISP} \srbcmd[3]{SIG}}\quad ; 3 significant digits \\
 \keysIn{\key{\uparrow} \mcmd{CPX\jj} \mcmd{CPXmul} \mcmd{MULT·}}\quad ; complex format \enquote{1.234+j$\cdot$4.567} \\
 \keysIn{\gmenu{TRG} \mcmd{DEG}}\quad ; angles in degrees \\
 \keysIn{\gmenu{CPX} \mcmd{RECT}}\quad ; rectangular output
@@ -258,14 +258,14 @@ adiabatic equation $A = \sqrt{I^2 t}/94$.
 
 \textbf{Referred to 33\,kV} ($Z_{s33} = Z/n^2$ with $n = 132/33$):
 \begin{quote}
-\keysIn{132 \pcmd{ENTER} 33 \pcmd{÷}\quad \pcmd{x²}\quad \pcmd{÷}\quad \pcmd{STO} 'zs33'}
+\keysIn{132 \pcmd{ENTER} 33 \pcmd{÷}\quad \pcmd{x\supc{2}}\quad \pcmd{÷}\quad \pcmd{STO} 'zs33'}
 \end{quote}
 $\to 0.02872 + \jj\!\cdot\!0.2872\;\Omega$.
 
 \textbf{Transformer impedance} ($Z_t = (Z\%/100)\,V^2/S$ at
 33\,kV, with angle from $X/R$):
 \begin{quote}
-\keysIn{33 \pcmd{EEX} 3\quad \pcmd{x²}\quad 80 \pcmd{EEX} 6 \pcmd{÷}\quad 11 \fcmd{\%}\quad 28.67 \gcmd{ATAN} \fcmd{COMPLEX}\quad \pcmd{STO} 'zt33'}
+\keysIn{33 \pcmd{EEX} 3\quad \pcmd{x\supc{2}}\quad 80 \pcmd{EEX} 6 \pcmd{÷}\quad 11 \fcmd{\%}\quad 28.67 \gcmd{ATAN} \fcmd{COMPLEX}\quad \pcmd{STO} 'zt33'}
 \end{quote}
 $\to 1.497\;\Omega\;\measuredangle\;88.00°$.
 
@@ -277,7 +277,7 @@ $\to 10\,670\,\text{A}$.
 
 \textbf{Minimum cable area}:
 \begin{quote}
-\keysIn{\pcmd{x²}\quad 0.5 \pcmd{\times}\quad \pcmd{\sqrtX}\quad 94 \pcmd{÷}}
+\keysIn{\pcmd{x\supc{2}}\quad 0.5 \pcmd{\times}\quad \pcmd{\sqrtX}\quad 94 \pcmd{÷}}
 \end{quote}
 $\to 80.27\,\text{mm}^2$. Round up to the next standard cable:
 95\,mm$^2$.
@@ -295,7 +295,7 @@ complex argument, and the result inherits the tag's angular display
 mode for polar display.
 \item For per-unit (p.u.) calculations one would use \srbcmd[3]{FIX}
 instead of \srbcmd[3]{SIG}; the example is in absolute units to
-exercise \mcmd{SIG} formatting.
+exercise \srbcmd{SIG} formatting.
 \end{itemize}
 
 (C47 keystrokes for the same problem differ slightly. Consult

@@ -174,7 +174,7 @@
 % does this; c47appnote.sty's \key is fragile, which no note has tripped
 % over only because none of them puts a cap in a heading.
 %
-% All eight are \providecommand and deferred to \AtBeginDocument, so
+% All of them are \providecommand and deferred to \AtBeginDocument, so
 % load order is a non-question and no existing document changes.
 % ---------------------------------------------------------------------
 \newcommand{\cname@shift}[3]{%
@@ -195,6 +195,10 @@
   \providecommand{\rmenu}[1]{\texttt{[#1]}}%
   \providecommand{\frmenu}[1]{\cname@shift{f}{\rmenu}{#1}}%
   \providecommand{\grmenu}[1]{\cname@shift{g}{\rmenu}{#1}}%
+  \providecommand{\fmenukey}[1]{\fkey{#1}}%
+  \providecommand{\fkeybare}[1]{\key{#1}}%
+  \providecommand{\gkeybare}[1]{\key{#1}}%
+  \providecommand{\gmenukey}[1]{\gkey{#1}}%
 }
 
 % ---------------------------------------------------------------------
@@ -219,6 +223,16 @@
 % place its markup behaved differently from a note's.
 \newcommand{\cnameindexmenuname}[1]{}
 \newcommand{\cnameindexmenumenu}[1]{}
+% Indexing for flags
+\newcommand{\cnameindexflagname}[1]{}
+\newcommand{\cnameindexflagmenu}[1]{}
+% The fifth, for a softkey label that stands for a whole family of
+% commands, \mfam below. Same shape and the same rule.
+\newcommand{\cnameindexfamily}[1]{}
+% \mfamown{RPER.} prints nothing. It tells the index tools that this
+% member of a family keeps an index entry with its own pages; without it,
+% a member's pages go to its family's line. See \mfam below.
+\newcommand{\mfamown}[1]{}
 
 % ---------------------------------------------------------------------
 % The minus a name carries
@@ -405,6 +419,12 @@
 \newcommand{\gcmdi}[2]{\cnameindexcmd{#1}\gkey{#2}}
 \newcommand{\gcmds}[2]{\cnameindexcmd{#1@#2}\gkey{#2}}
 
+% the same command once the shift is clear from the text: the legend in
+% its f or g frame, without the badge. A separate name, not \fcmd*, by
+% rule 1 above: a star is an argument too.
+\newcommand{\fcmdb}[1]{\cnameindexcmd{#1}\fkeybare{#1}}
+\newcommand{\gcmdb}[1]{\cnameindexcmd{#1}\gkeybare{#1}}
+
 \newcommand{\pcmd}[1]{\cnameindexcmd{#1}\key{#1}}
 \newcommand{\pcmdi}[2]{\cnameindexcmd{#1}\key{#2}}
 \newcommand{\pcmds}[2]{\cnameindexcmd{#1@#2}\key{#2}}
@@ -414,14 +434,25 @@
 \newcommand{\mcmdi}[2]{\cmdmenui{#1}{#2}}
 \newcommand{\mcmds}[2]{\cmdmenus{#1}{#2}}
 
-% a menu, shown as the key that opens it
-\newcommand{\fmenu}[1]{\cnameindexmenuname{#1}\fkey{#1}}
-\newcommand{\fmenui}[2]{\cnameindexmenuname{#1}\fkey{#2}}
-\newcommand{\fmenus}[2]{\cnameindexmenuname{#1@#2}\fkey{#2}}
+% a softkey label that stands for the whole family of commands sharing
+% it: \mfam{PER.} is IPER., FPER. and RPER. at once, the separator in
+% the integer part, the fraction and the radix. One member is named
+% with \mcmdi{RPER.}{PER.}; the name checker refuses a bare
+% \mcmd{PER.} and accepts \mfam only for a label several commands
+% share.
+\newcommand{\mfam}[1]{\cnameindexfamily{#1}\mkey{#1}}
 
-\newcommand{\gmenu}[1]{\cnameindexmenuname{#1}\gkey{#1}}
-\newcommand{\gmenui}[2]{\cnameindexmenuname{#1}\gkey{#2}}
-\newcommand{\gmenus}[2]{\cnameindexmenuname{#1@#2}\gkey{#2}}
+% a menu, shown as the key that opens it. The look is \fmenukey and
+% \gmenukey, so a design layer can set a menu apart from a key: the
+% manual's compact style names the menu alone, [DISP], without the
+% shift that opens it. Without a design layer they are \fkey and \gkey.
+\newcommand{\fmenu}[1]{\cnameindexmenuname{#1}\fmenukey{#1}}
+\newcommand{\fmenui}[2]{\cnameindexmenuname{#1}\fmenukey{#2}}
+\newcommand{\fmenus}[2]{\cnameindexmenuname{#1@#2}\fmenukey{#2}}
+
+\newcommand{\gmenu}[1]{\cnameindexmenuname{#1}\gmenukey{#1}}
+\newcommand{\gmenui}[2]{\cnameindexmenuname{#1}\gmenukey{#2}}
+\newcommand{\gmenus}[2]{\cnameindexmenuname{#1@#2}\gmenukey{#2}}
 
 % a menu in a list: indexed as a menu, set without the brackets
 \newcommand{\lmenu}[1]{\cnameindexmenuname{#1}\texttt{#1}}
@@ -430,6 +461,7 @@
 
 % a menu on a soft key, and the key it sits on
 \newcommand{\mmenu}[1]{\cnameindexmenumenu{#1}\rmenu{#1}}
+\newcommand{\mmenup}[2][\textit{p}]{\cnameindexmenumenu{#2}\rmenu{#2.#1}}
 \newcommand{\mmenui}[2]{\cnameindexmenumenu{#1}\rmenu{#2}}
 \newcommand{\mmenus}[2]{\cnameindexmenumenu{#1@#2}\rmenu{#2}}
 
@@ -460,9 +492,24 @@
 % table on the same footing as \cmd -- see the migration path in the
 % proposal.
 % ---------------------------------------------------------------------
+\newcommand{\flagi}[2]{\cnameindexflagname{#1@\texttt{#1\cb[?]}}\texttt{#2}}
 \newcommand{\flag}[1]{\texttt{#1}}
-\newcommand{\mflag}[1]{\mkey{#1}}
+
+\newcommand{\mflagi}[2]{\cnameindexflagmenu{#1}\mkey{#2}}
+\newcommand{\mflag}[1]{\mflagi{#1@\texttt{#1\cb[?]}}{#1}}
+
 \newcommand{\ann}[1]{\textbf{\texttt{#1}}}
+
+% ---------------------------------------------------------------------
+% TAM
+%
+% \ptam{X}  key(s) pressed from TAM
+% \mtam{X}  a name (register, variable, program, ...) selected from TAM
+% \rtam{X}  a menu selected from TAM
+% ---------------------------------------------------------------------
+\newcommand{\ptam}[1]{\,\key{#1}}
+\newcommand{\mtam}[1]{\,\mkey{#1}}
+\newcommand{\rtam}[1]{\,\rmenu{#1}}
 
 % ---------------------------------------------------------------------
 % Variables, registers, paths, and draft markers

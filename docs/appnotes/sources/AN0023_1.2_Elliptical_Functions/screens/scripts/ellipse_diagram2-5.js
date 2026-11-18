@@ -41,7 +41,7 @@ function draw() {
   arc(0, 0, 2*b, 2*b, 0, phi);
 
   // ---- E(m) thick underneath, then E(phi) thinner on top ----
-  stroke(210, 0, 0); strokeWeight(8); noFill();
+  stroke(179, 51, 31); strokeWeight(8); noFill();
   beginShape();
   for(let ang = 0; ang <= HALF_PI; ang += 0.01) {
     vertex(b * cos(ang), -(a * sin(ang)));
@@ -59,7 +59,7 @@ function draw() {
 
 
   // ---- E angle arcs on outer circle bottom ----
-  stroke(210, 0, 0); strokeWeight(8); noFill();
+  stroke(179, 51, 31); strokeWeight(8); noFill();
   arc(0, 0, 2*b, 2*b, -HALF_PI, 0);
   stroke(255, 100, 180); strokeWeight(4); noFill();
   arc(0, 0, 2*b, 2*b, -phi, 0);
@@ -175,7 +175,7 @@ function draw() {
   arrowhead(EPx, EPy, -sinP, -cosP, [255, 100, 180], 20);
 
   // E(m) arrowhead at bottom of outer circle
-  arrowhead(EKx, EKy, -1, 0, [210, 0, 0], 20);
+  arrowhead(EKx, EKy, -1, 0, [179, 51, 31], 20);
 
   // E(phi) arrowhead on outer circle bottom
 
@@ -245,13 +245,13 @@ function draw() {
   textSize(11); textStyle(BOLD);
 
   // b·E(m) label
-  fill(210, 0, 0);
+  fill(179, 51, 31);
   text('b\u00b7E(m)', (6), (a+14));
 
   // bottom outer circle labels
   fill(255, 100, 180);
   text('\u03c6 to E()', EPx+9, -EPy+6);
-  fill(210, 0, 0);
+  fill(179, 51, 31);
   text('\u03c6=\u03c0/2 \u2192 b\u00b7E(\u03c6,m)=b\u00b7E(m)', 0, b+17);
 
   // reflection point labels
@@ -262,7 +262,7 @@ function draw() {
 
   // E arc labels removed — restored below
 
-  fill(210, 0, 0);
+  fill(179, 51, 31);
 
   // sn, cn, dn
   fill(220, 50, 220);
@@ -293,7 +293,7 @@ function draw() {
   swatch(100,180,255, 'F(\u03c6,m)',   'swept \u03c6 shown, input to F integral');
   swatch(0,70,180,    'K(m)',          '\u03c0/2 or \u00bc period, input to F integral');
   swatch(255,100,180, 'arc 0\u2192\u03c6', 'b\u00b7(E(m)\u2212E(\u03c0/2\u2212\u03c6,m))');
-  swatch(210,0,0,     'b\u00b7E(m)',   'quarter ellipse arc length');
+  swatch(179,51,31,     'b\u00b7E(m)',   'quarter ellipse arc length');
   swatch(220,50,220,  'a\u00b7sn(u,m)', 'height of Q = Qy');
   swatch(50,200,50,   'b\u00b7cn(u,m)', 'horizontal reach of R = Qx');
   swatch(180,0,180,   'b\u00b7dn(u,m)', 'distance O to Q');
@@ -315,7 +315,7 @@ function draw() {
   // red identity block
   let ibx = 250, iby = 225;
   textSize(11); textStyle(BOLD);
-  fill(200, 0, 0);
+  fill(179, 51, 31);
   text('u = F(\u03c6, m)', (ibx), (iby));
   text('\u03c6 = am(u, m)', (ibx), (iby+16));
   text('F(\u03c6, m) = am\u207b\u00b9(\u03c6, m)', (ibx), (iby+32));
@@ -323,14 +323,14 @@ function draw() {
 
   // dotted red arrow
   scale(1, -1);
-  stroke(200, 0, 0); strokeWeight(1.5);
+  stroke(179, 51, 31); strokeWeight(1.5);
   drawingContext.setLineDash([4, 3]);
   let ax1 = (ibx - 5), ay1 = (-iby + 13);
   let ax2 = 98,            ay2 = 1;
   line(ax1, ay1, ax2, ay2);
   drawingContext.setLineDash([]);
   let aang = atan2(ay2 - ay1, ax2 - ax1);
-  fill(200, 0, 0); noStroke();
+  fill(179, 51, 31); noStroke();
   triangle(ax2, ay2,
            ax2 + 10*cos(aang + 2.5), ay2 + 10*sin(aang + 2.5),
            ax2 + 10*cos(aang - 2.5), ay2 + 10*sin(aang - 2.5));

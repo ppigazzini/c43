@@ -10,21 +10,21 @@ $10^x$, the trig and hyperbolic families with their inverses,
 $\pi$, factorial $x!$ (or $\Gamma(x{+}1)$ for non-integer $x$),
 \cmd{ABS}, \cmd{IP}, \cmd{FP}, \cmd{ceil},
 \cmd{floor}, \dots The complete list is in the catalog
-(\fcmd{$\alpha$}, or browse \menu{CAT}).
+(\fcmd{α}, or browse \fmenu{CAT}).
 
 \subsection{Trigonometric and hyperbolic}
 
 The trig family is on the keyboard: \fcmd{SIN}, \fcmd{COS},
 \fcmd{TAN} for the forward, \gcmd{ASIN}, \gcmd{ACOS},
 \gcmd{ATAN} for the inverse. Hyperbolic
-versions are in the \menu{EXP} menu: \cmd{sinh}, \cmd{cosh},
+versions are in the \gmenu{EXP} menu: \cmd{sinh}, \cmd{cosh},
 \cmd{tanh}, \cmd{arsinh}, \cmd{arcosh}, \cmd{artanh}.
 
 The forward trig functions interpret an untagged real argument in the
 current ADM; tagged values follow their tag (\autoref{ch:tagging}).
 Inverse trig functions return a tagged result in the current ADM.
 
-\cmd{ATAN2} (in \menu{TRG}) is the two-argument arctangent, $\arctan(y/x)$
+\cmd{ATAN2} (in \gmenu{TRG}) is the two-argument arctangent, $\arctan(y/x)$
 disambiguated by the sign of both arguments. Its result is always in
 the range $(-\pi, \pi]$ and is tagged in the current ADM.
 
@@ -37,15 +37,22 @@ the range $(-\pi, \pi]$ and is tagged in the current ADM.
 \cmd{LN}    & natural log, $\ln x$ \\
 \cmd{LOG}   & common log, $\log_{10} x$ \\
 \cmd{LB}    & binary log, $\log_2 x$ \\
-\cmd{LOG$_x$y} & log of $X$ to base $Y$ \\
+\cmd{LOG⒳y} & log of $X$ to base $Y$ \\
 \cmd{LN(1+x)} & accurate $\ln(1+x)$ for small $x$ \\
-\cmd{$\mathrm{e}^x$} & exponential \\
-\cmd{$10^x$} & power of 10 \\
-\cmd{$2^x$}  & power of 2 \\
-\cmd{$\mathrm{e}^x-1$} & accurate $\mathrm{e}^x - 1$ for small $x$ \\
-\cmd{y$^x$}  & general power \\
-\cmd{$\sqrt{x}$}, \cmd{$x^2$}, \cmd{1/x} & on the primary keyboard \\
-\cmd{$\sqrt[3]{x}$}, \cmd{$\sqrt[y]{x}$} & cube and arbitrary roots \\
+\cmd{ⅇˣ} & exponential \\
+\cmd{10ˣ} & power of 10 \\
+\cmd{2ˣ}  & power of 2 \\
+\cmd{ⅇˣ-1} & accurate $\mathrm{e}^x - 1$ for small $x$ (\mmenuatf{EXP}{F5}):\newline
+  \keysIn{0.001 \mcmd{ⅇˣ-1}} gives \screenRes{0.001\,000\,500\,166\,708\,341\,7} \\
+\cmd{yˣ}  & general power \\
+\cmd{$\sqrt{x}$}, \cmd{x\supc{2}}, \cmd{1/x} & on the primary keyboard \\
+\cmd{x\supc{3}} & cube, $x^3$ (\mmenuat{EXP}{F1}): \keysIn{2 \mcmd{x\supc{3}}} gives \screenRes{8} \\
+\cmd{√(1+x\supc{2})} & $\sqrt{1+x^2}$ in one step (\mmenuat{EXP}{F3}):\newline
+  \keysIn{3 \mcmd{√(1+x\supc{2})}} gives \screenRes{3.162\,277\,660\,168\,379\,332\,0} \\
+\cmd{\cubertX} & cube root, real for a negative real $x$ (\mmenuatf{EXP}{F1}):
+  \keysIn{27 \pcmd{CHS} \mcmd{\cubertX}} gives \screenRes{-3} \\
+\fcmd{\xthrtY} & $\sqrt[x]{y}$, the $X$-th root of $Y$, on the \pcmd{yˣ} key and at
+  \mmenuatf{EXP}{F2}: \keysIn{8 \pcmd{ENTER} 3 \fcmd{\xthrtY}} gives \screenRes{2} \\
 \bottomrule
 \end{tabularx}
 
@@ -61,8 +68,11 @@ the range $(-\pi, \pi]$ and is tagged in the current ADM.
 \cmd{ceil}   & ceiling \\
 \cmd{ROUND}  & round $X$ to the digits the display shows, under \cmd{DRM} (\autoref{sec:drm}) \\
 \cmd{ROUNDI} & round to the nearest long integer, a tie away from zero, whatever \cmd{RM} and \cmd{DRM} are set to \\
+\gcmd{→I} & on the \pcmd{LOG} key: a real becomes a long integer as with \cmd{ROUNDI}
+  (\keysIn{2.5 \gcmd{→I}} gives \screenRes{3}), a long integer becomes a short integer
+  in the last integer base used, and a short integer becomes a long integer again \\
 \cmd{RSD}    & round to \cmd{SDIGS} significant digits \\
-\cmd{RDP}    & round to \cmd{DSP} decimal places \\
+\cmd{RDP}    & round to \scmd{DSP} decimal places \\
 \cmd{XRDP}, \cmd{XRSD} & extended-precision variants \\
 \cmd{MANT}   & extract the mantissa as a real \\
 \cmd{EXPT}   & extract the exponent \\
@@ -71,9 +81,9 @@ the range $(-\pi, \pi]$ and is tagged in the current ADM.
 \bottomrule
 \end{tabularx}
 
-\section{Three-phase power engineering: the \menu{ELEC} menu}\label{sec:elec}
+\section{Three-phase power engineering: the \mmenu{ELEC} menu}\label{sec:elec}
 
-The \menu{ELEC} menu is a dedicated application module for
+The \mmenu{ELEC} menu is a dedicated application module for
 three-phase electrical engineering calculations. It extends standard
 complex arithmetic with \emph{triple registers} that hold a complete
 three-phase quantity (voltage, current, or impedance) as a single
@@ -104,16 +114,16 @@ in this same order.
 \subsection{Triple-storage and stack operations}
 
 \begin{description}[leftmargin=1.5em,style=nextline]
-\item[\cmd{3STOV$_{90}$}, \cmd{3STOI$_{93}$}, \cmd{3STOZ$_{96}$}]
+\item[\cmd{3STOV₉₀}, \cmd{3STOI₉₃}, \cmd{3STOZ₉₆}]
 Store the triplet (Z, Y, X) into the V / I / Z triplet registers.
-\item[\cmd{3RCLV$_{90}$}, \cmd{3RCLI$_{93}$}, \cmd{3RCLZ$_{96}$}]
+\item[\cmd{3RCLV₉₀}, \cmd{3RCLI₉₃}, \cmd{3RCLZ₉₆}]
 Recall the triplets onto the stack.
-\item[\cmdi{3STO}{3STO\,nn}, \cmdi{3RCL}{3RCL\,nn}] (in the \menu{MULTSTK}
+\item[\cmdi{3STO}{3STO\,nn}, \cmdi{3RCL}{3RCL\,nn}] (in the \mmenu{MULTSTK}
 sub-menu) generic versions that target any register $nn$\dots$nn{+}2$.
 \item[\cmd{3SWAP}] exchange ZYX with the three stack levels above
-(B, A, T, which are accessible only when \cmd{SSIZE8} is set).
+(B, A, T, which are accessible only when \rbcmd[s]{SSIZE8} is \set).
 \item[\cmd{3DROP}] drop ZYX from the stack.
-\item[\cmd{3DUP}] (in \menu{MULTSTK}) duplicate ZYX into B, A, T.
+\item[\cmd{3DUP}] (in \mmenu{MULTSTK}) duplicate ZYX into B, A, T.
 \item[\cmd{3R$\leftrightarrow$3P}] convert ZYX between rectangular
 and polar component display.
 \end{description}
@@ -121,21 +131,21 @@ and polar component display.
 \subsection{Ohm's-law operators}
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \cmd{V=I$\times$Z}: takes the $I$ and $Z$ triplets, computes
+\item \cmd{V=I×Z}: takes the $I$ and $Z$ triplets, computes
 phase-by-phase $V$, stores into R90--R92.
-\item \cmd{I=V$\div$Z}: phase-by-phase, stores into R93--R95.
-\item \cmd{Z=V$\div$I}: phase-by-phase, stores into R96--R98.
+\item \cmd{I=V÷Z}: phase-by-phase, stores into R93--R95.
+\item \cmd{Z=V÷I}: phase-by-phase, stores into R96--R98.
 \end{itemize}
 
 \subsection{Star--delta and balanced-set transforms}
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \cmd{Y$\to\Delta$} consumes a star (Y-connected) impedance
+\item \cmd{Y{\rightarrow}{\Delta}} consumes a star (Y-connected) impedance
 triplet in ZYX and returns the equivalent delta-connected triplet:
 $Z_{\Delta AB} = (Z_{YA}Z_{YB} + Z_{YB}Z_{YC} + Z_{YC}Z_{YA})/Z_{YC}$,
 cyclic.
-\item \cmd{$\Delta\to$Y} the inverse transform.
-\item \cmd{X$\to$BAL} takes a single value in $X$ and expands it
+\item \cmd{{\Delta}{\rightarrow}Y} the inverse transform.
+\item \cmd{X{\rightarrow}BAL} takes a single value in $X$ and expands it
 into a balanced three-phase triplet (Z\,$=\,X$, Y\,$=\,a\cdot X$,
 X\,$=\,a^2\cdot X$ with $a = \mathrm{e}^{j 2\pi/3}$).
 \end{itemize}
@@ -143,23 +153,23 @@ X\,$=\,a^2\cdot X$ with $a = \mathrm{e}^{j 2\pi/3}$).
 \subsection{Sequence components}
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \mcmd{abc$\to$012}: from a phase-component triplet in ZYX,
+\item \mcmd{abc{\rightarrow}012}: from a phase-component triplet in ZYX,
 return the symmetrical (zero, positive, negative)-sequence triplet:
 $V_0 = (V_A+V_B+V_C)/3$,
 $V_1 = (V_A + a\,V_B + a^2\,V_C)/3$,
 $V_2 = (V_A + a^2\,V_B + a\,V_C)/3$.
-\item \mcmd{012$\to$abc}: the inverse. Each transform pair is
-self-consistent: \mcmd{abc$\to$012} followed by \mcmd{012$\to$abc}
+\item \mcmd{012{\rightarrow}abc}: the inverse. Each transform pair is
+self-consistent: \mcmd{abc{\rightarrow}012} followed by \mcmd{012{\rightarrow}abc}
 returns the original.
 \end{itemize}
 
-Both functions require \cmd{SSIZE8} so that the input triplet fits
+Both functions require \rbcmd[s]{SSIZE8} so that the input triplet fits
 into ZYX while the result triplet returns to ZYX without overwriting.
 
 \subsection{Symmetrical-component matrices}
 
-For workflows that prefer explicit matrices, the \menu{ELEC} menu's
-softkeys \mcmd{[A]} and \mcmd{[A$^{-1}$]} push the standard
+For workflows that prefer explicit matrices, the \mmenu{ELEC} menu's
+softkeys \mcmd{[A]} and \mcmd{[A\supc{-1}]} push the standard
 transformation matrices (positive-sequence convention, middle cell $A_{22}=a$):
 \[
 A = \begin{bmatrix}1 & 1 & 1\\ 1 & a & a^2\\ 1 & a^2 & a\end{bmatrix},
@@ -167,8 +177,8 @@ A = \begin{bmatrix}1 & 1 & 1\\ 1 & a & a^2\\ 1 & a^2 & a\end{bmatrix},
 A^{-1}\,V_{012} = V_{ABC},
 \qquad V_{012} = \tfrac{1}{3} A\,V_{ABC}.
 \]
-\mcmd{zyx$\to$M} / \mcmd{M$\to$zyx}, two pages further into
-the same \menu{ELEC} menu, convert between a ZYX triplet on the stack
+\mcmd{zyx{\rightarrow}M} / \mcmd{M{\rightarrow}zyx}, two pages further into
+the same \mmenu{ELEC} menu, convert between a ZYX triplet on the stack
 and a $3{\times}1$ matrix.
 
 \begin{c47box}
@@ -191,16 +201,17 @@ $[189, 203, 232]\,\text{V}$ (real). Find the average phase current.
 \texttt{;} is annotation, not keystrokes,
 see \autoref{ch:programming}.)}}
 
-\begin{quote}\ttfamily
-2 ENTER 1 ENTER 3          ; delta impedances onto stack ZYX \\
-$\Delta\to$Y                   ; convert to equivalent star: [0.333, 0.5, 1] \\
-3STOZ                        ; store as the impedance triplet \\
-189 ENTER 203 ENTER 232    ; star voltages onto stack ZYX \\
-3STOV                        ; store as the voltage triplet \\
-V$\div$Z                      ; phase-by-phase Ohm's law: $I = V/Z$
+\begin{quote}
+\keysIn{2 \pcmd{ENTER} 1 \pcmd{ENTER} 3}\quad ; delta impedances onto stack ZYX \\
+\keysIn{\mcmd{{\Delta}{\rightarrow}Y}}\quad ; convert to equivalent star: [0.333, 0.5, 1] \\
+\keysIn{\mcmd{3STOZ₉₆}}\quad ; store as the impedance triplet \\
+\keysIn{189 \pcmd{ENTER} 203 \pcmd{ENTER} 232}\quad ; star voltages onto stack ZYX \\
+\keysIn{\mcmd{3STOV₉₀}}\quad ; store as the voltage triplet \\
+\keysIn{\mcmd{I=V÷Z}}\quad ; phase-by-phase Ohm's law: $I = V/Z$
 \end{quote}
 \noindent The current triplet is $[567, 406, 232]\,\text{A}$;
-average: \texttt{+\,+\,3\,$\div$} $\to$ 401.78\,A.
+the average \keysIn{\pcmd{+} \pcmd{+} 3 \pcmd{÷}} gives
+\screenRes{401.666\,666\,666\,666\,666\,67}, that is 401.67\,A.
 \end{example}
 
 \noindent The whole calculation runs with no matrix arithmetic at
@@ -215,17 +226,17 @@ symmetrical components.
 
 \begin{example}
 Display setup: \texttt{ALL\,3\,DEG\,POLAR}. Then with
-\cmd{SSIZE8} on:
-\begin{quote}\ttfamily
-1 ENTER\quad 1.2 ENTER 110 CHS COMPLEX\quad 0.9 ENTER 120 COMPLEX \\
-abc$\to$012
+\rbcmd[s]{SSIZE8} \set:
+\begin{quote}
+\keysIn{1 \pcmd{ENTER}\quad 1.2 \pcmd{ENTER} 110 \pcmd{CHS} \fcmd{COMPLEX}\quad 0.9 \pcmd{ENTER} 120 \fcmd{COMPLEX}} \\
+\keysIn{\mcmd{abc{\rightarrow}012}}
 \end{quote}
 \noindent Returns (from Z to X):
 \quad $V_0 = 0.125\angle -68.16°$,
 \quad $V_1 = 1.030\angle 3.87°$,
-\quad $V_2 = 0.087\angle -147.7°$.
+\quad $V_2 = 0.087\angle 147.7°$.
 
-\medskip\noindent Verify with the inverse: \mcmd{012$\to$abc}
+\medskip\noindent Verify with the inverse: \mcmd{012{\rightarrow}abc}
 returns $[1\angle 0°,\; 1.2\angle -110°,\; 0.9\angle 120°]$ as
 expected.
 \end{example}
@@ -233,13 +244,13 @@ expected.
 \subsection{ELEC menu shortcuts}
 
 \begin{itemize}[leftmargin=*,nosep]
-\item ADM shortcuts (\cmd{DEG}, \cmd{$\Rightarrow$DEG},
-\cmd{RAD}, \cmd{$\Rightarrow$RAD}, \cmd{RECT}, \cmd{POLAR})
+\item ADM shortcuts (\cmd{DEG}, \cmd{{\Rightarrow}DEG},
+\cmd{RAD}, \cmd{{\Rightarrow}RAD}, \cmd{RECT}, \cmd{POLAR})
 quickly toggle the angular display and complex output format
 without leaving the ELEC menu.
 \item \cmd{$\parallel$} (parallel-impedance, $XY/(X{+}Y)$) accepts
 real or complex inputs, useful when paralleling two impedances.
-\item Matrix inversion is reachable as \cmd{$[M]^{-1}$} (same as
+\item Matrix inversion is reachable as \cmd{[M]\supc{-1}} (same as
 the keyboard \cmd{1/x} on a matrix).
 \end{itemize}
 
@@ -247,7 +258,7 @@ the keyboard \cmd{1/x} on a matrix).
 
 The R47/C47 supports both \emph{sexagesimal-coded decimal}
 (the HP-style \texttt{1.3} meaning 1\,h\,30\,min) and a proper
-\emph{Time} (\(\mathbb{T}\)) data type plus an \emph{Angle} type with
+\emph{Time} (\TT) data type plus an \emph{Angle} type with
 a \cmd{D.MS} sub-tag. The two encodings are interchangeable through
 a small family of converters; which one to use depends on whether
 the value semantically represents a clock time, an elapsed duration,
@@ -255,14 +266,14 @@ or an angle.
 
 \subsection{The HP-compatible aliases: \cmd{HR{\rightarrow}} and \cmd{HMS{\rightarrow}}}
 
-The \menu{CONV} \menu{Misc:} menu surfaces the HP-42S-style direct
+The \fmenu{CONV} \mmenu{Misc:} menu surfaces the HP-42S-style direct
 conversions. Each is named after the format it converts from:
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \cmd{HMS{\rightarrow}}: decode HMS-coded decimal to decimal hours.
-1.3 \cmd{HMS{\rightarrow}} gives 1.5 (1\,h\,30\,min = 1.5\,h).
+\keysIn{1.3 \mcmd{HMS{\rightarrow}}} gives \screenRes{1.5} (1\,h\,30\,min = 1.5\,h).
 \item \cmd{HR{\rightarrow}}: encode decimal hours to HMS-coded decimal.
-1.5 \cmd{HR{\rightarrow}} gives 1.3.
+\keysIn{1.5 \mcmd{HR{\rightarrow}}} gives \screenRes{1.3}.
 \end{itemize}
 
 Both forms work from NIM, from X, and inside programs.
@@ -275,12 +286,12 @@ In Normal mode, the \cmd{.ms} key is multi-purpose and should be seen as a gener
 \toprule
 \textbf{Starting state} & \textbf{Sequence} & \textbf{Result} \\
 \midrule
-NIM only            & \texttt{1.3 .ms .ms}  & angle tag \texttt{1°30'00"} (D.MSdecimal $\to$ D.MS) \\
-X or PRGM           & \texttt{1.5 ENTER .ms .ms}  & angle tag \texttt{1°30'00"} (decimal degrees $\to$ D.MS) \\
-NIM                 & \texttt{1.5 ENTER .ms} & Time \texttt{1:30:00} (decimal hours $\to$ Time) \\
-NIM                 & \texttt{1.3 .ms}      & Time \texttt{1:30:00} (HMS-coded decimal $\to$ Time) \\
-X holds Time        & \cmd{.ms}           & corresponding angle tag (Time $\to$ Angle) \\
-X holds angle tag   & \cmd{.ms}           & corresponding Time (Angle $\to$ Time) \\
+NIM only            & \keysIn{1.3 \gcmd{.ms} \gcmd{.ms}}  & angle tag \screenNum{1°30’\,0.00”} (D.MSdecimal $\to$ D.MS) \\
+X or PRGM           & \keysIn{1.5 \pcmd{ENTER} \gcmd{.ms} \gcmd{.ms}}  & angle tag \screenNum{1°30’\,0.00”} (decimal degrees $\to$ D.MS) \\
+X                   & \keysIn{1.5 \pcmd{ENTER} \gcmd{.ms}} & Time \screenNum{1:30:00} (decimal hours $\to$ Time) \\
+NIM                 & \keysIn{1.3 \gcmd{.ms}}      & Time \screenNum{1:30:00} (HMS-coded decimal $\to$ Time) \\
+X is a Time         & \keysIn{\gcmd{.ms}}           & corresponding angle tag (Time $\to$ Angle) \\
+X has an angle tag  & \keysIn{\gcmd{.ms}}           & corresponding Time (Angle $\to$ Time) \\
 \bottomrule
 \end{tabular}
 
@@ -291,34 +302,44 @@ means $1.3$ decimal: the sexagesimal interpretation is lost.
 This is the reason \cmd{.ms} needs both NIM and X variants.
 \end{note}
 
-\subsection{The \cmd{.d} and \cmd{.ms$^{-1}$} extractors}
+\subsection{The \cmd{.d} and \cmd{.ms\supc{-1}} extractors}
 
 \begin{description}[style=nextline,leftmargin=1.5em]
 \item[\cmd{.d}] Strip the tag from any tagged angle or Time and
-return the underlying decimal value. \texttt{1°30'00" .d} $\to 1.5$.
+return the underlying decimal value. The angle \screenRes{1°30’\,0.00”}
+(from \keysIn{1.3 \gcmd{.ms} \gcmd{.ms}}) with \gcmd{.d} gives \screenRes{1.5}.
 For non-degree angle sub-types (RAD, GRAD, MUL$\pi$) the result is
-in those units. Convert with \cmd{$\Rightarrow$DEG} or
-\cmd{$\Rightarrow$D.MS} first if you specifically want decimal
+in those units. Convert with \cmd{{\Rightarrow}DEG} or
+\cmd{{\Rightarrow}D.MS} first if you specifically want decimal
 degrees.
-\item[\cmd{.ms$^{-1}$}] Encode any tagged angle as sexagesimal-coded
-decimal (DMSdecimal), independent of the original sub-type.
-\texttt{1°30'00" .ms$^{-1}$} $\to 1.3$.
-\texttt{1.5° .ms$^{-1}$} $\to 1.5$ (DEG already not sexagesimal, no
-re-coding needed). \texttt{0.0262r .ms$^{-1}$} $\to 1.3$ (radians
-converted via DEG, then encoded).
+\item[\cmd{.ms\supc{-1}}] Encode any tagged angle or time as sexagesimal-coded
+decimal (DMS- or HMS-coded), independent of the original sub-type.
+The angle \screenRes{1°30’\,0.00”} with \mcmd{.ms\supc{-1}}\mviag{\gmenu{TRG}}{F4}
+gives \screenRes{1.3}. A decimal-degree angle is re-coded as well:
+\keysIn{1.5 \mcmd{{\toAngle}DEG}}\mviaf{\gmenu{TRG}}{F1} \mcmd{.ms\supc{-1}} gives
+\screenRes{1.3}, since $1.5° = 1°30'$. A radian angle is converted to
+D.MS, then encoded: \keysIn{0.0262 \mcmd{{\toAngle}RAD}}\mviaf{\gmenu{TRG}}{F2}
+\mcmd{.ms\supc{-1}} gives \screenRes{1.304\,14} ($0.0262^{\mathrm{r}} =
+1°30'04.14''$).
 \end{description}
 
-\subsection{The \menu{CLK} menu: explicit named conversions}
+\subsection{The \gmenu{CLK} menu: explicit named conversions}
 
-The \menu{CLK} menu spells out every conversion explicitly to
+The \gmenu{CLK} menu spells out every conversion explicitly to
 avoid the polymorphism of \cmd{.ms}:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \cmd{H$\to\mathbb{T}$}: decimal hours to Time.
-\item \cmd{H.MS$\to\mathbb{T}$}: HMS-coded decimal hours to Time.
-\item \cmd{$\mathbb{T}\to$zyx}: Time to three stack elements (h, m, s).
-\item \cmd{zyx$\to\mathbb{T}$}: three stack elements (h, m, s) to Time.
-\item \cmd{$\to$D}, \cmd{$\to$x}: Time/Date conversions to date or
+\item \cmd{H{\rightarrow}\TT}: decimal hours to Time.
+\item \cmd{H.MS{\rightarrow}\TT}: HMS-coded decimal hours to Time.
+\item \cmd{\TT{\rightarrow}zyx}: Time to three stack elements (h, m, s).
+\item \cmd{zyx{\rightarrow}\TT}: three stack elements (h, m, s) to Time.
+\item \cmd{ⅅ{\rightarrow}zyx} (\mmenuatf{CLK}{F1}): a date in \X\ to three long
+integers in \Z, \Y\ and \X, in the order the date format sets: under \cmd{YMD}
+year in \Z, month in \Y, day in \X. \keysIn{2026.1103 \mcmd{x{\rightarrow}ⅅ} \mcmd{ⅅ{\rightarrow}zyx}}
+gives \screenRes{3} with 11 in \Y\ and 2026 in \Z.
+\item \cmd{zyx{\rightarrow}ⅅ} (\mmenuatg{CLK}{F1}): the reverse, three stack
+elements in the same order to a date.
+\item \cmd{{\rightarrow}D}, \cmd{{\rightarrow}x}: Time/Date conversions to date or
 day-of-year integer.
 \item \cmd{Date$\to\mathbb{D}$}, \cmd{$\mathbb{D}\to$x}, \cmd{$\mathbb{D}\to$J}: date type
 conversions.
@@ -326,7 +347,7 @@ conversions.
 \item \cmd{STOPW}: stopwatch.
 \end{itemize}
 
-All \menu{CLK} verbs work from NIM, X, and inside programs.
+All \gmenu{CLK} verbs work from NIM, X, and inside programs.
 
 \subsection{Example: HP-15C arctic-sunrise problem}
 
@@ -351,10 +372,10 @@ a4 $\cdot$ x$^4$ + a3 $\cdot$ x$^3$ + a2 $\cdot$ x$^2$ + a1 $\cdot$ x + a00 - a0
 
 Store the coefficients; for the target, $D = -5°18'$ is most
 naturally entered as:
-\begin{quote}\ttfamily
--5.18 .ms .ms     ; HMS-coded decimal $\to$ angle tag $-5°18'00"$ \\
-STO 'a01'         ; (the equation interprets it as a number) \\
-or: -5.18 $\Rightarrow$D.MS .ms$^{-1}$ STO 'a01'   ; alternative spelling
+\begin{quote}
+\keysIn{5.18 \pcmd{CHS} \gcmd{.ms} \gcmd{.ms}}\quad ; HMS-coded decimal to angle tag \screenNum{-5°18’\,0.00”} \\
+\keysIn{\pcmd{STO} 'a01'}\quad ; (the equation interprets it as a number) \\
+or: \keysIn{5.18 \pcmd{CHS} \mcmd{{\toAngle}D.MS} \pcmd{STO} 'a01'}\quad ; alternative spelling
 \end{quote}
 
 Seed the bracket and solve: \texttt{1 [x] 31 [x] [x]} returns
@@ -362,10 +383,10 @@ $t \approx 7.5137$ days.
 
 The fractional part gives the time of day. Strip the integer part
 and convert to a Time value:
-\begin{quote}\ttfamily
-g\#F                   ; fractional part: 0.5137 \\
-24 $\times$             ; hours: 12.328\ldots \\
-H$\to\mathbb{T}$        ; $\to$ \texttt{12:19:45} (Time tag)
+\begin{quote}
+\keysIn{\mcmd{FP}}\quad ; fractional part (\gmenu{REAL}): 0.5137 \\
+\keysIn{24 \pcmd{\times}}\quad ; hours: 12.329\ldots \\
+\keysIn{\mcmd{H{\rightarrow}\TT}}\quad ; (\gmenu{CLK}) Time tag, starting \screenNum{12:19:45.389}
 \end{quote}
 
 So the sun rises on the 7th of March at 12:19:45 (with the
@@ -382,21 +403,21 @@ even when an angle was wanted, NIM and X gave different answers for
 identical input, and \cmd{.ms} could not be programmed with
 \texttt{hh.mmss} input. Old programs written in that style should
 still run, but newer documentation favours the explicit
-\menu{CLK} verbs or the \cmd{HR{\rightarrow}}/\cmd{HMS{\rightarrow}} aliases for clarity.
+\gmenu{CLK} verbs or the \cmd{HR{\rightarrow}}/\cmd{HMS{\rightarrow}} aliases for clarity.
 
 \section{Special functions}
 
 \begin{itemize}[leftmargin=*,nosep]
 \item the gamma family: \cmd{$\Gamma$(x)} (gamma), \cmd{LN$\Gamma$}
-(log-gamma), \cmd{$\Gamma_{xy}$} (incomplete upper gamma),
-\cmd{$\gamma_{xy}$} (incomplete lower gamma), \cmd{I$\Gamma_p$}/%
-\cmd{I$\Gamma_q$} (regularised);
+(log-gamma), \cmd{Γ⒳⒴} (incomplete upper gamma),
+\cmd{γ⒳⒴} (incomplete lower gamma), \cmd{IΓ⒫}/%
+\cmd{IΓ⒬} (regularised);
 \item the beta family: \cmd{$\beta$(x,y)}, \cmd{LN$\beta$};
 \item the error function: \cmd{erf}, \cmd{erfc};
-\item Bessel functions: \cmd{J$_y$(x)}, \cmd{Y$_y$(x)};
-\item Riemann's $\zeta$: \cmd{$\zeta$(x)};
-\item the Lambert $W$ function: \cmd{W$_p$} and inverse \cmd{W$^{-1}$};
-\item the Gudermannian and inverse: \cmd{g$_d$}, \cmd{g\_d$^{-1}$};
+\item Bessel functions: \cmd{J⒴(x)}, \cmd{Y⒴(x)};
+\item Riemann's $\zeta$: \cmd{{\zeta}(x)};
+\item the Lambert $W$ function: \cmd{W⒫} and inverse \cmd{W\supc{-1}};
+\item the Gudermannian and inverse: \cmd{g⒟}, \cmd{g\_d\supc{-1}};
 \item Jacobi elliptic functions: \cmd{sn(u,m)}, \cmd{cn(u,m)},
 \cmd{dn(u,m)}, the amplitude \cmd{am(u,m)} (inverse of $F(\phi,m)$);
 \item elliptic integrals: \cmd{K(m)}, \cmd{E(m)}, \cmd{F(ϕ,m)},
@@ -404,7 +425,16 @@ still run, but newer documentation favours the explicit
 \item the AGM (arithmetic-geometric mean): \cmd{AGM};
 \item Euler's totient \cmd{ϕⓔ}, prime testing \cmd{PRIME?},
 factorisation \cmd{FACTORS}, \cmd{NEXTP}, \cmd{GCD}, \cmd{LCM},
-\texttt{Fibonacci(n)} (\cmd{FIB}).
+\texttt{Fibonacci(n)} (\cmd{FIB});
+\item Euler's formula \cmd{ⅇ⒊ˣ} at \mmenuatf{X.FN}{F4}, $\cos x + \mathrm{i}\sin x$ for
+an untagged $x$ in radians or a tagged angle, always complex, and leaves \cbflag[s]{CPXRES} \set;
+\item \cmd{(-1)ˣ} at \mmenuatf{X.FN}{F5}: an integer $x$ gives $\pm 1$, any other $x$ a
+complex result, and leaves \cbflag[s]{CPXRES} \set;
+\item the Bernoulli numbers \cmd{B⒩} at \mmenuatg{X.FN}{F5}, $B_n$ for an integer
+$n \ge 0$ with $B_1 = -\frac12$ (\keysIn{2 \mcmd{B⒩}} gives \screenRes{0.166\,666\,666\,666\,666\,666\,7}),
+and the starred numbers $B^*_n = |B_{2n}|$ with $B^*_0 = 1$ at
+\mmenuatg{X.FN}{F6} (with 2 in \X\ it gives \screenRes{0.033\,333\,333\,333\,333\,333\,3}). A negative or
+non-integer $n$ raises a domain error.
 \end{itemize}
 
 Tables~\ref{tab:xfn} and~\ref{tab:ellipt-orthog} collect where each of
@@ -415,7 +445,7 @@ enforces, which are not always the ones the mathematics allows.
 
 {\small
 \begin{longtable}{@{}lp{0.27\textwidth}p{0.46\textwidth}@{}}
-\caption{Special functions in \menu{X.FN}: implemented domain.}
+\caption{Special functions in \gmenu{X.FN}: implemented domain.}
 \label{tab:xfn}\\
 \toprule
 \textbf{Function} & \textbf{Domain} & \textbf{Notes} \\
@@ -426,45 +456,45 @@ enforces, which are not always the ones the mathematics allows.
 \midrule
 \endhead
 \cmd{$\Gamma$(x)} & $\mathbb{C}$ &
-  A real $x \in \{0,-1,-2,\ldots\}$ returns NaN with \flag{SPCRES} set
+  A real $x \in \{0,-1,-2,\ldots\}$ returns NaN with \cbflag[s]{SPCRES} \set\
   and raises a domain error without it; the complex path is unchecked \\
 \cmd{LN$\Gamma$} & $\mathbb{C}$ &
-  Same exclusion; a real $x$ with $\Gamma(x)<0$ also needs \flag{CPXRES},
+  Same exclusion; a real $x$ with $\Gamma(x)<0$ also needs \cbflag[s]{CPXRES},
   the result being complex \\
-\cmd{$\Gamma_{xy}$} & $x>0$, $y\ge 0$, real &
-  Incomplete upper gamma; \flag{SPCRES} bypasses the check entirely \\
-\cmd{$\gamma_{xy}$} & $x>0$, $y\ge 0$, real &
+\cmd{Γ⒳⒴} & $x>0$, $y\ge 0$, real &
+  Incomplete upper gamma; \cbflag[s]{SPCRES} bypasses the check entirely \\
+\cmd{γ⒳⒴} & $x>0$, $y\ge 0$, real &
   Incomplete lower gamma; likewise \\
-\cmd{I$\Gamma_p$} & $x>0$, $y\ge 0$, real &
+\cmd{IΓ⒫} & $x>0$, $y\ge 0$, real &
   Regularised $P(y,x)$; likewise \\
-\cmd{I$\Gamma_q$} & $x>0$, $y\ge 0$, real &
+\cmd{IΓ⒬} & $x>0$, $y\ge 0$, real &
   Regularised $Q(y,x)$; likewise \\
 \cmd{$\beta$(x,y)} & $\Re x>0$, $\Re y>0$ &
   Real or complex; an overflowing quotient of gammas raises an
   out-of-range error \\
 \cmd{LN$\beta$} & $\mathbb{C}$ &
   Not $\beta$'s domain: for real input $x$, $y$ and $x+y$ must each
-  avoid $0,-1,-2,\ldots$, and a complex result then needs \flag{CPXRES}.
+  avoid $0,-1,-2,\ldots$, and a complex result then needs \cbflag[s]{CPXRES}.
   The complex path is unchecked \\
-\cmd{I$_{xyz}$} & $0\le x\le 1$, $y>0$, $z>0$, real &
+\cmd{I⒳⒴⒵} & $0\le x\le 1$, $y>0$, $z>0$, real &
   Regularised incomplete beta; complex input is rejected \\
-\cmd{$\zeta$(x)} & $\mathbb{C}$ &
+\cmd{{\zeta}(x)} & $\mathbb{C}$ &
   Pole at $x=1$; no domain check of its own \\
 \cmd{erf} & $\mathbb{R}$ & Unrestricted; complex input is rejected \\
 \cmd{erfc} & $\mathbb{R}$ & Unrestricted; complex input is rejected \\
-\cmd{J$_y$(x)} & $x\ge 0$, $y$ real &
+\cmd{J⒴(x)} & $x\ge 0$, $y$ real &
   A negative $x$ is accepted when $y$ is an integer, otherwise it needs
-  \flag{CPXRES} \\
-\cmd{Y$_y$(x)} & $x\ge 0$, $y$ real &
-  A negative $x$ needs \flag{CPXRES} \\
-\cmd{W$_p$} & $\mathbb{C}$; real $x\ge -1/\mathrm{e}$ &
-  Principal branch; a real $x<-1/\mathrm{e}$ needs \flag{CPXRES} \\
-\cmd{W$_m$} & $-1/\mathrm{e}\le x\le 0$, real &
+  \cbflag[s]{CPXRES} \\
+\cmd{Y⒴(x)} & $x\ge 0$, $y$ real &
+  A negative $x$ needs \cbflag[s]{CPXRES} \\
+\cmd{W⒫} & $\mathbb{C}$; real $x\ge -1/\mathrm{e}$ &
+  Principal branch; a real $x<-1/\mathrm{e}$ needs \cbflag[s]{CPXRES} \\
+\cmd{W⒨} & $-1/\mathrm{e}\le x\le 0$, real &
   Lower branch; a non-zero imaginary part is rejected \\
-\cmd{W$^{-1}$} & $\mathbb{C}$ &
+\cmd{W\supc{-1}} & $\mathbb{C}$ &
   Inverse of $x\,\mathrm{e}^{x}$; unrestricted \\
-\cmd{g$_d$} & $\mathbb{C}$ & $\pm\infty$ maps to $\pm\pi/2$ \\
-\cmd{g\_d$^{-1}$} & $\mathbb{C}$; real $|x|<\pi/2$ &
+\cmd{g⒟} & $\mathbb{C}$ & $\pm\infty$ maps to $\pm\pi/2$ \\
+\cmd{g\_d\supc{-1}} & $\mathbb{C}$; real $|x|<\pi/2$ &
   A real argument outside the interval raises a domain error; the
   complex path is unchecked \\
 \cmd{FIB} & $\mathbb{C}$ &
@@ -477,8 +507,8 @@ enforces, which are not always the ones the mathematics allows.
 
 {\small
 \begin{longtable}{@{}llp{0.24\textwidth}p{0.41\textwidth}@{}}
-\caption{Special functions in the \menu{Ellipt} and \menu{Orthog}
-sub-menus of \menu{X.FN}: implemented domain.}
+\caption{Special functions in the \mmenu{Ellipt} and \mmenu{Orthog}
+sub-menus of \gmenu{X.FN}: implemented domain.}
 \label{tab:ellipt-orthog}\\
 \toprule
 \textbf{Function} & \textbf{Menu} & \textbf{Domain} & \textbf{Notes} \\
@@ -488,46 +518,46 @@ sub-menus of \menu{X.FN}: implemented domain.}
 \textbf{Function} & \textbf{Menu} & \textbf{Domain} & \textbf{Notes} \\
 \midrule
 \endhead
-\cmd{K(m)} & \menu{Ellipt} & $m\le 1$, real &
-  $m>1$ needs \flag{CPXRES} \\
-\cmd{E(m)} & \menu{Ellipt} & $m\le 1$, real &
-  $m>1$ needs \flag{CPXRES} \\
-\cmd{F(ϕ,m)} & \menu{Ellipt} & $\phi\in\mathbb{C}$, $m$ real &
+\cmd{K(m)} & \mmenu{Ellipt} & $m\le 1$, real &
+  $m>1$ needs \cbflag[s]{CPXRES} \\
+\cmd{E(m)} & \mmenu{Ellipt} & $m\le 1$, real &
+  $m>1$ needs \cbflag[s]{CPXRES} \\
+\cmd{F(ϕ,m)} & \mmenu{Ellipt} & $\phi\in\mathbb{C}$, $m$ real &
   A real $\phi$ is read in the current angular mode; a complex result
-  from real input needs \flag{CPXRES} \\
-\cmd{E(ϕ,m)} & \menu{Ellipt} & $\phi\in\mathbb{C}$, $m$ real &
+  from real input needs \cbflag[s]{CPXRES} \\
+\cmd{E(ϕ,m)} & \mmenu{Ellipt} & $\phi\in\mathbb{C}$, $m$ real &
   As \cmd{F(ϕ,m)} \\
-\cmd{Z(ϕ,m)} & \menu{Ellipt} & $\phi\in\mathbb{C}$, $m$ real &
+\cmd{Z(ϕ,m)} & \mmenu{Ellipt} & $\phi\in\mathbb{C}$, $m$ real &
   Jacobi Zeta; as \cmd{F(ϕ,m)} \\
-\cmd{$\Pi$(n,m)} & \menu{Ellipt} & $n$ real, $0\le m<1$ &
-  A complex $n$ is rejected; a complex result needs \flag{CPXRES} \\
-\cmd{sn(u,m)} & \menu{Ellipt} & $u\in\mathbb{C}$, $m$ real &
+\cmd{$\Pi$(n,m)} & \mmenu{Ellipt} & $n$ real, $0\le m<1$ &
+  A complex $n$ is rejected; a complex result needs \cbflag[s]{CPXRES} \\
+\cmd{sn(u,m)} & \mmenu{Ellipt} & $u\in\mathbb{C}$, $m$ real &
   No range check on $m$ \\
-\cmd{cn(u,m)} & \menu{Ellipt} & $u\in\mathbb{C}$, $m$ real &
+\cmd{cn(u,m)} & \mmenu{Ellipt} & $u\in\mathbb{C}$, $m$ real &
   No range check on $m$ \\
-\cmd{dn(u,m)} & \menu{Ellipt} & $u\in\mathbb{C}$, $m$ real &
+\cmd{dn(u,m)} & \mmenu{Ellipt} & $u\in\mathbb{C}$, $m$ real &
   No range check on $m$ \\
-\cmd{am(u,m)} & \menu{Ellipt} & $u\in\mathbb{C}$, $m$ real &
+\cmd{am(u,m)} & \mmenu{Ellipt} & $u\in\mathbb{C}$, $m$ real &
   A real result is returned in the current angular mode \\
 \addlinespace
-\cmd{H$_n$} & \menu{Orthog} & $x$ real, integer $n\ge 0$ &
+\cmd{H⒩} & \mmenu{Orthog} & $x$ real, integer $n\ge 0$ &
   Probabilists' $\mathit{He}_n$, despite the plain label \\
-\cmd{H$_{nP}$} & \menu{Orthog} & $x$ real, integer $n\ge 0$ &
+\cmd{H⒩ⓟ} & \mmenu{Orthog} & $x$ real, integer $n\ge 0$ &
   Physicists' $H_n$ \\
-\cmd{L$_m$} & \menu{Orthog} & $x$ real, integer $m\ge 0$ &
+\cmd{L⒨} & \mmenu{Orthog} & $x$ real, integer $m\ge 0$ &
   Laguerre, the $\alpha=0$ case of the next row \\
-\cmd{L\_(m$\alpha$)} & \menu{Orthog} & $x$ real, integer $m\ge 0$,
+\cmd{L\_(m{\alpha})} & \mmenu{Orthog} & $x$ real, integer $m\ge 0$,
   $\alpha>-1$ & Generalised Laguerre $L_m^{(\alpha)}$, with $\alpha$
   taken from $Z$ \\
-\cmd{P$_n$} & \menu{Orthog} & $x$ real, integer $n\ge 0$ & Legendre \\
-\cmd{T$_n$} & \menu{Orthog} & $x$ real, integer $n\ge 0$ &
+\cmd{P⒩} & \mmenu{Orthog} & $x$ real, integer $n\ge 0$ & Legendre \\
+\cmd{T⒩} & \mmenu{Orthog} & $x$ real, integer $n\ge 0$ &
   Chebyshev of the first kind \\
-\cmd{U$_n$} & \menu{Orthog} & $x$ real, integer $n\ge 0$ &
+\cmd{U⒩} & \mmenu{Orthog} & $x$ real, integer $n\ge 0$ &
   Chebyshev of the second kind \\
 \bottomrule
 \end{longtable}}
 
-Every \menu{Orthog} entry shares one implementation, so they share one
+Every \mmenu{Orthog} entry shares one implementation, so they share one
 failure mode: the degree in $Y$ must be a non-negative integer and $x$
 must be real, or the result is a domain error rather than a NaN.
 
@@ -550,15 +580,16 @@ defining ellipse), used in many classic textbooks;
 references.
 \end{itemize}
 A book table that says \enquote{\,$\mathrm{sn}(u, k=0.5) = 0.70421$\,} is
-\emph{not} reproduced directly by \texttt{0.5\,sn(u,m)} on the
-calculator: that returns 0.69093, because the calculator treats
+\emph{not} reproduced directly by \keysIn{0.5 \pcmd{ENTER} 0.8 \mcmd{sn(u,m)}} on the
+calculator: that gives \screenRes{0.690\,934\,850\,866\,438\,761\,3}, because the calculator treats
 0.5 as $m$. The correct keystroke for the book example is
-\texttt{0.5\,$x^2$\,0.8\,sn(u,m)}, which gives 0.70421 as expected.
+\keysIn{0.5 \pcmd{x\supc{2}} 0.8 \mcmd{sn(u,m)}}, which gives
+\screenRes{0.704\,212\,141\,547\,167\,436\,1} as expected.
 
 \noindent A useful mnemonic when comparing to the literature:
 $\,m = k^2 = e^2 = 1 - (b/a)^2$ where $e$ is the ellipse's
 eccentricity and $a$, $b$ are its semi-axes. To pre-square,
-type \cmd{$x^2$} between the literature's $k$ value and the
+type \cmd{x\supc{2}} between the literature's $k$ value and the
 elliptic function call.
 
 \paragraph{Perimeter of an ellipse.} An ellipse with $a = 5$, $b = 1$
@@ -567,9 +598,7 @@ $m = 24/25 = 0.96$. The complete elliptic integral of the second
 kind gives the quarter-perimeter divided by $a$:
 
 \begin{example}
-\begin{quote}\ttfamily
-.96\quad E(m)\quad $\to$\quad 1.0505
-\end{quote}
+\noindent\keysIn{.96 \mcmd{E(m)}} gives \screenRes{1.050\,502\,226\,984\,450\,047\,2}.
 \noindent Full perimeter $= 4a \cdot E(m) = 20 \cdot 1.0505 =
 21.01$ units.
 \end{example}
@@ -578,15 +607,17 @@ kind gives the quarter-perimeter divided by $a$:
 ellipse at amplitude $\phi = 0.2$ radians:
 
 \begin{example}
-\begin{quote}\ttfamily
-.96 ENTER\quad .2\quad E($\phi$,m)\quad $\to$\quad 0.19872
-\end{quote}
+\noindent In \rbcmd{RAD} mode, \keysIn{.96 \pcmd{ENTER} .2 \mcmd{E(ϕ,m)}}\mviaf{\mmenu{Ellipt}}{F5}
+gives \screenRes{0.198\,722\,867\,546\,738\,025\,6}. In the default \rbcmd{DEG} mode the
+same keys take $\phi$ as $0.2°$ and give $0.003\,49$.
 \noindent The inverse problem (given arc length, find $\phi$) is
 \emph{not} provided by a built-in function on R47/C47 or
 Mathematica. Solve via the ADV menu:
 \rpnprogram{EllE}
 \noindent Run \texttt{ADV\,SOLVE 'EllE'} with $m = 0.96$, $u = 0.19872$,
-initial guess $x = 0.5$: returns $x = 0.20000$.
+initial guesses $x = 0.5$ and $0.6$, in \rbcmd{RAD} mode: it gives
+\screenRes{0.199\,997\,076\,533\,102\,501}, which is $0.2$ to the five
+digits of $u$.
 \end{example}
 
 The elliptic functions and integrals are in the \texttt{X.FN
@@ -596,7 +627,7 @@ or the imaginary-modulus variants. Use Mathematica
 
 \section{Extended-precision XFCNS (the 1000-digit subsystem)}\label{sec:xfn}
 
-The \menu{XFCNS} menu (sometimes called \emph{XFN}) is a separate
+The \mmenu{XFCNS} menu (sometimes called \emph{XFN}) is a separate
 arithmetic engine that operates on a composite three-register data
 type carrying 1034 decimal digits. Of those, 1000 are presented to
 the user and 34 are kept as guard digits to suppress cumulative
@@ -632,43 +663,43 @@ single rounded 34-digit number and discards the guard.
 \toprule
 \textbf{Category} & \textbf{Functions} & \textbf{Effect} \\
 \midrule
-Entry      & \cmd{X$\to$XFN}, \cmd{X$\pi$}                                                                                                                          & promote 34-digit input / fetch $\pi$ to 1000 digits \\
-Trig       & \cmd{XSIN}, \cmd{XCOS}, \cmd{XTAN}, \cmd{XASIN}, \cmd{XACOS}, \cmd{XATAN}, \cmd{XATAN2}, \cmd{X$\Rightarrow$DEG}, \cmd{X$\Rightarrow$RAD}, \cmd{XDRG}        & 1034-digit trig; \cmd{XATAN2} consumes two triplets \\
+Entry      & \cmd{X{\rightarrow}XFN}, \cmd{X{\pi}}                                                                                                                          & promote 34-digit input / fetch $\pi$ to 1000 digits \\
+Trig       & \cmd{XSIN}, \cmd{XCOS}, \cmd{XTAN}, \cmd{XASIN}, \cmd{XACOS}, \cmd{XATAN}, \cmd{XATAN2}, \cmd{X{\Rightarrow}DEG}, \cmd{X{\Rightarrow}RAD}, \cmd{XDRG}        & 1034-digit trig; \cmd{XATAN2} consumes two triplets \\
 Arithmetic & \cmd{XADD}, \cmd{XSUB}, \cmd{XMULT}, \cmd{XDIV}, \cmd{XPOWER}, \cmd{XXRTY}, \cmd{XMOD}, \cmd{XCHS}, \cmd{XMOD$\measuredangle$}                                  & binary ops take two triplets, return one \\
 Functions  & \cmd{XSQR}, \cmd{XSQRT}, \cmd{XLOG}, \cmd{XLN}, \cmd{Xⅇ\^{}X}, \cmd{X10\^{}X}, \cmd{X1/X}                                                  & unary, full 1034-digit precision \\
 Rounding   & \cmdi{XRDP}{XRDP\,n}, \cmdi{XRSD}{XRSD\,n}, \texttt{[$\times$][+]}                                                                                                       & round to $n$ decimal places / $n$ significant digits / collapse to 34-digit Real \\
 \bottomrule
 \end{tabular}
 
-\subsection{Example: $\pi$ to 1000 digits, four ways}
+\subsection{Example: {\pi} to 1000 digits, four ways}
 
 \begin{example}
-\textbf{The easy way.} Press \cmd{X$\pi$}. The display shows a
+\textbf{The easy way.} Press \cmd{X{\pi}}. The display shows a
 triplet whose $X\cdot Y+Z$ value is $\pi$ to 1000 visible digits.
 \cmd{SHOW} reveals them on a multi-line screen, one screenful at a
-time, so press \key{R/S} three more times to page through the remaining screens
+time, so press \pcmd{R/S} three more times to page through the remaining screens
 (\autoref{sec:show}).
 
 \textbf{From $\arccos(0)$.}
-\begin{quote}\ttfamily
-RAD\quad 0 X$\to$XFN\quad XACOS\quad 2 X$\to$XFN\quad XMULT
+\begin{quote}
+\keysIn{\mcmd{RAD}\quad 0 \mcmd{X{\rightarrow}XFN}\quad \mcmd{XACOS}\quad 2 \mcmd{X{\rightarrow}XFN}\quad \mcmd{XMULT}}
 \end{quote}
 gives $2\arccos(0) = \pi$ to 1000 digits. Build each operand with
-\cmd{X$\to$XFN} rather than by keying three registers by hand: it is
+\cmd{X{\rightarrow}XFN} rather than by keying three registers by hand: it is
 shorter, and it produces the triplet the XFN routines expect instead of
 one that merely resembles it.
 
 \textbf{Verify $\sin(\pi) \approx 0$:}
-\begin{quote}\ttfamily
-RAD\quad X$\pi$\quad XSIN\quad [$\times$][+]
+\begin{quote}
+\keysIn{\mcmd{RAD}\quad \mcmd{X{\pi}}\quad \mcmd{XSIN}\quad \pcmd{\times} \pcmd{+}}
 \end{quote}
 returns $-1.817\!\times\!10^{-1034}$: as expected, the 1034th
 digit of $\sin(\pi)$ is the first non-zero one.
 
 \textbf{Calculator forensics test:}
 $\arcsin(\arccos(\arctan(\tan(\cos(\sin(9))))))$ should return $9$.
-\begin{quote}\ttfamily
-DEG\quad 9 X$\to$XFN\quad XSIN\quad XCOS\quad XTAN\quad XATAN\quad XACOS\quad XASIN
+\begin{quote}
+\keysIn{\mcmd{DEG}\quad 9 \mcmd{X{\rightarrow}XFN}\quad \mcmd{XSIN}\quad \mcmd{XCOS}\quad \mcmd{XTAN}\quad \mcmd{XATAN}\quad \mcmd{XACOS}\quad \mcmd{XASIN}}
 \end{quote}
 returns $9$ to 1027 digits (vs.\ only 28 digits with the
 standard 34-digit chain: the guard layer keeps every
@@ -687,8 +718,8 @@ modulo-2$\pi$ reduction at 2139-digit precision precisely so that
 1000-digit integer inputs return correctly-rounded 34-digit
 trigonometric outputs:
 
-\begin{quote}\ttfamily
-RAD\quad 6\,381\,956\,970\,095\,103\quad ENTER 2 ENTER\quad 797 y$^x$ $\times$\quad COS
+\begin{quote}
+\keysIn{\mcmd{RAD}\quad 6381956970095103 \pcmd{ENTER} 2 \pcmd{ENTER} 797 \pcmd{yˣ} \pcmd{\times}\quad \fcmd{COS}}
 \end{quote}
 returns $-4.687\,165\ldots\!\times\!10^{-19}$, the exact 34-digit
 rounding of $\cos(6.381\!\ldots\!\times\!10^{15}\cdot 2^{797})$.
@@ -716,14 +747,14 @@ A pre-built USER-key state file \texttt{xfnToC47user.s47} (and the
 R47 equivalent \texttt{xfnToR47user.s47}) is in the firmware
 distribution's \texttt{STATE/} directory. Loading it with
 \mmenuat{I/O}{F4} \cmd{LOADST} overlays a USER-mode keymap where
-\cmd{X$\to$XFN}, \cmd{XSIN}, \cmd{XCOS}, etc.\ sit on the
+\cmd{X{\rightarrow}XFN}, \cmd{XSIN}, \cmd{XCOS}, etc.\ sit on the
 labelled keys (XEQ, SIN, COS, \dots) for fluent extended-precision
 entry. Save your current USER assignments before loading.
 \end{tip}
 
 \section{Constants}
 
-The constants catalog (\gkey{+} or \menu{CNST}) is treated in
+The constants catalog (\gkey{+} or \gmenu{CNST}) is treated in
 \autoref{ch:tags-const-conv}, section \enquote{Constants}, alongside
 tagged values and unit conversions, since a constant arrives on
 the stack as a plain real and combines with tagged operands by the
@@ -733,22 +764,22 @@ same rules.
 
 \begin{description}
 \item[\cmd{SOLVE} / \cmd{SLVQ}] One-variable real root finder. Set the
-estimates \vr{$\downarrow$EST} and \vr{$\uparrow$EST}, point at a
+estimates \vr{{\downarrow}EST} and \vr{{\uparrow}EST}, point at a
 program containing one \cmd{MVAR} statement, and call \cmd{SOLVE}. The
-\flag{SOLVING} system flag is set during the search. Result codes
+\roflag[s]{SOLVING} system flag is \set\ during the search. Result codes
 0--5 distinguish \enquote{found}, \enquote{possible pole}, \enquote{local extremum},
 \enquote{out of domain}, \enquote{constant function}, \enquote{no root}
 (Table~\ref{tab:solver}).
 
-\item[\cmd{cpxSlv} / \cmd{cpxSlv$^x_y$}] Complex root finder, with
+\item[\cmd{cpxSlv} / \cmd{cpxSlv⧰}] Complex root finder, with
 result code 200 indicating that the conjugate root has been confirmed.
 
-\item[\cmd{realSlv} / \cmd{realSlv$^x_y$}] Real root finder for
+\item[\cmd{realSlv} / \cmd{realSlv⧰}] Real root finder for
 use inside programs.
 
 \item[\cmd{∫f\,d}] Numerical integrator using the limits
-\vr{$\downarrow$Lim} and \vr{$\uparrow$Lim} and the accuracy
-\vr{ACC}. \flag{INTING} is the system flag while integration is in
+\vr{{\downarrow}Lim} and \vr{{\uparrow}Lim} and the accuracy
+\vr{ACC}. \roflag[s]{INTING} is the system flag while integration is in
 progress.
 \end{description}
 
@@ -789,7 +820,7 @@ that drive the body to zero within the tolerance set by \cmd{SDIGS}.
 
 \subsection{Solver tolerance and convergence}
 
-\cmd{CONVG?} (in the \menu{TEST} menu) tests two stack values for
+\cmd{CONVG?} (in the \mmenu{TEST} menu) tests two stack values for
 convergence using the current \cmd{SDIGS} tolerance. The integer
 parameter combines comparison mode (relative vs.\ absolute) with the
 treatment of $\pm\infty$ and NaN (Table~\ref{tab:convg}).
@@ -816,7 +847,7 @@ treatment of $\pm\infty$ and NaN (Table~\ref{tab:convg}).
 \end{table}
 
 \begin{tip}
-The flag \flag{MONIT} (default \texttt{SET}) makes the solver and
+The flag \cbflag[s]{MONIT} (default \set) makes the solver and
 integrator update the display with each iteration; clear it for a
 faster, silent run.
 \end{tip}
@@ -828,16 +859,19 @@ For $z = 1$, $W(1) \approx 0.567$ (called Omega's constant).
 
 \begin{example}
 \noindent
-\texttt{1 W}\quad gives $0.5671\dots$ on the principal branch.
+\keysIn{1 \mcmd{W⒫}}\quad gives \screenRes{0.567\,143\,290\,409\,783\,873\,0}
+on the principal branch. \mcmd{W⒫} is \fkey{F2} on the second page of
+\gmenu{X.FN} (\key{\uparrow} once).
 
 \noindent
-Verify: \texttt{ENTER ENTER \(\mathrm{e}^x\) \(\times\)} should give 1.
+Verify: \keysIn{\pcmd{ENTER} \pcmd{ENTER} \fcmd{ⅇˣ} \pcmd{\times}} gives
+\screenRes{1.000\,000\,000\,000\,000\,000\,0}.
 \end{example}
 
 \section{Bessel functions}
 
-\cmd{J$_y$(x)} computes the Bessel function of the first kind for
-order $\nu$ in $Y$ and argument $x$ in $X$. \cmd{Y$_y$(x)} computes
+\cmd{J⒴(x)} computes the Bessel function of the first kind for
+order $\nu$ in $Y$ and argument $x$ in $X$. \cmd{Y⒴(x)} computes
 the second kind. Integer orders are exact in the sense that the
 calculator uses appropriate stable recurrences; non-integer orders
 fall back to series expansions and may be slower.

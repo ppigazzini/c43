@@ -5717,11 +5717,7 @@ void check_all_btn_widgets_for_consistency(void) {
         gtk_window_set_default_size(GTK_WINDOW(frmCalc), 1000, 540);
       }
       else {
-        #if NARROW_SCREEN == 0
-          gtk_window_set_default_size(GTK_WINDOW(frmCalc),  526, 980);
-        #else // NARROW_SCREEN != 0 --> 400x1280 raspberry screen
-          gtk_window_set_default_size(GTK_WINDOW(frmCalc),  400, 862);
-        #endif // NARROW_SCREEN == 0
+        gtk_window_set_default_size(GTK_WINDOW(frmCalc),  526, 980);
       }
 
       gtk_widget_set_name(frmCalc, "mainWindow");
@@ -5739,10 +5735,10 @@ void check_all_btn_widgets_for_consistency(void) {
       g_signal_connect(frmCalc, "configure-event", G_CALLBACK(onConfigureEvent), NULL);
 
 
-      #if (BIG_SCREEN_COEF > 1) || NARROW_SCREEN
+      #if (BIG_SCREEN_COEF > 1)
         gtk_window_set_decorated(GTK_WINDOW(frmCalc), FALSE);
         gtk_window_set_position(GTK_WINDOW(frmCalc), GTK_WIN_POS_CENTER);
-      #endif // BIG_SCREEN_COEF > 1 || NARROW_SCREEN
+      #endif // BIG_SCREEN_COEF > 1
 
       gtk_widget_add_events(GTK_WIDGET(frmCalc), GDK_CONFIGURE);
 
@@ -5769,17 +5765,8 @@ void check_all_btn_widgets_for_consistency(void) {
         strcpy(modelString,modelString2);
       }
 
-
-      // Backround image
-      #if NARROW_SCREEN == 0
-        backgroundImage = gtk_image_new_from_file(modelString);
-        gtk_fixed_put(GTK_FIXED(grid), backgroundImage, 0, 0);
-      #else // NARROW_SCREEN != 0 --> 400x1280 raspberry screen
-        backgroundImage = gtk_image_new_from_file("res/dm42l_L1_narrow_screen.png");
-        gtk_fixed_put(GTK_FIXED(grid), backgroundImage, 0, 240);
-      #endif // NARROW_SCREEN == 0
-
-
+      backgroundImage = gtk_image_new_from_file(modelString);
+      gtk_fixed_put(GTK_FIXED(grid), backgroundImage, 0, 0);
 
 
       // Frame around the f key
@@ -5842,11 +5829,7 @@ void check_all_btn_widgets_for_consistency(void) {
       screen = gtk_drawing_area_new();
       gtk_widget_set_size_request(screen, SCREEN_WIDTH, SCREEN_HEIGHT);
       gtk_widget_set_tooltip_text(GTK_WIDGET(screen), "Copy to file/clipboard:\n CTRL+a: All Registers WVU…X R99…R00\n CTRL+c/x: X Register\n CTRL+d: Lettered Registers WVU…X\n CTRL+h: Screen image\n CTRL+m: Menu image\n CTRL+n: Menu image to disk\n CTRL+k: X register image to clipboard\n CTRL+j: X register image to disk\n CTRL+p: Print-out window\n CTRL+s: SNAP\n");  //JM
-      #if NARROW_SCREEN == 0
-        gtk_fixed_put(GTK_FIXED(grid), screen, 63, 72);
-      #else // NARROW_SCREEN != 0 --> 400x1280 raspberry screen
-        gtk_fixed_put(GTK_FIXED(grid), screen, 0, 0);
-      #endif // NARROW_SCREEN == 0
+      gtk_fixed_put(GTK_FIXED(grid), screen, 63, 72);
       screenStride = cairo_format_stride_for_width(CAIRO_FORMAT_RGB24, SCREEN_WIDTH)/4;
       numBytes = screenStride * SCREEN_HEIGHT * 4;
       screenData = malloc(numBytes);

@@ -6,3 +6,6 @@
 *_Diff*.pdf
 # The additions-only redline of `make AN0007 redline', the same kind of review file.
 *_Redline*.pdf
+# The page list latexdiff-build.py writes beside either, for `changed'.
+*_Diff*.pages
+*_Redline*.pages

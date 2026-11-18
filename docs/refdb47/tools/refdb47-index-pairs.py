@@ -48,7 +48,7 @@ _MACRO_RE = re.compile(r"\\(cmd|cmdmenu|mcmd|fcmd|gcmd|pcmd)(i|s)?\{")
 # The drawing variants in c47glyphs.sty hand their name to \mcmd or
 # \mcmdi as the index key; \scmd appends \tamsub to it. Their optional
 # argument is a value or a state, never part of the key.
-_VARIANT_RE = re.compile(r"\\(rbcmd|srbcmd|scmd|ccmd)(?:\[[^]\n]*\])?\{")
+_VARIANT_RE = re.compile(r"\\(rbcmd|srbcmd|scmd|ccmd)(i|s)?(?:\[[^]\n]*\])?\{")
 
 
 def _braced(text: str, i: int) -> tuple[str, int] | None:
@@ -69,6 +69,8 @@ def _braced(text: str, i: int) -> tuple[str, int] | None:
         j += 1
     return None
 
+undefinedrb = "\\rb[?]"
+tamsub = "\\tamsub"
 
 def index_keys(tex: Path) -> list[tuple[str, str, str]]:
     """(index key, name, printed) of every naming macro in one file,
@@ -98,10 +100,56 @@ def index_keys(tex: Path) -> list[tuple[str, str, str]]:
         keys.append((first[0], first[0], first[0]))
     for m in _VARIANT_RE.finditer(text):
         first = _braced(text, m.end() - 1)
-        if first:
-            key = first[0] + ("\\tamsub" if m.group(1) == "scmd" else "")
+        if not first:
+            continue
+        if m.group(1) == "rbcmd":
+            if m.group(2) == "s":
+                j = first[1]
+                second = _braced(text, j) if j < len(text) and text[j] == "{" else None
+                if second:
+                    secondkey = second[0] + undefinedrb
+                    keys.append((f"{first[0]}@{secondkey}", secondkey, secondkey))
+                continue
+            if m.group(2) == "i":
+                j = first[1]
+                second = _braced(text, j) if j < len(text) and text[j] == "{" else None
+                firstkey = first[0] + undefinedrb
+                if second:
+                    secondkey = second[0] + undefinedrb
+                keys.append((f"{first[0]}@{firstkey}", firstkey, secondkey if second else firstkey))
+                continue
+        key = first[0]
+        if m.group(1) == "ccmd":
             keys.append((key, key, key))
+            continue
+        if m.group(1) == "scmd":
+            key = key + tamsub
+        else:
+            key = key + undefinedrb
+        keys.append((f"{first[0]}@{key}", key, key))
     return keys
+
+
+# \\mfam{PER.}, a softkey label meaning the whole family that shares it.
+_FAM_RE = re.compile(r"\\mfam\{")
+
+
+def fam_keys(tex: Path) -> list[str]:
+    """The argument of every \\mfam in one file, comments skipped."""
+    lines = tex.read_text(encoding="utf-8").splitlines()
+    text = "\n".join(ln[:_check.comment_from(ln)] for ln in lines)
+    return [b[0] for m in _FAM_RE.finditer(text) if (b := _braced(text, m.end() - 1))]
+
+
+# \\mfamown{RPER.}: this family member keeps its own entry.
+_OWN_RE = re.compile(r"\\mfamown\{")
+
+
+def own_keys(tex: Path) -> list[str]:
+    """The argument of every \\mfamown in one file, comments skipped."""
+    lines = tex.read_text(encoding="utf-8").splitlines()
+    text = "\n".join(ln[:_check.comment_from(ln)] for ln in lines)
+    return [b[0] for m in _OWN_RE.finditer(text) if (b := _braced(text, m.end() - 1))]
 
 
 # The menu macros, which index "<name> (menu)" through \\cnameindexmenuname
@@ -138,9 +186,11 @@ def menu_keys(tex: Path) -> list[tuple[str, str, str]]:
 
 def _tex(name: str) -> str:
     """A firmware name as index text: the characters LaTeX reserves escaped."""
+    prefix = _remove_suffixes(name)
+    suffix = name.removeprefix(prefix)
     for ch in "\\#$%&_{}":
-        name = name.replace(ch, "\\" + ch)
-    return name
+        prefix = prefix.replace(ch, "\\" + ch)
+    return prefix + suffix
 
 
 # Superscript and subscript characters, ⁻¹ in A⁻¹. The typewriter face of
@@ -176,6 +226,8 @@ def load_ranks(fonts_tsv: Path) -> None:
                 if len(ch) == 1:
                     _RANKS.setdefault(ch, (int(r["sort_rank1"]), r["sort_as"]))
 
+def _remove_suffixes(key: str) -> str:
+    return key.removesuffix(undefinedrb).removesuffix(tamsub)
 
 def _sort_key(name: str) -> str:
     """A sort key that files a name the way the calculator's catalog does.
@@ -188,7 +240,7 @@ def _sort_key(name: str) -> str:
     letter and keeps the catalog order among them. A glyph the table has
     no rank for falls back to its compatibility form (NFKC)."""
     out = []
-    for ch in name:
+    for ch in _remove_suffixes(name):
         if ch.isascii():
             out.append(ch)
             continue
@@ -215,9 +267,20 @@ def _sort(name: str) -> str:
 # works there and stops the run anywhere else, the index included. Read
 # from the style, so the list follows it.
 _STYLE = Path(__file__).resolve().parents[2] / "styles" / "c47glyphs.sty"
+_UNICODE_CHARS = dict(zip(
+    re.findall(r"\\unicodechar\{(\\[A-Za-z]+)\}\{.\}", _STYLE.read_text(encoding="utf-8")),
+    re.findall(r"\\unicodechar\{\\[A-Za-z]+\}\{(.)\}", _STYLE.read_text(encoding="utf-8"))
+)) if _STYLE.exists() else dict()
 _ENV_ONLY = set(re.findall(r"\\unicodechar\{\\([A-Za-z]+)\}",
                            _STYLE.read_text(encoding="utf-8"))) if _STYLE.exists() else set()
 
+def _replace_unicodechars(spelling: str) -> str:
+    """Replaces occurences of the unicodechar strings outside math with their value"""
+    parts = spelling.split("$") # odd parts are between $
+    for i in range(0, len(parts), 2):
+        for unicodechar, value in _UNICODE_CHARS.items():
+            parts[i] = parts[i].replace(f"{{{unicodechar}}}", value).replace(unicodechar, value)
+    return "$".join(parts)
 
 def _fits_index(spelling: str) -> bool:
     """False when the spelling uses one of _ENV_ONLY outside $...$."""
@@ -276,22 +339,24 @@ def main(argv: list[str] | None = None) -> int:
 
     def command(key: str) -> tuple[str, bool] | None:
         """(the command a key names, whether it carries an argument)."""
+        prefix = _remove_suffixes(key)
+        suffix = key.removeprefix(prefix)
         # makeindex quoting, x"! for x!, is not part of the name.
-        canon, ok = _check.canonicalise(re.sub(r'"(.)', r"\1", key))
+        canon, ok = _check.canonicalise(re.sub(r'"(.)', r"\1", prefix))
         if not ok:
             return None
         for v in _check._lookup_variants(canon):
             if v in known:
-                return v, False
+                return v + suffix, False
         for v in _check._lookup_variants(canon):
             if v in known_thin:
-                return known_thin[v], False
+                return known_thin[v] + suffix, False
         base = _check.strip_arg_suffix(canon, known)
         if base:
-            return base, True
+            return base + suffix, True
         # A name the checker accepts by rule rather than from the table,
         # such as the conversion HMS→HR, files under its own spelling.
-        return canon, False
+        return canon + suffix, False
 
     # Per command (a softkey label of a pair counts as its catalog name):
     # each source spelling, how often, and what it names.
@@ -301,7 +366,7 @@ def main(argv: list[str] | None = None) -> int:
     printed_labels: dict[str, set[str]] = collections.defaultdict(set)  # entry -> labels printed
     for tex in args.tex:
         for key, name, printed in index_keys(Path(tex)):
-            got = names.get(key) or command(name)
+            got = names.get(key) or command(name.removesuffix(undefinedrb).removesuffix(tamsub))
             if got is None:
                 continue
             names[key] = got
@@ -327,11 +392,41 @@ def main(argv: list[str] | None = None) -> int:
               for label, owners in label_owners.items()
               if len(owners) > 1 and label not in catalog and label not in spellings}
     shared = {label: targets for label, targets in shared.items() if targets}
-    force = {t for targets in shared.values() for t in targets}
+
+    # A label written \\mfam{PER.} stands for its whole family. The family
+    # has one index line, the label with its members after it, and every page
+    # goes there: an \\mfam and a member the text names alike. A member is
+    # listed only as a "see" line, unless \\mfamown{RPER.} gives it an
+    # entry with its own pages. The members come from refdb47, all of them.
+    families: dict[str, set[str]] = collections.defaultdict(set)
+    for tex in args.tex:
+        for key in fam_keys(Path(tex)):
+            got = command(key)
+            if got and len(label_owners.get(got[0], ())) > 1 and got[0] not in catalog:
+                families[got[0]].add(key)
+    family_of = {m: label for label in families for m in label_owners[label]}
+    own: set[str] = set()
+    for tex in args.tex:
+        for key in own_keys(Path(tex)):
+            got = command(key)
+            if got and got[0] in family_of:
+                own.add(got[0])
+            else:
+                print(f"WARN  \\mfamown{{{key}}}: not a member of a family written \\mfam")
+    for label in families:
+        shared.pop(label, None)
+    force = {t for targets in shared.values() for t in targets} | set(family_of)
 
     lines, counts = [], collections.Counter()
     for entry in sorted(spellings):
         keys = spellings[entry]
+        # A family member without its own entry files its pages on the
+        # family's line.
+        if entry in family_of and entry not in own:
+            label = family_of[entry]
+            for key in sorted(keys):
+                lines.append(f"\\cnameindexpair{{{key}}}{{{_sort_key(label)}}}{{{_id(label)}}}")
+            continue
         soft = soft_of.get(entry)
         # Paired when the text names the softkey label: bare (\\cmd{ASN}) or as
         # the printed part of an i form (\\mcmdi{S.UK}{UK}).
@@ -351,19 +446,23 @@ def main(argv: list[str] | None = None) -> int:
             continue
         # The entry text: the spelling the manual uses most often for the
         # bare name, the softkey label of a pair after it in parentheses.
-        # A spelling that only works inside the Tutorial's environment
-        # cannot name the entry: the index is set outside it.
+        # A macro that only works inside the Tutorial's environment,
+        # R\uparrow, is replaced by the character it stands for: the index
+        # is set outside it.
         bare = sorted(((c, k) for k, c in keys.items()
-                       if names[k] == (entry, False) and _fits_index(shown[k])), reverse=True)
-        text = shown[bare[0][1]] if bare else _tex_text(entry)
+                       if names[k] == (entry, False)), reverse=True)
+        text = _replace_unicodechars(shown[bare[0][1]] if bare else _tex_text(entry))
         if paired:
             soft_bare = sorted(((c, k) for k, c in keys.items()
-                                if names[k] == (soft, False) and _fits_index(shown[k])), reverse=True)
-            soft_text = shown[soft_bare[0][1]] if soft_bare else _tex_text(soft)
+                                if names[k] == (soft, False)), reverse=True)
+            soft_text = _replace_unicodechars(shown[soft_bare[0][1]] if soft_bare else _tex_text(soft))
             text = f"{text} ({soft_text})"
             counts["pairs"] += 1
         else:
             counts["other"] += 1
+        # A member with its own entry names its family's label after it, as
+        # a link to the family's line: "RPER. (PER.)".
+        family = family_of.get(entry) if not paired else None
         # The sort key: the one the author gave with an s form,
         # \\cmds{i\\,C}{i\\,\\CC}, else the name with its letters (_sort_key).
         # Either way as plain text, never TeX code: a macro in a sort key
@@ -379,11 +478,33 @@ def main(argv: list[str] | None = None) -> int:
             sort = _sort_key(entry)
         ident = _id(entry)
         lines.append(f"% {entry}")
-        lines.append(f"\\cnameindexentry{{{ident}}}{{{text}}}")
+        if family:
+            label_text = _replace_unicodechars(_tex_text(family))
+            lines.append(f"\\cnameindexownentry{{{ident}}}{{{text}}}{{{_id(family)}}}{{{label_text}}}")
+        else:
+            lines.append(f"\\cnameindexentry{{{ident}}}{{{text}}}")
         for key in sorted(keys):
             lines.append(f"\\cnameindexpair{{{key}}}{{{sort}}}{{{ident}}}")
         if paired:
             lines.append(f"\\cnameindexsee{{{_sort_key(soft)}}}{{{soft_text}}}{{{ident}}}")
+
+    for label in sorted(families):
+        members = sorted(label_owners[label])
+        ident = _id(label)
+        lines.append(f"% {label} = {', '.join(members)}")
+        lines.append(f"\\cnameindexentry{{{ident}}}{{{_tex_text(label)} "
+                     f"({', '.join(_tex_text(m) for m in members)})}}")
+        lines.append(f"\\cnameindexfamname{{{ident}}}{{{_tex_text(label)}}}")
+        for key in sorted(families[label]):
+            lines.append(f"\\cnameindexpair{{{key}}}{{{_sort_key(label)}}}{{{ident}}}")
+        for m in members:
+            if m in own and m in spellings:
+                continue
+            if m in own:
+                print(f"WARN  \\mfamown{{{m}}}: the text never names it, so it keeps a see line")
+            lines.append(f"\\cnameindexseefam{{{_sort_key(m)}}}{{{_tex_text(m)}}}{{{ident}}}")
+            counts["members"] += 1
+        counts["families"] += 1
 
     for label in sorted(shared):
         ids = ",".join(_id(t) for t in shared[label])
@@ -413,6 +534,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"WROTE  {args.out}: {counts['pairs'] + counts['other']} entries, "
           f"{counts['pairs']} of them name pairs, "
           f"{counts['shared']} shared labels with a see line, "
+          f"{counts['families']} families ({counts['members']} members as see lines), "
           f"{counts['menus']} menu sort keys")
     return 0
 

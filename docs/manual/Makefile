@@ -416,10 +416,23 @@ redline:
 	@../tools/manual-redline.sh --old '$(REVIEW_OLD)' \
 	  $(if $(MERGE),--merge '$(MERGE)') $(if $(NEW),--new '$(NEW)') \
 	  $(if $(LTX),--doc '$(LTX)') \
-	  $(if $(KEEP),--keep) --variant '$(REVIEW_VARIANT)' --font '$(FONT)' \
+	  $(if $(NOTES),--notes) $(if $(KEEP),--keep) --variant '$(REVIEW_VARIANT)' --font '$(FONT)' \
 	  $(if $(filter-out file,$(origin PAPER)),--paper '$(PAPER)') \
 	  $(if $(filter-out file,$(origin MARGIN)),--margin '$(MARGIN)') \
 	  $(if $(filter-out file,$(origin SCALE)),--scale '$(SCALE)')
+
+# The redline cut to its changed pages: the front page plus every page latexdiff marked, the rest
+# dropped. Named beside redline on the same command line, `make stdcrop redline changed', it reads the
+# redline just built and writes C47_R47_calc_Redline<suffix>_ChangedPages.pdf. A page is kept by
+# the count of bright-red markup pixels on it, the dark-red C47-difference and Caution boxes excluded by
+# colour, so eye-check the result: lower CHANGEDMIN to keep a thin change, raise it to drop stray red. The
+# same tool serves docs/appnotes.
+CHANGEDMIN ?= 5
+.PHONY: changed
+
+changed:
+	@test -f $(DOC)_Redline$(REVIEW_TAIL).pdf || { echo "changed: no redline PDF; name it on the same line, as make stdcrop redline changed"; exit 1; }
+	@python3 ../tools/redline-select-changed-pages.py $(DOC)_Redline$(REVIEW_TAIL).pdf $(DOC)_Redline$(SUFFIX)_ChangedPages.pdf --pages $(DOC)_Redline$(REVIEW_TAIL).pages --min $(CHANGEDMIN)
 
 # Cross-check tex/firmware.tex (the hand-set \fwVersion / \fwCommit /
 # \fwDate stamped on page 2) against what RefDB47 actually ingested.
@@ -586,6 +599,7 @@ help:
 	@echo '  check-index             report index entries makeindex drops or cuts (build first)'
 	@echo '  diff                  the manual with a revision'\''s changes marked on the page'
 	@echo '                          (make diff MERGE=<branch> for the merge-request view)'
+	@echo '  redline changed       the redline cut to its changed pages (make stdcrop redline changed)'
 	@echo '  refdb47-check-stamp     verify tex/firmware.tex still names the ingested firmware'
 	@echo '  refdb47-regen-programs  rewrite tex/programs/*/program.tex via rejig -t latex'
 	@echo '  refdb47-check-listings  report stale program.tex listings (no writes)'

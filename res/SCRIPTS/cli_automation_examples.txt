@@ -41,10 +41,10 @@ Stat graph (SCATR / HISTOX / HISTOY): Σ+ the data, then plot. Either snap mode 
 
 Plot test suite examples:
   ./t47 --exec 'readp ./docs/appnotes/sources/AN0022/func.p47; xeq PLTROOT'
-  ./t47 -e 'readp ./res/PROGRAMS/FFX.p47; pgmplt FFX; nim 1e-50; nim 2e-50; xeq "PLT f" "xx"; snap'
-  (the axis operand must be a fresh variable name, here "xx": give PLTf the function's MVAR name and nothing plots, so the snap grabs the stack instead. Wrapping
-   PLTf and SNAP in a program, the way PLTROOT does, works too.)
-  ./c47 --reset --headless --snapskiprefresh -e 'readp ./res/PROGRAMS/FFX.p47; pgmplt FFX; nim 1e-50; nim 2e-50; xeq "PLT f" "xx"; snap'
+  ./t47 -e 'readp ./res/PROGRAMS/FFX.p47; pgmplt FFX; nim 1e-50; nim 2e-50; xeq "PLT f" "x"; snap'
+  (the axis operand is the function's MVAR name, here "x", and the plot runs from Y to X. Since fe7d60abe a fresh name such as "xx" leaves the MVAR at 0 and
+   plots a flat line. Wrapping PLTf and SNAP in a program, the way PLTROOT does, works too.)
+  ./c47 --reset --headless --snapskiprefresh -e 'readp ./res/PROGRAMS/FFX.p47; pgmplt FFX; nim 1e-50; nim 2e-50; xeq "PLT f" "x"; snap'
 
 Programmed EQN solve and draw (cpxSlv and Draw as program steps; single-variable formulas only, the solve variable is picked up).
 Encode the listing with  ./rejig listing.txt -o eqndemo.p47 . rejig takes a whole program on one line, so a short one needs no indented block:
@@ -144,6 +144,16 @@ Register / named variable / flag write and read (complex values in braces; strin
   ./t47 --reset -e 'reg X 0123456789; puts "X=[reg X]"'                                  (123456789, a long integer)
   ./t47 --reset -e 'reg X ABCDEFGHIJ; puts "X=[reg X]"'                                  (ABCDEFGHIJ, a string)
 
+The as-displayed rounded number of a real X (disprealx), where reg X returns the stored value:
+  reg X returns register X as stored, all 34 digits, so a format set with DSP, FIX, SCI or ENG is not visible in it. disprealx returns the X line as the screen shows it
+  under the format in force. snapx captures that same line as a picture; disprealx returns it as text. It takes no argument and uses register X only. A non-real X, a long
+  integer or a complex among them, returns nothing.
+  ./t47 --reset -e 'fix 2; nim 1; nim 3; ÷; puts "disp=[disprealx] reg=[reg X]"'         (disp=0.33, reg=0.3333333333333333333333333333333333)
+  ./t47 --reset -e 'sci 4; nim 1; nim 3; ÷; puts "disp=[disprealx]"'                     (disp=3.3333e-1, the same value under SCI 4)
+  A pending temporary screen, the --reset splash among them, is kept off the X line for the reading, so disprealx called first after a reset returns 0. and not the splash.
+  Use the .d function to convert any convertable number to real, prior to using disprealx.
+  Use disprealx to assert what the user sees for a real X after a format change, and reg X to assert the stored value to 34 digits.
+
 Complex values (braces do NOT make one: reg X {1 + ix2} and var xx {1 + ix2} both store the TEXT; no command builds a complex matrix):
   ./t47 --reset -e 'nim 0; nim 1; cc'                                                    (0 + ix1, CC takes Y as the real part and X as the imaginary)
   ./t47 --reset -e 'nim 1; chs; xeq √Ϳ'                                                  (0 + ix1, the root of minus one; COMPLEX is NOT the imaginary unit)
@@ -154,9 +164,9 @@ Complex values (braces do NOT make one: reg X {1 + ix2} and var xx {1 + ix2} bot
 Distribution functions take their parameters from the stat registers, not from the stack:
   Only the value goes in X. The Weibull pdf reads the shape from Q and the scale from S, so a scripted call writes those two with reg and keys in the value alone.
   The normal pdf reads the mean from M and the standard deviation from S. Which registers a distribution uses differs from one distribution to the next.
-  ./t47 --reset --exec 'reg S 1.5; reg Q 2.5; nim 2; weibl⒫; puts "f=[reg X]"'      (0.3294099600746249339120285341074746)
-  ./t47 --reset --exec 'reg S 1; reg Q 0.5; nim 1e-30; weibl⒫; puts "f=[reg X]"'    (499999999999999.5000000000000002500)
-  ./t47 --reset --exec 'reg M 10; reg S 2; nim 12; norml⒫; puts "f=[reg X]"'        (0.1209853622595716748989150964677803)
+  ./t47 --reset --exec 'reg S 1.5; reg Q 2.5; nim 2; weibl⒫; puts "f=[reg X]"'          (0.3294099600746249339120285341074746)
+  ./t47 --reset --exec 'reg S 1; reg Q 0.5; nim 1e-30; weibl⒫; puts "f=[reg X]"'        (499999999999999.5000000000000002500)
+  ./t47 --reset --exec 'reg M 10; reg S 2; nim 12; norml⒫; puts "f=[reg X]"'            (0.1209853622595716748989150964677803)
   The p in Weibl⒫ is a parenthesised letter that no keyboard types, so copy the name out of --dslcommands, typed with a subscript p the run stops
   at invalid command name. reg X returns all 34 digits of the result, which is what a comparison against an independently computed value needs.
 
@@ -450,3 +460,7 @@ Driving the TVM solver by key (menu TVM, store then solve):
   the solver. Press a variable's key with nothing entered to solve for it. A solve with no answer stops on an error and the X it leaves is not a result.
     ./t47 --reset --exec 'menu TVM; nim 10; press F2; nim 1000; chs; press F3; nim 200; press F4; nim 0; press F5; nim 1; press @f; press F4; nim 1; press @f; press F5; press F1; puts "n=[reg X]"'
     (7.272540897341719083319903674960022, ln2/ln1.1, for I/a 10, PV -1000, PMT 200, FV 0, pp/a cp/a 1; store the five knowns, then press the sixth to solve it)
+  The same by name, no menu and no key. Each TVM variable is a command: n, i/a, pv, pmt, fv, pp/a, cp/a and i%. It stores after a number is entered and solves
+  otherwise, as the key does and as the variable's own step does in a program (ENDP PMT in res/PROGRAMS/tvm/P1.p47u).
+    ./t47 --reset --exec 'nim 360; n; nim 15; i/a; nim 100000; pv; nim 0; fv; pmt; puts "PMT=[reg X]"'
+    (-1264.444021565043387690640169724623, the softkey route gives the same 34 digits)

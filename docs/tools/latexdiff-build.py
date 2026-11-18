@@ -95,17 +95,12 @@ from pathlib import Path
 # markup, one cell spans the row, and a tabularx collapses while a
 # longtable pairs a code with the next row's message. whole_where_rows_move()
 # finds those tables and wraps them in DIFnomarkup on both sides, so they
-# come through whole, as every table did before. The manual's redline keeps
-# all its tables whole: there a cell whose maths changed drops a line below
-# its row.
+# come through whole, as every table did before. The redline does the
+# same: a cell that opens with an insertion starts its line before the red
+# (appnote-redline-preamble.tex), so its row stays on one line.
 TABLE_ENVS = ("tabularx", "tabular", "longtable")
 PICTURE_ENV = (
     r"(?:picture|tikzpicture|circuitikz|DIFnomarkup|rpncode|example|ntable|ftable)"
-    r"[\w\d*@]*"
-)
-PICTURE_ENV_TABLES = (
-    r"(?:picture|tikzpicture|circuitikz|DIFnomarkup|tabularx|tabular|longtable|rpncode|example"
-    r"|ntable|ftable)"
     r"[\w\d*@]*"
 )
 
@@ -508,6 +503,10 @@ NOTES = r"""%DIF One note per changed paragraph, holding the source diff of that
 %DIF A float variant sits in a caption, a moving argument, and a note
 %DIF written from there stops the run. Those keep the colour and take no
 %DIF note.
+%DIF A table taken whole has no markup to collect from: the tool writes
+%DIF its source diff into \DIFtablenote in the header row.
+\renewcommand{\DIFtablenote}[1]{%
+  \pdfcomment[icon=Note,color=yellow,open=false,author={latexdiff}]{#1}}
 \renewcommand{\DIFaddFL}[1]{\DIF@origadd{#1}}
 \renewcommand{\DIFdelFL}[1]{\DIF@origdel{#1}}
 \makeatother
@@ -518,6 +517,8 @@ PREAMBLE = r"""%DIF A table whose rows come or go between the revisions is wrapp
 %DIF and only where the document has none of its own. \providecommand
 %DIF cannot do it: LaTeX refuses a command whose name begins with \end.
 \ifdefined\DIFnomarkup\else\newenvironment{DIFnomarkup}{}{}\fi
+%DIF The note a table taken whole carries; empty unless NOTES=1.
+\providecommand{\DIFtablenote}[1]{}
 %DIF the diff holds both revisions, so it holds the old index keys too,
 %DIF and an old key that makeindex cuts in half stops the run. A diff
 %DIF needs no index.
@@ -541,6 +542,83 @@ PREAMBLE = r"""%DIF A table whose rows come or go between the revisions is wrapp
   \def\DIFaddbegin{}\def\DIFaddend{}\def\DIFdelbegin{}\def\DIFdelend{}%
 }
 """
+
+
+# The pages that carry a change, written while the document is set, so a
+# later step can keep those pages and drop the rest without looking at the
+# ink. Every visible mark records the page it lands on: \DIFadd in both
+# modes, \DIFdel only in the diff, where a deletion shows. The count is the
+# document's own, stepped at each shipout, so a roman front matter or a
+# restarted page number does not confuse it; LaTeX's abspage is still 0
+# when a \write on the page runs. The \write is deferred to the shipout,
+# which is where the page is known. Around marked text it is skipped in
+# vertical mode, where a whatsit between paragraphs could move a page
+# break, and taken before and after the text, so a change that starts a
+# paragraph is still caught at its end. \DIFaddend is recorded in any
+# mode: it is the only trace of a command latexdiff cannot mark inside, a
+# figure whose width alone changed, and it sits between paragraphs as
+# often as not, the way a \label does. \DIFaddbegin is not: before a
+# figure that starts a new page it lands on the page before, and AN0023
+# kept two pages too many with it. Wrapped at
+# \begin{document}, after the notes and the red preamble have defined the
+# commands it wraps.
+#
+# A change that starts a paragraph is recorded at the paragraph's first
+# line as well: the mark skipped in vertical mode is taken by the
+# para/begin hook, inside the paragraph, so a new paragraph that starts at
+# the foot of a page and runs on keeps both pages. AN0035 lost page 52
+# without it. The mark after the text clears a request no paragraph took.
+#
+# The \DIFaddend mark expands to nothing between the rows of a table.
+# A \write there starts a cell, and the \caption, \cmidrule or \midrule
+# that follows stops the run on "Misplaced \noalign"; AN0035 has four such
+# places. Between two rows TeX is in vertical mode inside the alignment's
+# own group, type 6, and both tests are expandable, so the mark is not
+# \protected and its saved copy has a name of letters only: in a moving
+# argument it expands to the command it wraps.
+PAGES = r"""%DIF The pages that carry a change, one number per line in
+%DIF \jobname.difpages: see PAGES in latexdiff-build.py.
+\makeatletter
+\newwrite\DIF@pagefile
+\newcount\DIF@abspage
+\newif\ifDIF@pagepending
+\AddToHook{shipout/before}{\global\advance\DIF@abspage\@ne}
+\AddToHook{para/begin}{%
+  \ifDIF@pagepending
+    \global\DIF@pagependingfalse\write\DIF@pagefile{\the\DIF@abspage}%
+  \fi}
+\newcommand{\DIF@page}{%
+  \ifx\protect\@typeset@protect\ifvmode\global\DIF@pagependingtrue\else
+    \write\DIF@pagefile{\the\DIF@abspage}%
+  \fi\fi}
+\newcommand{\DIF@pageafter}{%
+  \ifx\protect\@typeset@protect\ifvmode\global\DIF@pagependingfalse\else
+    \write\DIF@pagefile{\the\DIF@abspage}%
+  \fi\fi}
+\newcommand{\DIF@pagemark}{%
+  \ifx\protect\@typeset@protect
+    \ifnum\currentgrouptype=6 \ifvmode\else
+      \write\DIF@pagefile{\the\DIF@abspage}%
+    \fi\else
+      \write\DIF@pagefile{\the\DIF@abspage}%
+    \fi
+  \fi}
+\newcommand{\DIF@pagewrapmark}[1]{%
+  \expandafter\let\csname DIF@pg@\expandafter\@gobble\string#1\endcsname#1%
+  \edef#1{\noexpand\DIF@pagemark
+    \expandafter\noexpand\csname DIF@pg@\expandafter\@gobble\string#1\endcsname}}
+\newcommand{\DIF@pagewrap}[1]{%
+  \expandafter\let\csname DIF@pg@\string#1\endcsname#1%
+  \protected\edef#1##1{\noexpand\DIF@page
+    \expandafter\noexpand\csname DIF@pg@\string#1\endcsname{##1}\noexpand\DIF@pageafter}}
+\AtBeginDocument{%
+  \immediate\openout\DIF@pagefile=\jobname.difpages\relax
+  WRAP}
+\makeatother
+"""
+PAGES_ADD = (r"\DIF@pagewrap\DIFadd\DIF@pagewrap\DIFaddFL"
+             r"\DIF@pagewrapmark\DIFaddend\DIF@pagewrapmark\DIFaddendFL")
+PAGES_DEL = r"\DIF@pagewrap\DIFdel\DIF@pagewrap\DIFdelFL"
 
 
 # The document a bare run compares. Any other is named with --doc.
@@ -581,6 +659,17 @@ NOTE_FIXUPS = (
     # of \@@@cmidrule has an extra }". It draws a line and takes no mark.
     (r"\\cmidrule\\DIFadd\{(\([a-z]*\))\}\{\\DIFadd\{([0-9]+-[0-9]+)\}\}",
      r"\\cmidrule\1{\2}"),
+    # A \cmidrule whose columns changed comes back with both ranges marked
+    # inside its argument, and stops the build the same way: AN0035,
+    # {4-7} becoming {4-5}. The new range is kept, unmarked.
+    (r"\\cmidrule(\([a-z]*\))?\{\\DIFdelbegin \\DIFdel\{[0-9]+-[0-9]+\}"
+     r"\\DIFdelend \\DIFaddbegin \\DIFadd\{([0-9]+-[0-9]+)\}\\DIFaddend \}",
+     r"\\cmidrule\1{\2}"),
+    # An argument that starts a continuation line comes back marked on its
+    # own. In AN0035 it is the second capture name of a \shotpair, a file
+    # name, and the build stops on a file that is not there. It takes no
+    # mark; the caption after it shows one.
+    (r"(?m)^(\s*)\{\\DIFadd\{([\w./-]+)\}\}(?=\{)", r"\1{\2}"),
     # A table header is set in capitals, and \MakeUppercase turns the
     # \color{red} of an insertion into \color{RED}, which is not a colour.
     # The header is left unmarked; its rows show the mark.
@@ -782,7 +871,59 @@ def _rows_move(old_body: str, new_body: str) -> bool:
             return True
         if any(a[i][1] != b[j][1] for i, j in zip(range(i1, i2), range(j1, j2))):
             return True
+        # Rows edited throughout hide a move: the block pairs row for row,
+        # but a row's first cell, its key, turns up at another place in
+        # it. Marked row by row, a moved last row leaves its deletion
+        # before \bottomrule, and the table breaks (c43 !2070, 3.6).
+        firsts_a = [_first(a[i][0]) for i in range(i1, i2)]
+        firsts_b = [_first(b[j][0]) for j in range(j1, j2)]
+        if any(x != y and x in firsts_b for x, y in zip(firsts_a, firsts_b)):
+            return True
     return False
+
+
+def _first(row: str) -> str:
+    """A row's first cell, up to the first & at brace depth 0."""
+    depth = 0
+    for i, c in enumerate(row):
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+        elif c == "&" and depth == 0 and (i == 0 or row[i - 1] != "\\"):
+            return row[:i].strip()
+    return row.strip()
+
+
+_TABLE_END_RE = re.compile(
+    r"\\DIFdelbegin(?:(?!\\DIFdelbegin).)*?\\DIFdelend\s*"
+    r"(?=\\bottomrule|\\hline\s*\\end\{|\\end\{(?:tabularx|tabular|longtable)\})",
+    re.S)
+
+
+def drop_trailing_row_deletions(body: str) -> tuple[str, list[str]]:
+    r"""Remove a deleted row that latexdiff leaves between a table's last
+    \\ and its \bottomrule or \end, and return the text and how many.
+
+    latexdiff comments out the & and \\ of a deleted row and keeps its
+    text in \DIFdel. In the middle of a table that text joins the next
+    row's first cell and the table compiles. After the last row it opens
+    a cell of its own, \bottomrule lands inside it (Misplaced \noalign),
+    and the build stops: a row moved up from the end of a table does
+    exactly this. Such a table is normally taken whole (see
+    whole_where_rows_move); this is the net for one the check misses. A
+    deletion there cannot be drawn, so it goes, with a warning."""
+    out, last, dropped = [], 0, []
+    for m in _TABLE_END_RE.finditer(body):
+        before = body[last:m.start()].rstrip()
+        if not before.endswith("\\\\"):
+            continue
+        out.append(body[last:m.start()])
+        text = re.sub(r"%DIFDELCMD[^\n]*|\\DIF(?:del|add)(?:begin|end)?\b", " ", m.group(0))
+        dropped.append(" ".join(text.split())[:60])
+        last = m.end()
+    out.append(body[last:])
+    return "".join(out), dropped
 
 
 def _head(text: str, start: int) -> str:
@@ -810,11 +951,66 @@ def _head(text: str, start: int) -> str:
             return " ".join(text[start:].split())
 
 
-def _wrap(text: str, tables: list[tuple[int, int, str]]) -> str:
-    for start, end, _ in sorted(tables, reverse=True):
-        text = (text[:start] + "\\begin{DIFnomarkup}" + text[start:end]
+def _wrap(text: str, tables: list[tuple[int, int, str]],
+          notes: list[str] | None = None) -> str:
+    """Wrap each table in DIFnomarkup; with notes, put a \\DIFtablenote
+    into the table's first row, so the source diff travels with it."""
+    pairs = sorted(zip(tables, notes or [None] * len(tables)),
+                   key=lambda p: p[0][0], reverse=True)
+    for (start, end, _), note in pairs:
+        table = text[start:end]
+        if note is not None:
+            table = _note_into_first_row(table, note)
+        text = (text[:start] + "\\begin{DIFnomarkup}" + table
                 + "\\end{DIFnomarkup}" + text[end:])
     return text
+
+
+_NOTE_ESCAPES = {"\\": "\\textbackslash{}", "{": "\\{", "}": "\\}", "%": "\\%",
+                 "#": "\\#", "&": "\\&", "$": "\\$", "_": "\\_",
+                 "^": "\\textasciicircum{}", "~": "\\textasciitilde{}"}
+
+
+def _table_note(old_body: str | None, new_body: str) -> str:
+    """The text of a table's note: why it is unmarked, then its source
+    diff, a minus per deleted line and a plus per added one. Escaped for
+    \\pdfcomment, lines joined with ^^J as the paragraph notes are."""
+    lines = ["This table is shown in its new form, unmarked: rows moved, came or went."]
+    old = (old_body or "").splitlines()
+    new = new_body.splitlines()
+    diff = [" ".join(line.split())
+            for line in difflib.unified_diff(old, new, lineterm="", n=0)
+            if not line.startswith(("---", "+++", "@@"))]
+    # A PDF string is limited to 32 767 bytes in some viewers, and the note
+    # is UTF-16: cut well below, and say how much is left out.
+    size = len(lines[0])
+    for k, line in enumerate(diff):
+        if size + len(line) > 6000:
+            lines.append(f"... {len(diff) - k} more lines")
+            break
+        lines.append(line)
+        size += len(line) + 1
+    text = "^^J".join(lines)
+    return "".join(_NOTE_ESCAPES.get(c, c) for c in text).replace("\\textasciicircum{}\\textasciicircum{}J", "^^J")
+
+
+def _note_into_first_row(table: str, note: str) -> str:
+    r"""Insert \DIFtablenote{note} before the first \\ of a table at
+    brace depth 0, the end of its header row, so the note adds no line."""
+    depth, i = 0, table.find("}") + 1
+    while i < len(table):
+        c = table[i]
+        if c == "\\" and table.startswith("\\\\", i) and depth == 0:
+            return table[:i] + "\\DIFtablenote{" + note + "}" + table[i:]
+        if c == "\\":
+            i += 2
+            continue
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+        i += 1
+    return table
 
 
 def whole_where_rows_move(old_dir: Path, new_dir: Path, pattern: str) -> int:
@@ -846,7 +1042,13 @@ def whole_where_rows_move(old_dir: Path, new_dir: Path, pattern: str) -> int:
         if old_wrap:
             old_file.write_text(_wrap(old_raw, old_wrap), encoding="utf-8")
         if new_wrap:
-            new_file.write_text(_wrap(new_raw, new_wrap), encoding="utf-8")
+            notes = []
+            for k, tb in enumerate(new_tabs):
+                if move[k]:
+                    paired = (old_file.exists() and new_file.exists()
+                              and len(old_tabs) == len(new_tabs))
+                    notes.append(_table_note(old_tabs[k][2] if paired else None, tb[2]))
+            new_file.write_text(_wrap(new_raw, new_wrap, notes), encoding="utf-8")
         count += len(new_wrap)
     return count
 
@@ -1040,13 +1242,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"parted `$$` in {n_old + n_new} file(s)")
 
         # A table whose rows come or go is taken whole on both sides; the
-        # others are marked inside, cell by cell. The manual's redline keeps
-        # all its tables whole and needs none of this.
-        if args.mode != "redline":
-            new_where = new / where if (args.merge or args.new) else copy
-            n_tables = whole_where_rows_move(old / where, new_where, pattern)
-            if n_tables:
-                print(f"{n_tables} table(s) taken whole, a row added or removed or the opening changed")
+        # others are marked inside, cell by cell, in either mode.
+        new_where = new / where if (args.merge or args.new) else copy
+        n_tables = whole_where_rows_move(old / where, new_where, pattern)
+        if n_tables:
+            print(f"{n_tables} table(s) taken whole, a row added or removed or the opening changed")
 
         # Safe by the rule above: everything the new tree defines, in
         # the shared styles or in the document itself. `fresh` is what
@@ -1126,19 +1326,23 @@ def main(argv: list[str] | None = None) -> int:
                # A note's own text commands, so a word added inside one is
                # marked. The manual's are in the safe list above.
                *([f"--append-textcmd={NOTE_TEXTCMD}"] if note else []),
-               # A note's redline marks its tables: the \cmidrule and \hd
-               # entries of NOTE_FIXUPS are for exactly that. The manual's
-               # redline takes its tables whole, the diff marks inside them.
-               *(["--config", "PICTUREENV=" + (PICTURE_ENV_TABLES
-                                               if args.mode == "redline"
-                                               else PICTURE_ENV)]
+               # A note's redline marks its tables, ntable and ftable as
+               # well: the \cmidrule and \hd entries of NOTE_FIXUPS are for
+               # exactly that. Everywhere else the list is the same in both
+               # modes.
+               *(["--config", "PICTUREENV=" + PICTURE_ENV]
                  if not (note and args.mode == "redline") else []),
                str(old / doc), str(new_doc)]
         print("latexdiff …", flush=True)
         r = subprocess.run(cmd, text=True, stdout=diff.open("w"),
-                           stderr=subprocess.DEVNULL)
+                           stderr=subprocess.PIPE)
         if r.returncode or not diff.stat().st_size:
-            print("ERROR: latexdiff failed", file=sys.stderr)
+            # latexdiff's own message names the cause, a missing Perl
+            # module or an option it refuses; its warnings otherwise stay
+            # out of the log.
+            tail = r.stderr.strip().splitlines()[-5:]
+            print("ERROR: latexdiff failed" + "".join("\n  " + l for l in tail),
+                  file=sys.stderr)
             return 1
         body = diff.read_text(encoding="utf-8")
         if fresh:
@@ -1159,17 +1363,29 @@ def main(argv: list[str] | None = None) -> int:
         # \RequirePackage{bm} arrived -- and they are loaded by name from
         # TEXINPUTS, so a build beside the old styles meets new text with
         # an old preamble. The figures and tex/programs go the same way.
+        body, dropped = drop_trailing_row_deletions(body)
+        for row in dropped:
+            print(f"warning: a deleted last table row is left out, it cannot "
+                  f"be drawn: {row}", flush=True)
         target = new / doc.with_name(f"{name}{doc.suffix}")
         if note:
             body = _unmark_hd(body)
         if args.mode == "redline":
             # The red-only rules went to latexdiff above; this adds only
             # what both modes need.
-            preamble = PREAMBLE
+            # In the redline \DIFunknown prints through \DIFadd, which
+            # NOTES already collects; its own collecting copy would list
+            # each new command twice in the note.
+            preamble = (PREAMBLE
+                        + (NOTES + "\\makeatletter\\let\\DIFunknown"
+                           "\\DIF@origunknown\\makeatother\n"
+                           if args.notes else "")
+                        + PAGES.replace("WRAP", PAGES_ADD))
             for pattern, replacement in NOTE_FIXUPS if note else ():
                 body = re.sub(pattern, replacement, body)
         else:
-            preamble = PREAMBLE + HIGHLIGHT + (NOTES if args.notes else "")
+            preamble = (PREAMBLE + HIGHLIGHT + (NOTES if args.notes else "")
+                        + PAGES.replace("WRAP", PAGES_ADD + PAGES_DEL))
         if removed:
             preamble += ("%DIF The commands this revision deletes, defined as the\n"
                          "%DIF old revision had them, so a deleted line still runs.\n"
@@ -1195,6 +1411,7 @@ def main(argv: list[str] | None = None) -> int:
             if code:
                 return code
             out = root / "docs/appnotes" / pdf.name
+            marked = new / doc.parent / f"{name}.difpages"
         else:
             build_dir = new / "docs/manual"
             for stale in build_dir.glob(f"tex/{name}.*"):
@@ -1238,9 +1455,20 @@ def main(argv: list[str] | None = None) -> int:
                 built = job + ("Crop" if args.variant == "crop" else tail)
             pdf = build_dir / f"{built}.pdf"
             out = manual / pdf.name
+            marked = build_dir / "tex" / f"{job}.difpages"
         if pdf != out:
             shutil.copy2(pdf, out)
         print(f"wrote {out}{f' ({pages} pages)' if pages else ''}")
+        # The changed pages beside the PDF, for `make ... changed': the
+        # crop keeps every page in its place, so the numbers hold for it.
+        if marked.exists():
+            nums = sorted({int(n) for n in marked.read_text().split() if n.isdigit()})
+            out.with_suffix(".pages").write_text(" ".join(map(str, nums)) + "\n")
+            print(f"changes on {len(nums)} pages, listed in {out.with_suffix('.pages').name}")
+            # A note is built in its own folder, in the work tree, and the
+            # note build removes its other work files but not this one.
+            if not args.keep:
+                marked.unlink()
         if not os.environ.get("CI"):
             copy = out.with_name(f"{out.stem}{vs}{out.suffix}")
             shutil.copy2(out, copy)

@@ -261,7 +261,8 @@ static int runCatalogFunctionByName(Jim_Interp *interp, const char *fnName, int 
     item_t item = indexOfItems[i];
     const char *catName = item.itemCatalogName;
     // Match strictness: CMP_NAME strict (exact spelling & space), CMP_COMMAND relax (exact spelling, any space), CMP_CLEANED_STRING_ONLY loose (rank1 equiv., beware not tested)
-    if((item.status & CAT_STATUS) == CAT_FNCT && compareString(internalName, catName, CMP_COMMAND) == 0) {
+    const uint16_t itemCategory = item.status & CAT_STATUS;
+    if((itemCategory == CAT_FNCT || (itemCategory == CAT_RVAR && (item.status & PTP_STATUS) == PTP_NONE)) && compareString(internalName, catName, CMP_COMMAND) == 0) { // a reserved variable that is a program step, the TVM variables, answers to its name too
       return runCatalogItem(interp, (int16_t)i, argArgc, argArgv, cmdName) == JIM_OK ? CATFN_OK : CATFN_ERROR;
     }
   }
@@ -1353,6 +1354,32 @@ static int snapxCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
 }
 
 /**
+ * disprealx - Return a real X as the display shows it, the rounded as-displayed text that displayValueX takes under the live format. A non-real X returns nothing.
+ */
+static int disprealxCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
+  if(argc != 1) {
+    char got[DSL_NUM_LEN];
+    Jim_SetResultFormatted(interp, "disprealx: wrong # args: expected 0, got %s", dslNum(got, argc - 1));
+    return JIM_ERR;
+  }
+  if(getRegisterDataType(REGISTER_X) != dtReal34) {
+    Jim_SetResultString(interp, "", -1);                            // only a real34 X fills displayValueX safely; other types return nothing
+    return JIM_OK;
+  }
+
+  uint8_t savedTemporaryInformation = temporaryInformation;
+  temporaryInformation = TI_NO_INFO;  // a pending TI, such as the reset splash, would replace the X line
+  updateDisplayValueX = true;
+  displayValueX[0] = 0;
+  refreshRegisterLine(REGISTER_X);
+  updateDisplayValueX = false;
+  temporaryInformation = savedTemporaryInformation;
+
+  Jim_SetResultString(interp, displayValueX, -1);
+  return JIM_OK;
+}
+
+/**
  * tsvfn [<path>] - Set the TSV output file name.  Affects virtual
  * printing, stats, graphs…  With no argument: clear the override.
  */
@@ -1450,7 +1477,8 @@ void initDSL(void) {
   }
   for(int i = 0; i < LAST_ITEM; ++i) {
     item_t item = indexOfItems[i];
-    if((item.status & CAT_STATUS) == CAT_FNCT) {
+    const uint16_t itemCategory = item.status & CAT_STATUS;
+    if(itemCategory == CAT_FNCT || (itemCategory == CAT_RVAR && (item.status & PTP_STATUS) == PTP_NONE)) { // a reserved variable that is a program step, the TVM variables, registers as a command alongside the functions
       ++total;
       void *idx = (void *)(intptr_t)i;
       char catName[64];
@@ -1504,6 +1532,7 @@ void initDSL(void) {
   Jim_CreateCommand(interp, "snap",   snapCmd,   NULL, NULL);
   Jim_CreateCommand(interp, "snapmenu", snapmenuCmd, NULL, NULL);
   Jim_CreateCommand(interp, "snapx",  snapxCmd,  NULL, NULL);
+  Jim_CreateCommand(interp, "disprealx", disprealxCmd, NULL, NULL);
   Jim_CreateCommand(interp, "tsvfn",  tsvfnCmd,  NULL, NULL);
   Jim_CreateCommand(interp, "var",    varCmd,    NULL, NULL);
   Jim_CreateCommand(interp, "xeq",    xeqCmd,    NULL, NULL);

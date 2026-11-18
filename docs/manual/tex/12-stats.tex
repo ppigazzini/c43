@@ -5,12 +5,12 @@
 \section{Entering data}\label{sec:stats-enter}
 
 Data are kept in the system matrix \cmd{STATS}. To add an $(x, y)$
-pair, place $y$ in $Y$ and $x$ in $X$, then press \cmd{$\Sigma+$}; to
-subtract, \cmd{$\Sigma-$}. \cmd{n$\Sigma$} returns the count,
-\cmd{CL$\Sigma$} clears the data set.
+pair, place $y$ in $Y$ and $x$ in $X$, then press \cmd{{\Sigma}+}; to
+subtract, \cmd{{\Sigma}-}. \cmd{n{\Sigma}} returns the count,
+\cmd{CL{\Sigma}} clears the data set.
 
 \begin{warning}
-\textbf{Pair order.} \cmd{$\Sigma+$} consumes $y$ first
+\textbf{Pair order.} \cmd{{\Sigma}+} consumes $y$ first
 ($y$ goes into $Y$ before \cmd{ENTER}; then $x$ goes into $X$).
 This is the opposite of the order most people write on paper
 (\enquote{the $x$-coordinate first}), and getting it backwards over a
@@ -22,7 +22,7 @@ recomputed automatically.
 \end{warning}
 
 If you only have one-dimensional data, put the $x$ values in
-$X$ and press \cmd{$\Sigma+$}; whatever happens to be in $Y$ at the
+$X$ and press \cmd{{\Sigma}+}; whatever happens to be in $Y$ at the
 time becomes the $y$ component of the row, but the $y$-using
 statistics (slope, intercept, $\bar{y}$, $\Sigma y$, $\dots$) become
 meaningless.
@@ -42,6 +42,27 @@ $\Sigma \ln x, \Sigma \ln y, \Sigma \ln x \cdot \ln y$ and so on
 for the complete list of accumulators).
 \end{sloppypar}
 
+\gmenu{PLOT} (on the key of \fmenu{STAT}) recalls the sums one by
+one: each softkey lifts the stack and returns its sum in \X. Its
+first page:
+
+\begin{center}\small
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+\textbf{Row} & \key{F1} & \key{F2} & \key{F3} & \key{F4} & \key{F5} & \key{F6} \\
+\midrule
+g & \cmdi{n{\Sigma}}{n} & \cmd{{\Sigma}x\supc{3}} & \cmd{{\Sigma}x\supc{4}} & \mmenu{PLSTAT} & \mmenu{HIST} & \mmenu{REGR} \\
+f & \cmd{{\Sigma}-} & \cmd{{\Sigma}x\supc{-1}} & \cmd{{\Sigma}x\supc{-2}} & \cmd{{\Sigma}y\supc{-1}} & \cmd{{\Sigma}y\supc{-2}} & \cmd{{\Sigma}xy\supc{-1}} \\
+unshifted & \cmd{{\Sigma}+} & \cmd{{\Sigma}x} & \cmd{{\Sigma}x\supc{2}} & \cmd{{\Sigma}y} & \cmd{{\Sigma}y\supc{2}} & \cmd{{\Sigma}xy} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent \cmd{{\Sigma}x\supc{-1}} is $\sum 1/x$, \cmd{{\Sigma}xy\supc{-1}}
+is $\sum x/y$. Page~2 of \gmenu{PLOT} has the logarithmic sums
+($\sum \ln x$, $\sum \ln^2 x$, $\sum x \ln y$ and the like),
+\cmd{{\Sigma}x\supc{2}y}, \cmd{{\Sigma}x\supc{2}y\supc{-1}} and \cmd{CL{\Sigma}}.
+
 The means menu offers arithmetic ($\bar{x}$), geometric ($\bar{x}_g$),
 harmonic ($\bar{x}_h$), quadratic ($\bar{x}_\mathrm{rms}$), and
 weighted ($\bar{x}_w$) variants. Standard errors $s_m, s_{mw}$ and
@@ -54,28 +75,29 @@ are all available.
 \toprule
 \textbf{Cmd} & \textbf{Returns} \\
 \midrule
-\cmd{n$\Sigma$}            & number of data points \\
-\cmd{$\bar{x}$}            & mean of $x$, mean of $y$ on stack \\
-\cmd{$\bar{x}_g$}          & geometric mean \\
-\cmd{$\bar{x}_h$}          & harmonic mean \\
-\cmd{$\bar{x}_\mathrm{rms}$} & root mean square (quadratic mean) \\
-\cmd{$\bar{x}_w$}          & weighted mean \\
+\cmd{n{\Sigma}}            & number of data points \\
+\cmd{x̅}            & mean of $x$, mean of $y$ on stack \\
+\cmd{x̅ⓖ}          & geometric mean \\
+\cmd{x̅ⓗ}          & harmonic mean \\
+\cmd{x̅ⓡⓜⓢ} & root mean square (quadratic mean) \\
+\cmd{x̅⒲}          & weighted mean \\
 \cmd{s}                    & sample standard deviation \\
 \cmd{$\sigma$}             & population standard deviation \\
-\cmd{s$_m$}, \cmd{s$_{mw}$} & standard error of mean, weighted \\
+\cmd{s⒨}, \cmd{s⒨⒲} & standard error of mean, weighted \\
+\cmd{$\varepsilon$}, \cmd{ε⒫}, \cmd{ε⒨} & scatter factors of the geometric mean: $\mathrm{e}^{s}$, $\mathrm{e}^{\sigma}$ and $\mathrm{e}^{s_m}$ of $\ln x$ (of $\ln y$ in \Y); g row of \fmenu{STAT}, \key{F3} to \key{F5} \\
 \cmd{COV}                  & covariance \\
 \cmd{CORR}                 & correlation coefficient $r$ \\
-\cmd{x$_\mathrm{min}$}, \cmd{x$_\mathrm{max}$}, \cmd{x$_\mathrm{medn}$} & min, max, median \\
-\cmd{x$_{Q1}$}, \cmd{x$_{Q3}$} & first and third quartile \\
-\cmd{x$_\mathrm{range}$}, \cmd{x$_\mathrm{mad}$} & range, median absolute deviation \\
-\cmd{x$_\mathrm{sum}$}     & total $\sum x$ \\
+\cmd{xⓜⓘⓝ}, \cmd{xⓜⓐⓧ}, \cmd{xⓜⓔⓓⓝ} & min, max, median \\
+\cmd{xⓠ₁}, \cmd{xⓠ₃} & first and third quartile \\
+\cmd{xⓡⓐⓝⓖⓔ}, \cmd{xⓜⓐⓓ} & range, median absolute deviation \\
+\cmd{xⓢⓤⓜ}     & total $\sum x$ \\
 \cmd{LR:a0}, \cmd{LR:a1}, \cmd{LR:a2} & regression coefficients (after \cmd{L.R.}) \\
 \bottomrule
 \end{tabularx}
 
 \section{Regression and best-fit selection}\label{sec:linF}
 
-The \menu{MODEL} sub-menu of \menu{REGR} controls which curve-fit
+The \mmenu{MODEL} sub-menu of \mmenu{REGR} controls which curve-fit
 families are tried by \cmd{L.R.}\ or \cmd{PLSTAT}. Each family adds
 a power-of-two flag bit to \cmd{BestF}:
 
@@ -114,24 +136,25 @@ Population census data: time series $t = 1990, 2000, 2010, 2020$ and
 Predict $y$ at $t = 2030$.
 
 \begin{example}
-Reset stats: \texttt{CL$\Sigma$}.
+Reset stats: \cmd{CL{\Sigma}}.
 
-Enter the four points:
-\begin{quote}\ttfamily
-5.27 ENTER 1990 $\Sigma$+ \\
-6.12 ENTER 2000 $\Sigma$+ \\
-6.93 ENTER 2010 $\Sigma$+ \\
-7.79 ENTER 2020 $\Sigma$+
+Enter the four points, with \mcmd{{\Sigma}+} on \key{F1} of
+\fmenu{STAT} (the R47 has no \cmd{{\Sigma}+} key):
+\begin{quote}
+\keysIn{5.27 \pcmd{ENTER} 1990 \mcmd{{\Sigma}+}} \\
+\keysIn{6.12 \pcmd{ENTER} 2000 \mcmd{{\Sigma}+}} \\
+\keysIn{6.93 \pcmd{ENTER} 2010 \mcmd{{\Sigma}+}} \\
+\keysIn{7.79 \pcmd{ENTER} 2020 \mcmd{{\Sigma}+}}
 \end{quote}
 \noindent (Note: the first input is $y$ in $Y$ and the time $t$
 in $X$.)
 
 \medskip\noindent Run \cmd{ResetF} (only linear), then \cmd{L.R.}:
-the result is the slope $a_1 \approx 0.0838$ billion/year and the
-intercept $a_0 \approx -161.3$.
+it leaves the intercept $a_0 \approx -161.3$ in $X$ and the slope
+$a_1 \approx 0.0837$ billion/year in $Y$.
 
 \medskip\noindent Predict for 2030:
-\texttt{2030 LR:a1 \(\times\) LR:a0 +} gives roughly $8.62$ billion.
+\keysIn{2030} \cmd{LR:a1} \keysIn{\pcmd{\times}} \cmd{LR:a0} \keysIn{\pcmd{+}} gives $8.62$ billion.
 \end{example}
 
 \noindent The correlation coefficient \cmd{CORR} is $0.9999$:
@@ -142,7 +165,7 @@ the data fit a straight line very closely.
 built-in for the one-parameter model $y = a_1 x$, but every
 accumulator the closed-form solution needs
 ($\sum xy$, $\sum x^2$, $\sum y^2$, $n\Sigma$) is already
-maintained by \cmd{$\Sigma+$}. The \texttt{'LR0'} program in
+maintained by \cmd{{\Sigma}+}. The \texttt{'LR0'} program in
 \autoref{ch:programming},
 example~\ref{example:lr0}, reads them and reports
 $a_1$ together with the standard deviation $s_{a_1}$.
@@ -152,20 +175,26 @@ through the origin by construction.
 
 \section{Distributions}
 
+\cmd{COMB} and \cmd{PERM}, the number of combinations and of
+permutations of $x$ out of $y$, are the softkeys \mcmd{C⒴⒳} and
+\mcmd{P⒴⒳} at \mmenuat{PROB}{F3} and \mmenuat{PROB}{F4}:
+\keysIn{5 \pcmd{ENTER} 2 \mcmd{C⒴⒳}} gives \screenRes{10}, and
+\mcmd{P⒴⒳} gives \screenRes{20}.
+
 Seventeen probability distributions are supported (Table~\ref{tab:distr}).
 Each distribution offers four verbs, derived from the menu prefix
-\texttt{Xxx}: the density \cmd{Xxx$_p$} (PDF), the left-tail
-cumulative \cmd{Xxx$\blacktriangleleft$} ($\Pr[X \le x]$), the right-tail
-cumulative \cmd{Xxx$\blacktriangleright$} ($\Pr[X \ge x]$), and the
-inverse \cmd{Xxx$^{-1}$} (quantile of a probability). The standard
+\texttt{Xxx}: the density \cmd{Xxx⒫} (PDF), the left-tail
+cumulative \cmd{Xxx◭} ($\Pr[X \le x]$), the right-tail
+cumulative \cmd{Xxx◮} ($\Pr[X \ge x]$), and the
+inverse \cmd{Xxx\supc{-1}} (quantile of a probability). The standard
 normal $N(0,1)$ has the additional historical synonym $\Phi$ for
 its left CDF. The parametrised sub-menus
-(\menu{Binom:}, \menu{Cauch:}, \menui{chi2@$\chi^2$:}{$\chi^2$:},
-\menu{DisUni:}, \menu{Expon:}, \menu{F:}, \menu{Geom:},
-\menu{GEV:}, \menu{Hyper:}, \menu{Logis:}, \menu{Norml:},
-\menu{Pareto:}, \menu{Poiss:}, \menui{Φ:}{$\Phi$:}, \menu{t:},
-\menu{Uniform:}, \menu{Weibl:}) all live under \mmenuat{PROB}{F6}
-\menu{DISTR}. The parameters are in the lettered registers
+(\mmenu{Binom:}, \mmenu{Cauch:}, \mmenui{chi2@χ\supc{2}:}{χ\supc{2}:},
+\mmenu{DisUni:}, \mmenu{Expon:}, \mmenu{F:}, \mmenu{Geom:},
+\mmenu{GEV:}, \mmenu{Hyper:}, \mmenu{Logis:}, \mmenu{Norml:},
+\mmenu{Pareto:}, \mmenu{Poiss:}, \mmenu{Φ:}, \mmenu{t:},
+\mmenu{Uniform:}, \mmenu{Weibl:}) all live under \mmenuat{PROB}{F6}
+\mmenu{DISTR}. The parameters are in the lettered registers
 $M, N, P, Q, R, S$ as documented in Table~\ref{tab:distr}.
 
 \begin{longtable}{@{}llp{0.55\textwidth}@{}}
@@ -204,14 +233,14 @@ Weibl: & $\lambda$=$S$, $k$=$Q$ & Weibull (continuous) \\
 Find the 97.5th percentile of $N(0,1)$ (the famous $z = 1.96$):
 
 \begin{example}
-\noindent\texttt{0.975 $\Phi^{-1}$}\quad gives $1.95996\ldots$.
+\noindent\keysIn{0.975} \mcmd{Φ\supc{-1}} (\key{F6} of \mmenu{Φ:})\quad gives $1.95996\ldots$.
 
 \medskip\noindent For one-sided tests at $\alpha = 0.05$, take
 $\Phi^{-1}(0.95) = 1.6449$.
 
 \medskip\noindent For a $t$-distribution with $\nu = 10$ degrees of
-freedom, store $10$ into $M$ first (\texttt{10 STO M}), then the
-same call \cmd{t$^{-1}$(p)} of $0.975$ gives $2.228$.
+freedom, store $10$ into $M$ first (\keysIn{10 \pcmd{STO} M}), then the
+same call \cmd{t\supc{-1}(p)} of $0.975$ gives $2.228$.
 \end{example}
 
 \subsection{Example: binomial tail}
@@ -223,12 +252,32 @@ is the probability of \emph{three or more} defects?
 Set up: $p$ goes in register $P$, $n$ in $N$. Then evaluate the
 right-tail CDF at $x=3$:
 
-\noindent\texttt{0.02 STO P\,~~100 STO N\,~~3 Binom$\blacktriangleright$}\quad gives $0.3233$.
+\noindent\keysIn{0.02 \pcmd{STO} P\quad 100 \pcmd{STO} N\quad 3} \mcmd{Binom◮}\quad gives $0.3233$.
 \end{example}
 
 \noindent So about a 32~\% chance of three or more defects. The
 left-tail form gives the complement:
-2 \cmd{Binom$\blacktriangleleft$} returns $\Pr[X \le 2] = 0.6767$.
+2 \cmd{Binom◭} returns $\Pr[X \le 2] = 0.6767$.
+
+\begin{note}
+\mcmd{NBin⒫}, the negative binomial on \fkey{} of the same menu, counts
+the other way round from most textbooks. With $p$ in $P$ and $n$ in
+$N$ it gives:
+\[ \Pr[X = x] = \binom{x+n-1}{x}\, p^{x} (1-p)^{n} \]
+This is the probability of $x$ outcomes of probability $p$ before the $n$-th
+outcome of the other kind. \cmd{NBin◭},
+\cmd{NBin◮} and \cmd{NBin\supc{-1}} follow the same
+convention. Textbooks, and software such as SciPy, Boost and R, attach
+$p$ to the outcome waited for: $\binom{k+n-1}{k}\, p^{n} (1-p)^{k}$ for
+$k$ failures before the $n$-th success. A problem in that form has to
+be translated: $P$ takes the probability of the outcome that is
+counted. For $7$ failures before the $5$th success at a success
+probability of $p = 0.4$, the failures are counted, so $P$ takes the
+failure probability $1 - 0.4 = 0.6$, and $N$ the $5$ successes waited
+for: \keysIn{0.6 \pcmd{STO} P\quad 5 \pcmd{STO} N\quad 7} \mcmd{NBin⒫}
+gives $0.0946$. \cmd{Geom⒫} uses the textbook form, $p\,(1-p)^{x}$,
+so \mcmd{NBin⒫} with $n = 1$ equals \cmd{Geom⒫} with $1-p$.
+\end{note}
 
 \subsection{Example: Poisson event count}
 
@@ -238,10 +287,10 @@ probability of \emph{exactly five} calls in a given minute?
 \begin{example}
 Store $\lambda$ in $R$, then evaluate the discrete density at $x=5$:
 
-\noindent\texttt{4 STO R\,~~5 Poiss$_p$}\quad gives $0.1563$.
+\noindent\keysIn{4 \pcmd{STO} R\quad 5} \mcmd{Poiss⒫}\quad gives $0.1563$.
 
 \medskip\noindent Cumulative form:
-5 \cmd{Poiss$\blacktriangleleft$} returns $\Pr[X \le 5] = 0.7851$
+5 \cmd{Poiss◭} returns $\Pr[X \le 5] = 0.7851$
 (so $\Pr[X \ge 6] = 0.2149$, equivalently the right-tail value).
 \end{example}
 
@@ -252,11 +301,11 @@ $\alpha = 0.05$ significance level (upper tail), what is the
 critical value?
 
 \begin{example}
-\noindent\texttt{9 STO M\,~~0.95 $\chi^{2\,-1}$}\quad gives $16.92$.
+\noindent\keysIn{9 \pcmd{STO} M\quad 0.95} \mcmd{(χ\supc{2})\supc{-1}}\quad gives $16.92$.
 
 \medskip\noindent The same calculator instance evaluates the
 upper-tail probability of an observed $X = 12$ as
-12 \cmd{$\chi^2$\_$\Phi$R(x)} $= 0.2133$.
+12 \cmd{χ\supc{2}\_ΦR(x)} $= 0.2133$.
 \end{example}
 
 \noindent So a test statistic exceeding $16.92$ rejects the null at
@@ -270,7 +319,7 @@ is a 2-row matrix: row 1 is bin centres, row 2 is counts. \cmd{HPLOT}
 draws it.
 
 \cmd{SCATR} plots a scatter; \cmd{PLSTAT} adds the chosen regression
-line. The flags \flag{PLbox}, \flag{PLcros}, \flag{PLplus} control the
+line. The flags \cbflag[?]{PLbox}, \cbflag[?]{PLcros}, \cbflag[?]{PLplus} control the
 marker style.
 
 \section{Random numbers}
@@ -280,7 +329,7 @@ integer; the range is taken from $X$. The seed is set by \cmd{SEED}
 (integer in $X$); state is preserved across save/load.
 
 For draws from named distributions, set the parameters first, then
-call the distribution's \cmd{Xxx$^{-1}$} on a uniform random:
+call the distribution's \cmd{Xxx\supc{-1}} on a uniform random:
 
 \begin{quote}\ttfamily
 0 STO M  1 STO S    ; \(\mu=0, \sigma=1\) \\
@@ -290,11 +339,11 @@ RAN\# Norml$^{-1}$ ; one Gaussian draw
 \section{Statistics housekeeping}
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \cmd{CL$\Sigma$} clears the statistics matrix.
+\item \cmd{CL{\Sigma}} clears the statistics matrix.
 \item \cmd{STATS} (the variable) holds all data; \cmdi{STO}{STO\,STATS}
 re-imports a matrix.
 \item \cmd{HISTO} holds the most recent histogram.
-\item Load with \cmd{LOAD$\Sigma$}.
-\item \cmd{n$\Sigma$} reports the number of points; useful in
+\item Load with \cmd{LOAD{\Sigma}}.
+\item \cmd{n{\Sigma}} reports the number of points; useful in
 programs.
 \end{itemize}

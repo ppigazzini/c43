@@ -144,6 +144,11 @@
     \usepackage{relsize}
     \newunicodechar{⒏}{\rfontman ⒏} % rpnmathfb is missing this single one
 
+    % tables for \subc and \supc
+    \directlua{ 
+      subtable = {["-"] = utf8.char(0x208b)}
+      suptable = {["-"] = utf8.char(0x216b)}
+    }
     % Redirect uppercase and lowercase letters and digits
     \newcommand{\newfontsub}[2]{\newunicodechar{#1}{%
       \iffontchar\font`#1\begingroup\catcode`#1=12{#1}\endgroup%
@@ -151,21 +156,83 @@
     \newcommand{\newfontsup}[2]{\newunicodechar{#1}{%
       \iffontchar\font`#1\begingroup\catcode`#1=12{#1}\endgroup%
       \else\lsup{#2}\fi}}
+    \newcommand{\newfontalt}[2]{\newunicodechar{#1}{%
+      \iffontchar\font`#1\begingroup\catcode`#1=12{#1}\endgroup%
+      \else{#2}\fi}}
     \newcommand{\newfontchars}[4]{
       \directlua{
         for i=0, (#3) - 1 do
           local src, dst = utf8.char((#1) + i), utf8.char((#2) + i)
           tex.print([[\string\newfont]].."#4".."{"..src.."}{"..dst.."}")
+          #4table[dst] = src
         end
       }
     }
 
     \newfontchars{0x2080}{0x0030}{10}{sub} % subscript digits
+    \newfontchars{0x208a}{0x002b}{1}{sub} % subscript +
+    \newfontchars{0x208b}{0x2212}{1}{sub} % subscript -
     \newfontchars{0x2160}{0x0030}{10}{sup} % superscript digits
+    \newfontchars{0x216a}{0x002b}{1}{sup} % superscript +
+    \newfontchars{0x216b}{0x2212}{1}{sup} % superscript -
     \newfontchars{0x2482}{0x0061}{26}{sup} % superscript a-z
     \newfontchars{0x249c}{0x0061}{26}{sub} % subscript a-z
     \newfontchars{0x24b6}{0x0041}{26}{sup} % superscript A-Z
     \newfontchars{0x24d0}{0x0041}{26}{sub} % subscript A-Z
+    \newfontalt{⑽}{\textscale{0.75}{10}} % 10 for x10
+
+    \newcommand{\supc}[1]{%
+      \directlua{
+        local chars = "#1"
+        for _, c in utf8.codes(chars) do
+          tex.sprint(suptable[utf8.char(c)])
+        end
+      }%
+    }
+
+    \newcommand{\subc}[1]{%
+      \directlua{
+        local chars = "#1"
+        for _, c in utf8.codes(chars) do
+          tex.sprint(subtable[utf8.char(c)])
+        end
+      }%
+    }
+
+    %=======================
+    % \eex formats a number (with or without E notation) like the calc does:
+    % - doesn't accept special spaces (\, \; ...)
+    % - replaces ordinary spaces in groups of digits with separator from 
+    %   optional argument (\; by default). Can be special space (\,) or char (, ')
+    % - formats Ennn (with optional -) as ×⑽\supc{nnn}
+    % - formats multiple numbers, including both parts of a complex number
+    % - removes spaces around the exponent part
+    % Examples:
+    % \eex{-1 234.567 8 E9} becomes -1\;234.567\;8×⑽Ⅹ, which renders appropriately for all fonts
+    % \eex{1.23 E10 +4.56 E11 \ii}: complex number
+    % \eex[,]{12 34 567}: indian style
+    % \eex{12,345E-3}: european style
+    \catcode`\%=12
+    \newcommand{\eex}[2][\;]{\directlua{
+      local exps = string.gsub("#2", "%s*E(-?%d+)%s*", "×⑽"..[[\string\supc]].."{%1}")
+      local spc = [[\noexpand#1]]
+      local spcs = string.gsub(exps, "([%s%d]+)", function(mant)
+        return string.gsub(mant, "%s+", spc)
+      end)
+      tex.sprint(spcs)
+    }}
+    \catcode`\%=14
+
+    \newcommand{\cglyphs@mathchar}[2]{
+      \directlua{
+        local code = string.match([[#2]], "[a-fA-Z0-9]+$")
+        if code then
+          local backslash = utf8.char(0x5c)
+          local mathchardef = string.gsub([[|expandafter|mathchardef|csname cglyphs@math|string#1|endcsname="]]..code, "|", backslash)
+          tex.print(mathchardef)
+        end
+      }
+    }
 \fi
 
 % New environment into which the math commands used to create
@@ -175,14 +242,16 @@
 % the characters missing in the normal font are chosen from the calculator fonts
 \newcommand{\unicodechar}[2]{
   \expandafter\let\csname cglyphs@math\string#1\endcsname#1
-  \renewcommand{#1}{%
+  \cglyphs@mathchar{#1}{\meaning#1} % redefine if it's a \mathchar
+  \DeclareRobustCommand{#1}{%
     \expandafter\ifmmode\csname cglyphs@math\string#1\endcsname\else#2\fi%
   }
 }
 \newenvironment{cdesignfonts}
 {
   \keysfont{hard}
-  \renewcommand{\flag}{\mflag}
+  \renewcommand{\flag}[1]{\flagi{##1}{##1}}
+
   \unicodechar{\leftarrow}{←}
   \unicodechar{\uparrow}{↑}
   \unicodechar{\rightarrow}{→}
@@ -197,6 +266,7 @@
   \unicodechar{\Delta}{Δ}
   \unicodechar{\Sigma}{Σ}
 
+  \unicodechar{\infty}{∞}
   \unicodechar{\pm}{±}
   \unicodechar{\sim}{\textasciitilde}
   \unicodechar{\times}{\texttimes}
@@ -205,15 +275,17 @@
   \keysfont{std}
 }
 
-\newcommand{\rsym}[1]{#1} % temp hack
-
 \newcommand{\lsub}[1]{{\raisebox{-0.25ex}{\textscale{0.75}{#1}}}}
 \newcommand{\lsup}[1]{{\raisebox{0.6ex}{\textscale{0.75}{#1}}}}
-\newcommand{\tamsub}[1][\textit{n}]{\lsub{#1}}
-\newcommand{\tamval}[1][\textit{n}]{#1}
+\newcommand{\tamsub}[1][n]{%
+  \if n\detokenize{#1}\relax{\lsub{\textit{#1}}}%
+  \else\lsub{#1}\fi}
+\newcommand{\tamval}[1][n]{%
+  \if n\detokenize{#1}\relax{\keysIn{\textit{#1}}}%
+  \else\keysIn{#1}\fi}
 
-\newcommand{\ccmd}[2]{\mcmd{#1}\cdesign@sub{CAT.#2}}
-\newcommand{\scmd}[2][\textit{n}]{\mcmdi{#2\tamsub}{#2\tamsub[#1]}}
+\newcommand{\ccmd}[1]{\mcmd{#1}\cdesign@sub{CAT}}
+\newcommand{\scmd}[2][\textit{n}]{\mcmdi{#2@#2\tamsub}{#2\tamsub[#1]}}
 
 \def\glyphs@tamcb@c{\,☐}
 \def\glyphs@tamcb@s{\,☒}
@@ -221,7 +293,15 @@
   \if?\detokenize{#1}\relax{\,⚀}%
   \expandafter\else\csname glyphs@tamcb@#1\endcsname%
   \fi}
-\newcommand{\cbflag}[2][c]{\mflag{#2\cb[#1]}}
+\newcommand{\cbflag}[2][c]{\mflagi{#2@\texttt{#2\cb[?]}}{#2\cb[#1]}}
+
+\def\glyphs@tamro@c{\tamsub[0]}
+\def\glyphs@tamro@s{\tamsub[1]}
+\newcommand{\ro}[1][c]{%
+  \if?\detokenize{#1}\relax{\tamsub}%
+  \expandafter\else\csname glyphs@tamro@#1\endcsname%
+  \fi}
+\newcommand{\roflag}[2][c]{\mflagi{#2@\texttt{#2\ro[?]}}{#2\ro[#1]}}
 
 \def\glyphs@tamrb@c{\,◯}
 \def\glyphs@tamrb@s{\,⦿}
@@ -229,12 +309,14 @@
   \if?\detokenize{#1}\relax{\,⚁}%
   \expandafter\else\csname glyphs@tamrb@#1\endcsname%
   \fi}
-\newcommand{\rbflag}[2][c]{\mflag{#2\rb[#1]}}
-\newcommand{\rbcmd}[2][c]{\mcmdi{#2}{#2\rb[#1]}}
+\newcommand{\rbcmd}[2][c]{\mcmdi{#2@#2\rb[?]}{#2\rb[#1]}}
+\newcommand{\rbcmdi}[3][c]{\mcmdi{#2@#2\rb[?]}{#3\rb[#1]}}
+\newcommand{\rbcmds}[3][c]{\mcmdi{#2@#3\rb[?]}{#3\rb[#1]}}
 \newcommand{\srbcmd}[2][]{%
-  \if\relax\detokenize{#1}\relax{\mcmdi{#2}{#2\rb[c]}}%
-  \else{\mcmdi{#2}{#2\tamsub[#1]\rb[s]}}%
-  \fi}
+  \if\relax\detokenize{#1}\relax{\mcmdi{#2@#2\rb[?]}{#2\rb[c]}}%
+  \else\if?\detokenize{#1}\relax{\mcmdi{#2@#2\rb[?]}{#2\tamsub\rb[s]}}%
+  \else{\mcmdi{#2@#2\rb[?]}{#2\tamsub[#1]\rb[s]}}%
+  \fi\fi}
 
 \newcommand{\set}{\emph{set}}
 \newcommand{\clear}{\emph{clear}}
@@ -274,8 +356,8 @@
 \newcommand{\T}{\regs{T}}
 \newcommand{\LL}{\regs{L}}
 
-\newcommand{\menuArrows}{\rsym{▴▾}}
-\newcommand{\catArrows}{\rsym{▵▿}}
+\newcommand{\menuArrows}{▴▾}
+\newcommand{\catArrows}{▵▿}
 
 \newcommand{\sumn}{∑\lsub{n}}
 \newcommand{\prodn}{∏\lsub{n}}

@@ -4,8 +4,10 @@
 # The marked-up build, in CI. `manual' builds the owner's manual with
 # every change the branch makes to it shown on the page; `appnotes'
 # does the same for each application note the branch changes, and only
-# for those. Both write <name>_Diff_Crop.pdf, which the job keeps as an
-# artefact for the reviewer.
+# for those. Both write <name>_Diff_Crop.pdf, with additions and
+# deletions marked, and <name>_Redline_Crop.pdf, the new text with its
+# additions in red; the job keeps both as artefacts for the reviewer, each
+# with a note per changed paragraph that holds its source diff.
 #
 # latexdiff-build.py beside this file does the work and is the same
 # tool `make diff' runs by hand. This only answers the two questions
@@ -102,6 +104,7 @@ GIT_COMMITTER_EMAIL=$GIT_AUTHOR_EMAIL
 export GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
 
 DIFF="docs/tools/manual-diff.sh --old $OLD $NEW --notes"
+REDLINE="docs/tools/manual-redline.sh --old $OLD $NEW --notes"
 
 # The note built when the tooling changes and no note does. AN0031 is
 # eleven pages, the shortest note that uses the macros a note brings of
@@ -113,6 +116,7 @@ case $WHAT in
   manual)
     echo "ci-diff: the manual against $OLD"
     $DIFF
+    $REDLINE
     ;;
   appnotes)
     # What the branch changes, not what the last push changed: a note
@@ -149,7 +153,8 @@ $(grep -lF -e "\\input{$name}" -e "\\input{$name.tex}" "$folder"/*.ltx 2>/dev/nu
         echo "ci-diff: no application note changed against $OLD," \
              "the tooling did; building $REFERENCE_NOTE"
         $DIFF --doc "$REFERENCE_NOTE"
-        exit $?
+        $REDLINE --doc "$REFERENCE_NOTE"
+        exit 0
       fi
       echo "ci-diff: no application note changed against $OLD"
       exit 0
@@ -157,6 +162,7 @@ $(grep -lF -e "\\input{$name}" -e "\\input{$name.tex}" "$folder"/*.ltx 2>/dev/nu
     for note in $CHANGED; do
       echo "ci-diff: $note against $OLD"
       $DIFF --doc "$note"
+      $REDLINE --doc "$note"
     done
     ;;
 esac

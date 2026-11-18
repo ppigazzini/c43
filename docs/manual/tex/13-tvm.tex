@@ -109,9 +109,10 @@ derived-rate formulas above).
 
 \section{The TVM menu}
 
-Open with \gmenu{FIN} or via the catalog. Pressing a variable label
-without prior numeric input solves for that variable using the others;
-pressing it after typing a value stores the value into that variable.
+Open with \gmenu{FIN} \mmenuatg{TVM}{F6} or via the catalog. Pressing a
+variable label stores \X\ into that variable, after typing a value and
+after any other key as well. Pressed right after another variable
+label, it solves for its variable using the others instead.
 The three rows:
 
 
@@ -130,7 +131,7 @@ unshifted & \vr{NPPER}, \vr{I\%/a}, \vr{PV}, \vr{PMT}, \vr{FV},
             \cmd{CLRTVM} \\
 f         & \cmd{SDIGS}, \vr{i\%}, \cmd{PmtBeg}, \vr{PPER/a},
             \vr{CPER/a}, \cmd{RSTTVM} \\
-g         & \cmd{I$\to$EFF/a}, \cmd{EFF$\to$I/a}, and
+g         & \cmd{EFF{\rightarrow}I/a}, \cmd{I{\rightarrow}EFF/a}, and
             \mmenu{AMORT} on the last key \\
 \bottomrule
 \end{tabularx}
@@ -153,10 +154,10 @@ last one, or you want to make sure all settings are clear prior to starting.
 
 \subsection{End vs.\ begin payments}
 
-\flag{ENDPMT} (default \texttt{SET}, status-bar \ann{END}) means
+\cbflag[s]{ENDPMT} (default \set, status-bar \ann{END}) means
 payments are made at the end of each period. Clear it for \enquote{begin}
 mode (\ann{BEG}), used in annuity-due problems. \cmd{PmtBeg} on the
-f row of \menu{TVM} toggles it, so the menu reaches the setting
+f row of \mmenu{TVM} toggles it, so the menu reaches the setting
 without going through the flag browser. In a program, the mode before
 the toggle is not known. \cmd{BeginP} and \cmd{ENDP}, from the catalog,
 set begin mode and end mode directly.
@@ -168,19 +169,24 @@ interest, compounded monthly, end-of-month payments. What is the
 monthly payment?
 
 \begin{example}
-Set up:
-\begin{quote}\ttfamily
-12 STO 'CPER/a'    ; monthly compounding (default) \\
-12 STO 'PPER/a'    ; monthly payments (default) \\
-60 STO 'NPPER'     ; 5 years \(\times\) 12 = 60 payments \\
-6 STO 'I\%/a'      ; 6\,\% annual \\
-25000 STO 'PV'     ; present value, money received \\
-0 STO 'FV'         ; loan paid off at the end
+Set up, with the display at two decimals for all examples of this
+chapter:
+\begin{quote}
+\keysIn{\fmenu{DISP} \srbcmd[2]{FIX}}\quad ; two decimals \\
+\keysIn{\gmenu{FIN} \mmenu{TVM}}\quad ; open the menu \\
+\keysIn{12 \pcmd{STO} 'CPER/a'}\quad ; monthly compounding (default) \\
+\keysIn{12 \pcmd{STO} 'PPER/a'}\quad ; monthly payments (default) \\
+\keysIn{60 \mcmd{n}}\quad ; 5 years \(\times\) 12 = 60 payments \\
+\keysIn{6 \mcmd{I/a}}\quad ; 6\,\% annual \\
+\keysIn{25000 \mcmd{PV}}\quad ; present value, money received \\
+\keysIn{0 \mcmd{FV}}\quad ; loan paid off at the end
 \end{quote}
 
-\noindent Now solve for \cmd{PMT}: \gmenu{FIN} \cmd{SOLVE}
-\mcmd{PMT}\\
-$\to$ $-483.32$ (negative, you pay each month).
+\noindent Now solve for \cmd{PMT}: \keysIn{\mcmd{PMT}} gives
+\screenRes{-483.32} (negative, you pay each month). The key solves
+because it follows another variable label. After \pcmd{STO} or any
+other key, the first press of \mcmd{PMT} stores \X\ into \vr{PMT}, and
+a second press solves.
 \end{example}
 
 \noindent The total paid: $-483.32 \times 60 = -28\,999.20$. Total
@@ -192,23 +198,23 @@ A nominal annual rate compounded $n$ times a year is not the same as
 the effective annual rate. The conversions are in the menu:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \cmd{I$\to$EFF/a}: convert the nominal rate in \vr{I\%/a} to
+\item \cmd{I{\rightarrow}EFF/a}: convert the nominal rate in \vr{I\%/a} to
 the effective annual rate; result appears in $X$ on the stack (\vr{I\%/a} is unchanged).
-\item \cmd{EFF$\to$I/a}: the inverse.
+\item \cmd{EFF{\rightarrow}I/a}: the inverse.
 \end{itemize}
 
 Convert $6\,\%$ nominal monthly compounding to the effective annual
 rate.
 
 \begin{example}
-\noindent\texttt{6 STO 'I\%/a'  12 STO 'CPER/a'  I$\to$EFF/a}\\
-$\to$ $X$ shows $6.16778\ldots$, the effective annual rate
-(\vr{I\%/a} still holds $6$).
+\noindent\keysIn{6 \pcmd{STO} 'I\%/a'\quad 12 \pcmd{STO} 'CPER/a'\quad \gmenu{FIN} \mmenu{TVM} \mcmd{I{\rightarrow}EFF/a}}\\
+gives \screenRes{6.17} in \X, the effective annual rate $6.16778\ldots\,\%$
+(\vr{I\%/a} is still $6$).
 \end{example}
 
 \section{Amortisation}
 
-\menu{AMORT} computes amortisation tables. The classical inputs are
+\mmenu{AMORT} computes amortisation tables. The classical inputs are
 the period range $[p_1, p_2]$ and the loan terms (already in the TVM
 variables). The outputs are interest paid, principal paid, and the
 remaining balance.
@@ -226,10 +232,10 @@ Let $\text{BAL}(0) = PV$. Then for $k = 1, 2, \ldots, N$:
 \subsection*{Cumulative over $[p_1, p_2]$}
 
 \begin{align*}
-\Sigma\text{INT}(p_1{\to}p_2)
+{\Sigma}\text{INT}(p_1{\to}p_2)
    &= \sum_{k=p_1}^{p_2} \text{BAL}(k{-}1) \cdot i_p \\
-\Sigma\text{PRN}(p_1{\to}p_2)
-   &= \text{PMT}\,(p_2 - p_1 + 1) - \Sigma\text{INT}(p_1{\to}p_2) \\
+{\Sigma}\text{PRN}(p_1{\to}p_2)
+   &= \text{PMT}\,(p_2 - p_1 + 1) - {\Sigma}\text{INT}(p_1{\to}p_2) \\
 \text{BAL}(p_2)
    &= PV\,(1+i_p)^{p_2}
       - (1 + i_p\,p)\,(\text{PMT}/i_p)\,[(1+i_p)^{p_2} - 1]
@@ -243,8 +249,8 @@ $\Sigma\text{PRN}(1{\to}N) = PV - FV$.
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \cmd{P1}, \cmd{P2}: set the start and end period for the range.
-\item \cmd{$\Sigma$INT}: cumulative interest paid in $[\cmd{P1}, \cmd{P2}]$.
-\item \cmd{$\Sigma$PRN}: cumulative principal paid in $[\cmd{P1}, \cmd{P2}]$.
+\item \cmd{{\Sigma}INT}: cumulative interest paid in $[\cmd{P1}, \cmd{P2}]$.
+\item \cmd{{\Sigma}PRN}: cumulative principal paid in $[\cmd{P1}, \cmd{P2}]$.
 \item \cmd{BAL}: remaining balance after period \cmd{P2}.
 \item \cmd{NXTPER}: advance the range by its width (so $[1,12]$ becomes $[13,24]$).
 \item \cmd{HP12C}: when ticked, results are rounded as the HP\,12C
@@ -257,33 +263,37 @@ worked examples; leave it cleared for full 34-digit accuracy.
 above:
 
 \begin{example}
-\begin{quote}\ttfamily
-1 STO P1\quad 12 STO P2\quad $\Sigma$INT
+\begin{quote}
+\keysIn{\mmenu{AMORT}\quad 1 \mcmd{P1}\quad 12 \mcmd{P2}\quad \mcmd{{\Sigma}INT}}
 \end{quote}
-\noindent returns approximately $-1\,402.18$ (interest paid in
-months 1--12). \cmd{$\Sigma$PRN} returns $-4\,397.66$ (principal
-paid). \cmd{BAL} returns $20\,602.34$ (balance after month 12).
+\noindent gives \screenRes{-1\,379.76} (interest paid in
+months 1--12). \mcmd{{\Sigma}PRN} gives \screenRes{-4\,420.08} (principal
+paid). \mcmd{BAL} gives \screenRes{20\,579.92} (balance after month 12).
 \end{example}
 
 \noindent Press \cmd{NXTPER} to roll forward to months 13--24, then
-\cmd{$\Sigma$INT}, \cmd{$\Sigma$PRN}, \cmd{BAL} for the second year.
+\cmd{{\Sigma}INT}, \cmd{{\Sigma}PRN}, \cmd{BAL} for the second year.
 
 \paragraph{Mortgage example.} \$180\,000 at 7.75\,\% p.a.,
 30 years, monthly payments:
 
 \begin{example}
-\begin{quote}\ttfamily
-360 STO 'NPPER'\quad 7.75 STO 'I\%/a'\quad 180000 STO 'PV'\quad 0 STO 'FV'\\
-12 STO 'PPER/a'\quad 12 STO 'CPER/a'\quad SOLVE PMT
+\begin{quote}
+\keysIn{\gmenu{FIN} \mmenu{TVM}\quad 360 \mcmd{n}\quad 7.75 \mcmd{I/a}\quad 180000 \mcmd{PV}\quad 0 \mcmd{FV}}\\
+\keysIn{12 \mcmd{pp/a}\quad 12 \mcmd{cp/a}\quad \mcmd{PMT}}
 \end{quote}
-\noindent $\to -1289.54$ (monthly payment).
+\noindent gives \screenRes{-1\,289.54} (monthly payment).
 
 Interest and principal paid in the first year:
-\begin{quote}\ttfamily
-1 STO P1\quad 12 STO P2\quad $\Sigma$INT
+\begin{quote}
+\keysIn{\mmenu{AMORT}\quad 1 \mcmd{P1}\quad 12 \mcmd{P2}\quad \mcmd{{\Sigma}INT}}
 \end{quote}
-\noindent $\to -13\,894.66$. \cmd{$\Sigma$PRN} $\to -1\,579.82$.
-\cmd{BAL} $\to 178\,420.18$.
+\noindent gives \screenRes{-13\,894.67}. \mcmd{{\Sigma}PRN} gives \screenRes{-1\,579.84},
+\mcmd{BAL} gives \screenRes{178\,420.16}.
+
+With \mcmd{HP12C} ticked (on the g row of \mmenu{AMORT}), the same
+keystrokes give \screenRes{-13\,894.66}, \screenRes{-1\,579.82} and
+\screenRes{178\,420.18}.
 \end{example}
 
 \noindent Set HP12C compatibility mode to reproduce the classical
@@ -301,7 +311,32 @@ An investment grows from \$10\,000 to \$15\,000 over 5 years.
 Annualised return?
 
 \begin{example}
-\noindent\texttt{5 ENTER 10000 ENTER 15000 \%MRR}\quad gives $8.45\,\%$.
+\noindent\keysIn{5 \pcmd{ENTER} 10000 \pcmd{ENTER} 15000 \gmenu{FIN} \mcmd{\%MRR}}\quad gives \screenRes{8.45}.
+\end{example}
+
+\section{Percentages of a data set}
+
+\gmenu{FIN} has its own copy of \mcmd{{\Sigma}+} (\key{F1}),
+\mcmd{{\Sigma}-} and \mcmd{CL{\Sigma}}, and the functions below work on
+the $x$ values entered with them. \mcmd{x̅₁}\mviaf{\gmenu{FIN}}{F4}
+returns the mean of $x$ in \X, without the $\bar{y}$ that \cmd{x̅}
+adds in \Y. The g row takes a value $x$ from \X:
+
+\begin{itemize}[nosep]
+\item \mcmd{\%{\Sigma}}\mviag{\gmenu{FIN}}{F2} returns $100\,x/\sum x$,
+the share of $x$ in the total.
+\item \mcmd{{\Delta}\%x̅₁}\mviag{\gmenu{FIN}}{F4} returns
+$100\,(x-\bar{x})/\bar{x}$, the deviation of $x$ from the mean in percent.
+\item \mcmd{\%{\Sigma},{\Delta}\%x̅₁}\mviag{\gmenu{FIN}}{F3}
+returns both: \%$\Sigma$ in \Y, $\Delta$\%$\bar{x}$ in \X.
+\end{itemize}
+
+\noindent Quarterly sales of 120, 150, 180 and 150:
+
+\begin{example}
+\noindent\keysIn{\gmenu{FIN} 120 \mcmd{{\Sigma}+} 150 \mcmd{{\Sigma}+} 180 \mcmd{{\Sigma}+} 150 \mcmd{{\Sigma}+}}\\
+\keysIn{180 \mcmd{\%{\Sigma}}}\quad gives \screenRes{30}, the third quarter's share in percent.\\
+\keysIn{180 \mcmd{{\Delta}\%x̅₁}}\quad gives \screenRes{20}, 20\,\% above the mean of 150.
 \end{example}
 
 \section{Multiple-solution problems and solver bias}
@@ -310,24 +345,24 @@ The interest-rate solver finds \emph{a} root, not necessarily the one
 you expected: some TVM problems admit two valid annual rates because
 the underlying polynomial has two sign changes. The fix is to
 \emph{bias} the solver by storing a starting estimate into
-\vr{I\%/a} before pressing \cmd{SOLVE}.
+\vr{I\%/a} before solving for it.
 
 \paragraph{Two-root problem.} \vr{NPPER}\,=\,10, \cmd{PV}\,=\,50,
 \cmd{PMT}\,=\,$-30$, \cmd{FV}\,=\,400, \vr{PPER/a}\,=\,1.
 
 \begin{example}
 Default solve:
-\begin{quote}\ttfamily
-10 STO 'NPPER'\quad 50 STO 'PV'\quad -30 STO 'PMT'\quad 400 STO 'FV'\\
-1 STO 'PPER/a'\quad 1 STO 'CPER/a'\quad 0 STO 'I\%/a'\quad SOLVE I\%/a
+\begin{quote}
+\keysIn{\gmenu{FIN} \mmenu{TVM}\quad 10 \mcmd{n}\quad 50 \mcmd{PV}\quad 30 \pcmd{CHS} \mcmd{PMT}\quad 400 \mcmd{FV}}\\
+\keysIn{1 \mcmd{pp/a}\quad 1 \mcmd{cp/a}\quad 0 \mcmd{I/a}\quad \mcmd{I/a}}
 \end{quote}
-\noindent $\to 14.44\,\%$ (the first root).
+\noindent gives \screenRes{14.44} (the first root).
 
 Bias the solver to find the second root:
-\begin{quote}\ttfamily
-50 STO 'I\%/a'\quad SOLVE I\%/a
+\begin{quote}
+\keysIn{50 \mcmd{I/a}\quad \mcmd{I/a}}
 \end{quote}
-\noindent $\to 53.17\,\%$.
+\noindent gives \screenRes{53.17}.
 \end{example}
 
 \begin{tip}
@@ -343,23 +378,23 @@ Accumulate \$1\,000\,000 over 30 years with fortnightly contributions
 at 10\,\% annual return:
 
 \begin{example}
-\begin{quote}\ttfamily
-30 ENTER 26 \(\times\) STO 'NPPER'\quad 10 STO 'I\%/a'\\
-0 STO 'PV'\quad 1000000 STO 'FV'\\
-26 STO 'PPER/a'\quad 26 STO 'CPER/a'\quad SOLVE PMT
+\begin{quote}
+\keysIn{\gmenu{FIN} \mmenu{TVM}\quad 30 \pcmd{ENTER} 26 \pcmd{\times} \mcmd{n}\quad 10 \mcmd{I/a}}\\
+\keysIn{0 \mcmd{PV}\quad 1000000 \mcmd{FV}}\\
+\keysIn{26 \mcmd{pp/a}\quad 26 \mcmd{cp/a}\quad \mcmd{PMT}}
 \end{quote}
-\noindent $\to -202.75$ per fortnight.
+\noindent gives \screenRes{-202.75} per fortnight.
 \end{example}
 
 \noindent Setting \vr{CPER/a}\,=\,12 instead (monthly compounding,
 fortnightly payments) shifts $i_p$ via the
 \vr{CPER/a} / \vr{PPER/a} ratio in the derived-rate formula and the
-required payment changes slightly.
+required payment changes slightly, to \screenRes{-203.72}.
 
 \section{Cash flow problems}
 
 \begin{note}
-The \menu{CASHFL} menu (in \menu{FIN}, beside \menu{TVM}) is a
+The \mmenu{CASHFL} menu (in \gmenu{FIN}, beside \mmenu{TVM}) is a
 reserved placeholder in current C47/R47:
 the menu node exists, but its item list is empty and the
 \cmd{CASHFL} verb itself is marked
@@ -369,7 +404,7 @@ the menu node exists, but its item list is empty and the
 \file{src/c47/items.c:5021} carries \texttt{itemToBeCoded}.}.
 Net-present-value, internal-rate-of-return and modified-IRR verbs
 (\cmd{NPV} / \cmd{IRR} / \cmd{MIRR}) do not exist in the current
-firmware. Until \menu{CASHFL} is populated, irregular cash-flow
+firmware. Until \mmenu{CASHFL} is populated, irregular cash-flow
 problems, e.g.\ the HP\,10bII+ tutorial Examples 8--10
 (uneven cash-flow sets), have to be scripted manually: e.g.\ \cmd{\sumn} over a
 register-stored sequence of cash flows for present-value sums,
@@ -379,11 +414,11 @@ that fits the constant-payment model.
 
 \section{TVM clearing}
 
-\cmd{CLRTVM} (in the \menu{TVM} menu) zeroes all 6 problem case TVM variables at
+\cmd{CLRTVM} (in the \mmenu{TVM} menu) zeroes all 6 problem case TVM variables at
 once. Use after an example to avoid leftover values
 contaminating the next problem.
 
-\cmd{RSTTVM} (in the \menu{TVM} menu) zeroes all TVM variables including \cmd{pp/a}, \cmd{cp/a} and End, at
+\cmd{RSTTVM} (in the \mmenu{TVM} menu) zeroes all TVM variables including \cmd{pp/a}, \cmd{cp/a} and End, at
 once. Use when the TVM setup changes, requiring a reset of the per year settings and of begin/end.
 
 \section{Curious about the internals?}
@@ -399,6 +434,6 @@ subroutine called from a programmable menu, and falls back to
 unchanged on C47/R47 (see \autoref{ch:programming},
 Section~\enquote{Compatibility with HP-42S programs}) and is a clean
 walk-through of the same algebra now embedded in the built-in
-\menu{FIN} menu, with the difference that the built-in version
+\gmenu{FIN} menu, with the difference that the built-in version
 uses analytic formulas at 34-digit precision rather than 12-digit
 iteration.

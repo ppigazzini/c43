@@ -3,7 +3,7 @@
 % =============================================================================
 
 For bit-twiddling, the R47 has a parallel \enquote{short integer} world.
-Open the \menu{BASE} menu (\gcmd{\#}, the cycle
+Open the \fmenu{BASE} menu (\gcmd{\#}, the cycle
 command) or call \cmd{HEX}, \cmd{DEC}, \cmd{OCT}, \cmd{BIN} directly.
 
 \section{Entering and leaving \texttt{\#BASE} mode}
@@ -21,12 +21,12 @@ The opposite conversion is \cmd{LINT}: convert $X$ to a long
 integer in the current base without entering the split-display
 \texttt{\#BASE} mode.
 
-\subsection{The \texorpdfstring{\flag{KEYⓐ₋ⓕ}}{KEYa-f} flag}
+\subsection{The \texorpdfstring{\texttt{KEYⓐ₋ⓕ}}{KEYa-f} flag}
 
 When \texttt{\#BASE} is active, the top row of letter keys
 (\key{$x^2$}--\key{LN}) doubles for the hex digits \texttt{A}--\texttt{F}
 (more precisely: certain keys take on hex meaning). Toggle this with
-the \flag{KEYⓐ₋ⓕ} flag, default \texttt{SET}; it acts only in
+the \cbflag[s]{KEYⓐ₋ⓕ} flag, default \set; it acts only in
 \texttt{\#BASE}.
 
 \section{Word size}
@@ -37,7 +37,7 @@ size. The status bar shows the current setting (\ann{8-BIT},
 
 \subsection{Choosing a sign mode}
 
-The \menu{BITSET} menu (via \texttt{->BITSET} in the \menu{BASE} menu) offers four signedness models:
+The \mmenu{BITSET} menu (via \texttt{->BITSET} in the \fmenu{BASE} menu) offers four signedness models:
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
@@ -56,9 +56,9 @@ behaves.
 
 \subsection{HP-style stack-wide base mode}
 
-\flag{BASE$_{hp}$} (default \texttt{SET}) makes the chosen base apply
-to \emph{all} stack registers, not just $X$. With \flag{BASE$_{hp}$}
-\texttt{CLEAR}, only $X$ is interpreted in the configured base; the
+\cbflag[s]{BASEⓗⓟ} (default \set) makes the chosen base apply
+to \emph{all} stack registers, not just $X$. With \cbflag[c]{BASEⓗⓟ}
+\clear, only $X$ is interpreted in the configured base; the
 rest of the stack stays in its original type. The HP-style mode is
 the more familiar one for users coming from a 16C.
 
@@ -85,15 +85,18 @@ the more familiar one for users coming from a 16C.
 \cmd{LJ}               & Left-justify $X$ in the current word size. \\
 \cmd{W.SWP}            & Endian-swap word-by-word (16-bit groups). \\
 \cmd{B.SWP}            & Endian-swap byte-by-byte (8-bit groups). \\
+\cmd{ZIP}              & Interleave the low halves of $Y$ and $X$: bit $i$ of $X$ becomes bit $2i$, bit $i$ of $Y$ bit $2i+1$. \\
+\cmd{UNZIP}            & Split $X$ the other way: the even bits to $X$, the odd bits to $Y$. \\
 \cmd{IDIV}, \cmd{MOD}  & Integer division and modulo. \\
+\cmd{RMD}              & Remainder of $Y \div X$ with the sign of $Y$; \cmd{MOD} gives the sign of $X$: $-7$ and $2$ give $-1$ and $1$. In \fmenu{INTS}. \\
 \cmd{DBLR}             & Double precision integer divide remainder. \\
-\cmd{DBL$\times$}, \cmd{DBL$\div$} & Double-precision multiplication and division. \\
+\cmd{DBL×}, \cmd{DBL÷} & Double-precision multiplication and division. \\
 \bottomrule
 \end{tabularx}
 
-The carry and overflow flags (\flag{CARRY}, \flag{OVERFL}) update on
+The carry and overflow flags (\cbflag[?]{CARRY}, \cbflag[?]{OVERFL}) update on
 arithmetic. \cmd{2COMPL} arithmetic that overflows the word size sets
-\flag{OVERFL}.
+\cbflag[s]{OVERFL}.
 
 \section{Other bases}
 
@@ -114,7 +117,7 @@ Display $1729$ (the Hardy--Ramanujan number) in base 12:
 
 \section{The two display lines}
 
-When \texttt{\#BASE} is active and \flag{BASE$_{hp}$} is \texttt{SET},
+When \texttt{\#BASE} is active and \cbflag[s]{BASEⓗⓟ} is \set,
 the top of the screen shows two lines:
 
 \begin{quote}\ttfamily
@@ -135,20 +138,35 @@ mode itself: when on, $X$ shows as a packed BCD with the subscript
 Set up \texttt{HEX 64-BIT 2COMPL}, then:
 
 \begin{example}
-\noindent\texttt{CAFE0000 ENTER 7 BS?}
+\noindent\keysIn{CAFE0000 \mcmd{BS?}}\mviag{\gmenu{BITS}}{F2}\keysIn{ 07}
 \end{example}
 
-\noindent The do-if-true rule applies: the next program step runs
-only if bit 7 is set.
+\noindent \cmd{BS?} takes the bit number as its operand, at the
+\texttt{BS?\,\_\_} prompt, not from the stack. The do-if-true rule
+applies: the next program step runs only if bit 7 is set. Keyed from
+the keyboard, the example gives \screenRes{false}, since the low 16 bits of
+\texttt{0xCAFE0000} are all clear.
 
 \paragraph{Count the number of 1-bits in \texttt{0xDEADBEEF}.}
 \begin{example}
-\noindent\texttt{DEADBEEF \#B}\quad gives 24.
+\noindent\keysIn{DEADBEEF \mcmd{\#B}}\mviaf{\gmenu{BITS}}{F4}\quad gives
+\screenRes{18₁₆}, which is 24.
+\end{example}
+
+\paragraph{Interleave two bit patterns.}
+In base 2:
+\begin{example}
+\noindent\keysIn{1100 \pcmd{ENTER} 1010 \mcmd{ZIP}}\mviaf{\gmenu{BITS}}{F5}\quad gives
+\screenRes{1110\,0100₂}. \mcmd{UNZIP} (\mmenuatf{BITS}{F6}) returns
+\texttt{1100₂} to $Y$ and \texttt{1010₂} to $X$.
 \end{example}
 
 \paragraph{Generate a mask of the 12 lowest bits.}
 \begin{example}
-\noindent\texttt{12 MASKR}\quad gives \texttt{0FFF}.
+\noindent\keysIn{\mcmd{MASKR}}\mviap{\gmenu{BITS}}{F6}\keysIn{ 12}\quad gives
+\screenRes{1111\,1111\,1111₂}, which is \texttt{FFF} in hexadecimal.
+\cmd{MASKR} takes the bit count as its operand and pushes the mask
+onto the stack, always in base 2.
 \end{example}
 
 \section{Leaving the world of bits cleanly}

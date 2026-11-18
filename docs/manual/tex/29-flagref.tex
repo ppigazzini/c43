@@ -14,7 +14,7 @@ lists every one with extended descriptions.
 \toprule
 \textbf{Flag} & \textbf{Default} & \textbf{Effect when SET} \\
 \midrule
-\flag{1024$^n$}     & CLR & UNIT-mode prefixes are binary (Ki, Mi, ...) instead of decimal SI. \\
+\flag{1024⒏}     & CLR & UNIT-mode prefixes are binary (Ki, Mi, ...) instead of decimal SI. \\
 \flag{ENGOVR}       & CLR & ALL/FIX/SIG overflow uses ENG ($\geq10^{20}$) instead of SCI. \\
 \flag{TRL0}         & SET & ALL and SIG fill the line with zeros when a value has more digits than fit (clear: they are dropped). \\
 \flag{LEAD.0}       & CLR & Show leading zeros in shortint bases 2/4/8/16. \\
@@ -43,7 +43,7 @@ lists every one with extended descriptions.
 \midrule
 \flag{ALPHA}       & CLR & Alpha input mode is active. \\
 \flag{ALP.IN}      & CLR & Alpha entry buffer non-empty. \\
-\flag{ASLIFT}      & SET & Automatic stack-lift on next entry. \\
+\roflag{ASLIFT}      & SET & Automatic stack-lift on next entry. \\
 \flag{eRPN}        & SET & Entry-RPN; \key{ENTER} pushes without duplicating. \\
 \flag{SSIZE8}      & SET & Eight-level stack. \\
 \flag{NUM}         & CLR & Alpha numlock active. \\
@@ -51,8 +51,8 @@ lists every one with extended descriptions.
 \flag{USER}        & CLR & USER-mode keymap active. \\
 \flag{ENDPMT}      & SET & TVM end-payments. \\
 \flag{GROW}        & CLR & Matrix-edit grows past edge instead of wrapping. \\
-\flag{DENFIX}      & CLR & Fraction denominator is fixed at \mcmd{DMX$_n$}. \\
-\flag{DENANY}      & CLR & Fraction denominator can be any integer up to \mcmd{DMX$_n$}. \\
+\flag{DENFIX}      & CLR & Fraction denominator is fixed at \scmd{DMX}. \\
+\flag{DENANY}      & CLR & Fraction denominator can be any integer up to \scmd{DMX}. \\
 \flag{FRACT}       & CLR & Rational fractions mode. \\
 \flag{IRFRAC}      & CLR & Irrational fractions mode (mutually exclusive with FRACT). \\
 \flag{PROPFR}      & SET & Proper (mixed) fractions; clear for improper. \\
@@ -62,9 +62,9 @@ lists every one with extended descriptions.
 \flag{OVERFL}      & CLR & Overflow flag (short-int arithmetic). \\
 \flag{CPXRES}      & SET & Complex results allowed from real inputs. \\
 \flag{SPCRES}      & SET & $\pm\infty$ and NaN propagate; do not raise errors. \\
-\flag{CONV$_{hp}$} & SET & Classic HP unit conversion keys ($\to$). \\
-\flag{CONV$_{us}$} & CLR & US unit preference (clear: UK). \\
-\flag{RP$_{hp}$}   & SET & Classic HP rect/polar ordering in $X,Y$. \\
+\flag{CONVⓗⓟ} & SET & Classic HP unit conversion keys ($\to$). \\
+\flag{CONVⓤⓢ} & CLR & US unit preference (clear: UK). \\
+\flag{RPⓗⓟ}   & SET & Classic HP rect/polar ordering in $X,Y$. \\
 \flag{HP12C}       & CLR & HP-12C standard precision (2 decimals). \\
 \flag{NUM.IN}      & CLR & Numeric entry mode is active. \\
 \flag{IRFR}        & CLR & Predicate: irrational fractions mode preferred. \\
@@ -83,11 +83,11 @@ lists every one with extended descriptions.
 \midrule
 \flag{AUTOFF}      & SET & Auto-shutdown after 10 minutes of inactivity. \\
 \flag{AUTXEQ}      & CLR & Auto-execute a program at power-on. \\
-\flag{LOWBAT}      & CLR & System: low battery detected. \\
-\flag{USB}         & CLR & System: USB power present. \\
+\roflag{LOWBAT}      & CLR & System: low battery detected. \\
+\roflag{USB}         & CLR & System: USB power present. \\
 \flag{IGN1ER}      & CLR & Suppress the next error and self-clear. \\
-\flag{INTING}      & CLR & System: integrator running. \\
-\flag{SOLVING}     & CLR & System: solver running. \\
+\roflag{INTING}      & CLR & System: integrator running. \\
+\roflag{SOLVING}     & CLR & System: solver running. \\
 \flag{⎙EN}    & CLR & Printer enabled. \\
 \flag{⎙ACT}   & CLR & Printer active (printing in progress). \\
 \flag{⎙NORM}  & CLR & Printer mode normal (clear together with ⎙TRACE = manual). \\
@@ -95,7 +95,7 @@ lists every one with extended descriptions.
 \flag{RUNTIM}      & CLR & Stopwatch running. \\
 \flag{QUIET}       & CLR & Beeper disabled. \\
 \flag{SLOW}        & CLR & Slow mode (reduces battery drain). \\
-\flag{$\leftarrow$DROP} & CLR & \key{$\leftarrow$} executes \cmd{DROPx} instead of \cmd{CLX}. \\
+\flag{{\leftarrow}DROP} & CLR & \key{\leftarrow} executes \cmd{DROPx} instead of \cmd{CLX}. \\
 \bottomrule
 \end{tabularx}
 
@@ -164,9 +164,9 @@ whether the underlying mode is active.
 \flag{KEY.LP}  & SET & long-press shortcuts on \fkey{}/\gkey{} keys \\
 \flag{g.2Tp}   & SET & double-tap function keys for g-shift \\
 \flag{SH.4s}   & CLR & shift time-out 4 seconds \\
-\flag{F.1234} / \flag{F.124} / \flag{F.14} & --- & function-key longpress cycle \\
-\flag{M.1234} / \flag{M.124} / \flag{M.14} & --- & math-key longpress cycle \\
-\flag{fg.FUL} / \flag{fg.LIM} / \flag{fg.GR} & --- & menu f/g highlighting \\
+\rbcmd{F.1234} / \rbcmd{F.124} / \rbcmd{F.14} & \rbcmd[s]{F.124} & function-key longpress cycle \\
+\rbcmd{M.1234} / \rbcmd{M.124} / \rbcmd{M.14} & \rbcmd[s]{M.1234} & math-key longpress cycle \\
+\cbflag{fg.FUL} / \cbflag{fg.LIM} / \cbflag{fg.GR} & \cbflag[s]{fg.FUL} & menu f/g highlighting \\
 \flag{AVALID} & SET & \cmd{VALID} runs automatically on leaving PEM or loading a program \\
 \bottomrule
 \end{tabularx}

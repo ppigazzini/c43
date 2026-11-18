@@ -19,18 +19,18 @@ integer and fractional parts of a number:
 \textbf{Preset} & \textbf{Time} & \textbf{Date}       & \textbf{Radix} & \textbf{Integer grp.}     & \textbf{Fraction grp.} \\
 \midrule
 \cmd{S.CHN} (China)  & 24-hour & YYYY-MM-DD          & \mcmdi{RPER.}{PER.} & 4, \mcmdi{ICOM,}{COM,}          & 4, \mcmdi{FCOM,}{COM,} \\
-\cmd{S.EUR} (Europe) & 24-hour & DD.MM.YYYY          & \mcmdi{RCOM,}{COM,} & 3, \mcmd{SPC}          & 3, \mcmd{SPC} \\
+\cmd{S.EUR} (Europe) & 24-hour & DD.MM.YYYY          & \mcmdi{RCOM,}{COM,} & 3, \mcmdi{ISPC␣}{SPC␣}          & 3, \mcmdi{FSPC␣}{SPC␣} \\
 \cmd{S.IND} (India)  & 24-hour & DD.MM.YYYY          & \mcmdi{RPER.}{PER.} & mixed 3+2, \mcmdi{ICOM,}{COM,}  & 2, \mcmdi{FCOM,}{COM,} \\
-\cmd{S.JPN} (Japan)  & 24-hour & YYYY-MM-DD          & \mcmdi{RPER.}{PER.} & 3, \mcmd{SPC}          & 3, \mcmd{SPC} \\
-\cmd{S.UK}  (UK)     & 12-hour & DD.MM.YYYY          & \mcmdi{RPER.}{PER.} & 3, \mcmd{SPC}          & 3, \mcmd{SPC} \\
+\cmd{S.JPN} (Japan)  & 24-hour & YYYY-MM-DD          & \mcmdi{RPER.}{PER.} & 3, \mcmdi{ISPC␣}{SPC␣}          & 3, \mcmdi{FSPC␣}{SPC␣} \\
+\cmd{S.UK}  (UK)     & 12-hour & DD.MM.YYYY          & \mcmdi{RPER.}{PER.} & 3, \mcmdi{ISPC␣}{SPC␣}          & 3, \mcmdi{FSPC␣}{SPC␣} \\
 \cmd{S.USA} (USA)    & 12-hour & MM/DD/YYYY          & \mcmdi{RPER.}{PER.} & 3, \mcmdi{ICOM,}{COM,}          & \mcmdi{FNONE}{NONE} \\
 \midrule
 \cmd{S.DFLT}         & --      & ship default        & --    & --                & -- \\
 \bottomrule
 \end{tabular}
 
-\noindent Separator names (\mcmd{SPC}, \mkey{COM,}, \mkey{PER.},
-\mkey{NONE}) match Table~\ref{tab:regional}. Each preset is a macro
+\noindent Separator names (\mfam{SPC␣}, \mfam{COM,}, \mfam{PER.},
+\mfam{NONE}) match Table~\ref{tab:regional}. Each preset is a macro
 that sets a coordinated bundle of flags (\flag{TDM24},
 \flag{YMD}/\flag{DMY}/\flag{MDY}, \dots), the radix separator the
 \menu{RADIX} menu offers, the grouping widths \cmd{IPGRP} and
@@ -83,14 +83,14 @@ ready in flash. The program runs as soon as the calculator wakes up.
 manually \cmdi{IPGRP}{IPGRP\,2} and \cmdi{IPGRP1}{IPGRP1\,3}.
 
 \paragraph{Long-press control.} \fmenu{PREF}, third page, navigate to the
-flags \flag{F.14}, \flag{F.124}, \flag{F.1234}, \flag{M.14},
-\flag{M.124}, \flag{M.1234}, \flag{fg.GR}, \flag{fg.LIM},
-\flag{fg.FUL}, \flag{g.2Tp}, \flag{SH.4s}; pick the cycle behaviour
+flags \rbcmd{F.14}, \rbcmd{F.124}, \rbcmd{F.1234}, \rbcmd{M.14},
+\rbcmd{M.124}, \rbcmd{M.1234}, \cbflag{fg.GR}, \cbflag{fg.LIM},
+\cbflag{fg.FUL}, \flag{g.2Tp}, \flag{SH.4s}; pick the cycle behaviour
 you prefer.
 
 \paragraph{HP-42S-style stack discipline.}
 \cmd{SSIZE4} (4-stack), clear \flag{eRPN} (classical RPN), set
-\flag{$\leftarrow$DROP} appropriately for your taste on the backspace
+\flag{{\leftarrow}DROP} appropriately for your taste on the backspace
 key. \cmd{SAVEAUT} as \enquote{HP42S compat}.
 
 \paragraph{Dark, minimal status bar.} Clear \flag{SBwoy},
@@ -139,9 +139,9 @@ so that switching between, say, European-engineering mode and
 US-finance mode takes a single \cmd{XEQ}.
 
 Every soft menu setting in the calculator is a programmable
-command: \cmdi{SIG}{SIG\,3}, \cmd{ENGOVR}, \cmdi{DMX}{DMX\,12},
+command: \srbcmd[3]{SIG}, \cmd{ENGOVR}, \cmdi{DMX}{DMX\,12},
 \cmdi{SF}{SF\,'IRFRAC'}, \cmdi{CF}{CF\,'CONVⓗⓟ'}, \cmd{S.EUR},
-\cmd{RWDOT\,⋅}, \cmdi{HIDE}{HIDE\,31}, \cmdi{RNG}{RNG\,6143}, \cmd{SSIZE8},
+\mfamown{RWDOT\,⋅}\cmd{RWDOT\,⋅}, \cmdi{HIDE}{HIDE\,31}, \cmdi{RNG}{RNG\,6143}, \cmd{SSIZE8},
 and so on. Putting them all into a single labelled program turns
 \enquote{my preferred setup} into a saveable, shareable artefact.
 
@@ -160,7 +160,7 @@ form with \cmdi{XPORTP}{XPORTP\,'SETT'}. To activate: \cmdi{XEQ}{XEQ\,'SETT'}.
 \end{example}
 
 \noindent A second program could impose a finance persona
-(\cmdi{FIX}{FIX\,2}, \cmd{RWDOT\,⋅}, US conventions, \cmd{CONVⓗⓟ} set,
+(\srbcmd[2]{FIX}, \cmd{RWDOT\,⋅}, US conventions, \cmd{CONVⓗⓟ} set,
 \dots): switching is then two keystrokes.
 
 \subsection*{Settings the example covers}
@@ -169,7 +169,7 @@ form with \cmdi{XPORTP}{XPORTP\,'SETT'}. To activate: \cmdi{XEQ}{XEQ\,'SETT'}.
 \toprule
 \textbf{Setting} & \textbf{Default} & \textbf{What the example sets} \\
 \midrule
-Display              & SIG/FIX/ENG cycle  & \cmdi{SIG}{SIG\,3} with \cmd{ENGOVR} \\
+Display              & SIG/FIX/ENG cycle  & \srbcmd[3]{SIG} with \cmd{ENGOVR} \\
 Radix                & comma              & wide dot \\
 Multiplier glyph     & $\times$           & $\cdot$ \\
 Complex unit         & $i$ on the right   & $j$ on the left (\cmd{CPXⅉ}, \cmd{CPXmul} clear) \\

@@ -112,7 +112,6 @@ C47_R47_calc.tex          master document (preamble + \input{...} list)
 32-keyboard.tex           Chapter 32
 33-resources.tex          Chapter 33
 figures/r47-display.tex   TikZ figure: screen layout
-figures/r47-keyboard.tex  TikZ figure: keyboard sketch
 figures/r47-stack.tex     TikZ figure: stack diagram
 figures/r47-statusbar.tex TikZ figure: status bar diagram
 ```
