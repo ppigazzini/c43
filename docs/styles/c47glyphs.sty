@@ -151,8 +151,8 @@
     % Redirect uppercase and lowercase letters and digits
     %=== Build a glyph with arbitrary tex code
     \newcommand{\newfontalt}[2]{\newunicodechar{#1}{%
-      \iffontchar\font`#1\begingroup\catcode`#1=12{#1}\endgroup%
-      \else{#2}\fi}}
+      \begingroup\catcode`#1=12\iffontchar\font`#1{#1}%
+      \else{#2}\fi\endgroup}}
     %=== Build a subscript glyph
     \newcommand{\newfontsub}[2]{\newfontalt{#1}{\lsub{#2}}}
     %=== Build a superscript glyph
