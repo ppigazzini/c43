@@ -735,8 +735,6 @@
 #define INTEGRATION_TWO_STAGE_EXIT         // If set allows a level to complete before exiting the integrator
 #undef  INTEGRATION_TWO_STAGE_EXIT
 #define DECNUMDIGITS                    75 // Default number of digits used in the decNumber library
-#define BIG_SCREEN_COEF                  1 // 2 = 2 times the standard screen, that is 800x480. Can be a decimal like 1.333
-#define SIMULATOR_ON_SCREEN_KEYBOARD     1 // Set to 0 if you don't want an onscreen keyboard in addition to the screen
 #define NARROW_SCREEN                    1 // 400x1280 portrait screen
 #undef  USECURVES                          // activate spline curve option in the plot menu
 #define XFN_EXTENDED_2PI_FOR_MOD         1 // for X_MOD only, if detect precise X_PI 1034 digits, it extends pi to 2139 (or as per contxt up to 6147) in XFN only. Needs to by exact, to 0 ULP difference.
@@ -780,20 +778,22 @@
   #define EXTRA_INFO_ON_CALC_ERROR 0
 #endif // TESTSUITE_BUILD
 
+#define RASPBERRY
+#define SIMULATOR_ON_SCREEN_KEYBOARD 1 // Onscreen keyboard in addition to the screen
+#if defined(RASPBERRY)
+  #undef SIMULATOR_ON_SCREEN_KEYBOARD
+  #define SIMULATOR_ON_SCREEN_KEYBOARD 0 // No onscreen keyboard in addition to the screen
+#endif // RASPBERRY
+
+#define BIG_SCREEN_COEF 2 // 2 = 2 times the standard screen, that is 800x480. This must be an integer
+#if (BIG_SCREEN_COEF < 1)
+  #error BIG_SCREEN_COEF must be an integer of 1 or more
+#endif // BIG_SCREEN_COEF < 1
+
 #if (BIG_SCREEN_COEF > 1 && SIMULATOR_ON_SCREEN_KEYBOARD == 1)
-  #undef SIMULATOR_ON_SCREEN_KEYBOARD
-  #define SIMULATOR_ON_SCREEN_KEYBOARD 0
+  #undef BIG_SCREEN_COEF
+  #define BIG_SCREEN_COEF 1
 #endif // BIG_SCREEN_COEF > 1 && SIMULATOR_ON_SCREEN_KEYBOARD == 1
-
-#if !defined(RASPBERRY) && (NARROW_SCREEN == 1)
-  #undef NARROW_SCREEN
-  #define NARROW_SCREEN 0
-#endif // !RASPBERRY && NARROW_SCREEN == 1
-
-#if defined(PC_BUILD) && !defined(RASPBERRY)
-  #undef SIMULATOR_ON_SCREEN_KEYBOARD
-  #define SIMULATOR_ON_SCREEN_KEYBOARD 1
-#endif // PC_BUILD && !RASPBERRY
 
 #define REAL34_WIDTH_TEST 0 // For debugging real34 ALL 0 formating. Use UP/DOWN to shrink or enlarge the available space. The Z register holds the available width.
 

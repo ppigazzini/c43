@@ -3337,7 +3337,79 @@ static void print_label_bytes(const uint8_t* data, int length) {
   printf(")\n");
 }
 
-static bool is_valid_utf8(const char *s, size_t *error_offset);
+static bool is_valid_utf8(const char *s, size_t *error_offset) {
+  const unsigned char *p = (const unsigned char *)s;
+  size_t i = 0;
+  while(*p) {
+    if(*p < 0x80) {
+      p++;
+      i++;
+    }
+    else if((*p & 0xE0) == 0xC0) {
+      if((p[1] & 0xC0) != 0x80 || (*p & 0xFE) == 0xC0) {
+        if(error_offset) {
+          *error_offset = i;
+        }
+        return false;
+      }
+      p += 2;
+      i += 2;
+    }
+    else if((*p & 0xF0) == 0xE0) {
+      if((p[1] & 0xC0) != 0x80 || (p[2] & 0xC0) != 0x80) {
+        if(error_offset) {
+          *error_offset = i;
+        }
+        return false;
+      }
+      uint32_t cp = ((p[0] & 0x0F) << 12) | ((p[1] & 0x3F) << 6) | (p[2] & 0x3F);
+      if(cp < 0x800 || (cp >= 0xD800 && cp <= 0xDFFF)) {
+        if(error_offset) {
+          *error_offset = i;
+        }
+        return false;
+      }
+      if(cp == 0xFFFE || cp == 0xFFFF) {
+        if(error_offset) {
+          *error_offset = i;
+        }
+        return false;
+      }
+      p += 3;
+      i += 3;
+    }
+    else if((*p & 0xF8) == 0xF0) {
+      if((p[1] & 0xC0) != 0x80 || (p[2] & 0xC0) != 0x80 || (p[3] & 0xC0) != 0x80) {
+        if(error_offset) {
+          *error_offset = i;
+        }
+        return false;
+      }
+      uint32_t cp = ((p[0] & 0x07) << 18) | ((p[1] & 0x3F) << 12) | ((p[2] & 0x3F) << 6) | (p[3] & 0x3F);
+      if(cp < 0x10000 || cp > 0x10FFFF) {
+        if(error_offset) {
+          *error_offset = i;
+        }
+        return false;
+      }
+      if((cp & 0xFFFF) == 0xFFFE || (cp & 0xFFFF) == 0xFFFF) {
+        if(error_offset) {
+          *error_offset = i;
+        }
+        return false;
+      }
+      p += 4;
+      i += 4;
+    }
+    else {
+      if(error_offset) {
+        *error_offset = i;
+      }
+      return false;
+    }
+  }
+  return true;
+}
 
 
 bool_t check_label_consistency(const uint8_t* lbl, const char* context) {
@@ -3430,7 +3502,7 @@ void labelCaptionNormal(const calcKey_t *key, GtkWidget *button, GtkWidget *lblF
   else {
     //stringToUtf8(indexOfItems[max(key->primary, -key->primary)].itemSoftmenuName, lbl);
     char sstmp[16];
-    strcpy(sstmp, indexOfItems[max(key->primary, -key->primary)].itemSoftmenuName); 
+    strcpy(sstmp, indexOfItems[max(key->primary, -key->primary)].itemSoftmenuName);
     if((key->primary == ITM_op_j || key->primary == ITM_op_j_pol) && getSystemFlag(FLAG_CPXj)) {
       sstmp[1]++;
     }
@@ -5395,98 +5467,24 @@ static int16_t _keyCodeFromGdkKey(uint32_t gdkK) {
       }
     }
 
-static bool is_valid_utf8(const char *s, size_t *error_offset) {
-  const unsigned char *p = (const unsigned char *)s;
-  size_t i = 0;
-  while(*p) {
-    if(*p < 0x80) {
-      p++;
-      i++;
-    }
-    else if((*p & 0xE0) == 0xC0) {
-      if((p[1] & 0xC0) != 0x80 || (*p & 0xFE) == 0xC0) {
-        if(error_offset) {
-          *error_offset = i;
-        }
-        return false;
-      }
-      p += 2;
-      i += 2;
-    }
-    else if((*p & 0xF0) == 0xE0) {
-      if((p[1] & 0xC0) != 0x80 || (p[2] & 0xC0) != 0x80) {
-        if(error_offset) {
-          *error_offset = i;
-        }
-        return false;
-      }
-      uint32_t cp = ((p[0] & 0x0F) << 12) | ((p[1] & 0x3F) << 6) | (p[2] & 0x3F);
-      if(cp < 0x800 || (cp >= 0xD800 && cp <= 0xDFFF)) {
-        if(error_offset) {
-          *error_offset = i;
-        }
-        return false;
-      }
-      if(cp == 0xFFFE || cp == 0xFFFF) {
-        if(error_offset) {
-          *error_offset = i;
-        }
-        return false;
-      }
-      p += 3;
-      i += 3;
-    }
-    else if((*p & 0xF8) == 0xF0) {
-      if((p[1] & 0xC0) != 0x80 || (p[2] & 0xC0) != 0x80 || (p[3] & 0xC0) != 0x80) {
-        if(error_offset) {
-          *error_offset = i;
-        }
-        return false;
-      }
-      uint32_t cp = ((p[0] & 0x07) << 18) | ((p[1] & 0x3F) << 12) | ((p[2] & 0x3F) << 6) | (p[3] & 0x3F);
-      if(cp < 0x10000 || cp > 0x10FFFF) {
-        if(error_offset) {
-          *error_offset = i;
-        }
-        return false;
-      }
-      if((cp & 0xFFFF) == 0xFFFE || (cp & 0xFFFF) == 0xFFFF) {
-        if(error_offset) {
-          *error_offset = i;
-        }
-        return false;
-      }
-      p += 4;
-      i += 4;
-    }
-    else {
-      if(error_offset) {
-        *error_offset = i;
-      }
+#if (SIMULATOR_ON_SCREEN_KEYBOARD == 1)
+  static bool check_utf_string(const char *widget_name, const char *what, const char *s) {
+    if(!s) {
       return false;
     }
-  }
-  return true;
-}
-
-static bool check_utf_string(const char *widget_name, const char *what, const char *s) {
-  if(!s) {
+    size_t bad_pos = 0;
+    if(!is_valid_utf8(s, &bad_pos)) {
+      printf("*** UTF-8 ERROR in %s %s at byte offset %zu ***\n", widget_name, what, bad_pos);
+      printf("Corrupted string: ");
+      for(const char *p = s; *p; p++) {
+        printf("\\x%02x", (unsigned char)*p);
+      }
+      printf("\n");
+      return true;
+    }
     return false;
   }
-  size_t bad_pos = 0;
-  if(!is_valid_utf8(s, &bad_pos)) {
-    printf("*** UTF-8 ERROR in %s %s at byte offset %zu ***\n", widget_name, what, bad_pos);
-    printf("Corrupted string: ");
-    for(const char *p = s; *p; p++) {
-      printf("\\x%02x", (unsigned char)*p);
-    }
-    printf("\n");
-    return true;
-  }
-  return false;
-}
 
-#if (SIMULATOR_ON_SCREEN_KEYBOARD == 1)
 #define CHECK_WIDGET_CONSISTENCY_CHECK(widget_var, widget_name) do {                                                  \
     GtkWidget *widget = widget_var;                                                                                   \
     if(!widget) {                                                                                                     \
@@ -5626,13 +5624,10 @@ void check_all_btn_widgets_for_consistency(void) {
     CHECK_WIDGET_CONSISTENCY_CHECK(btn84A, "btn84A");
     CHECK_WIDGET_CONSISTENCY_CHECK(btn85A, "btn85A");
 
-#if defined(VERBOSE_MINIMUM)
+    #if defined(VERBOSE_MINIMUM)
     printf("Consistency check complete - none found.\n");
-#endif //VERBOSE_MINIMUM
-
-}
-#endif // SIMULATOR_ON_SCREEN_KEYBOARD == 1
-
+    #endif //VERBOSE_MINIMUM
+  }
   // A mouse press on a key goes to the key buffer, with the f shift for the middle button and the g shift for the right one. GTK repeats the press of a
   // double or triple click, and the repeat is not a press of its own.
   static gboolean guiKeyPressed(GtkWidget *widget, GdkEvent *event, gpointer data) {
@@ -5659,6 +5654,8 @@ void check_all_btn_widgets_for_consistency(void) {
     }
     return FALSE;
   }
+#endif // SIMULATOR_ON_SCREEN_KEYBOARD == 1
+
 
   /********************************************//**
   * \brief Creates the calc's GUI window with all the widgets
@@ -6909,6 +6906,7 @@ int keyCntA = 0;
 
       if(!headlessMode) {
         gtk_widget_show_all(frmCalc);
+        check_all_btn_widgets_for_consistency();
       }
 
     #else // SIMULATOR_ON_SCREEN_KEYBOARD == 0
@@ -6923,6 +6921,7 @@ int keyCntA = 0;
       g_signal_connect(frmCalc, "delete-event", G_CALLBACK(deleteCalc), NULL);
       g_signal_connect(frmCalc, "key_press_event", G_CALLBACK(keyPressed), NULL);
       g_signal_connect(frmCalc, "key_release_event", G_CALLBACK(keyReleased), NULL);  //JM CTRL
+      g_signal_connect(frmCalc, "configure-event", G_CALLBACK(onConfigureEvent), NULL);
 
       gtk_widget_add_events(GTK_WIDGET(frmCalc), GDK_CONFIGURE);
 
@@ -6947,13 +6946,11 @@ int keyCntA = 0;
 
       if(!headlessMode) {
         gtk_widget_show_all(frmCalc);
+        gtk_window_fullscreen(GTK_WINDOW(frmCalc));
+        gdk_window_set_cursor(gtk_widget_get_window(GTK_WIDGET(frmCalc)), gdk_cursor_new_from_name(gtk_widget_get_display(GTK_WIDGET(frmCalc)), "none"));
       }
     #endif //  (SIMULATOR_ON_SCREEN_KEYBOARD == 1)
     lcd_buffer = malloc(SCREEN_HEIGHT*(SCREEN_WIDTH/8+2)+2)+2;
     lcd_clear_buf ();
-
-    if(!headlessMode) {
-      check_all_btn_widgets_for_consistency();
-    }
   }
 #endif // PC_BUILD
