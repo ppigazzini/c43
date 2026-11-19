@@ -921,7 +921,7 @@ static void clickKey(const char *data) {
 static int pressShift(Jim_Interp *interp, bool_t g) {
   const calcKey_t *keys = getSystemFlag(FLAG_USER) ? kbd_usr : kbd_std;
   int fgKey = -1;
-  char data[3];
+  char data[12]; // 10 digits + minus sign + trailing 0
   for(int i = 0; i < 37; i++) {
     if(keys[i].primary == (g ? ITM_SHIFTg : ITM_SHIFTf)) {
       snprintf(data, sizeof(data), "%02d", i);
