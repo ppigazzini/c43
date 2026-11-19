@@ -1,5 +1,12 @@
 C47__ManualFont change log:
 
+19. Removed many glyphs
+- found in Latin Modern Sans or Latin Modern Math via the fallbacks:
+  ° Pi Sigma Sun (U+2299) angle measuredangle
+- recreated by superposition:
+  bold superscript x (U+02E3), BST (U+21C9), SST (U+21CB), polar (U+229A)
+- replaced + and minus with those from Latin Modern Math
+
 18. Halves of tiny gaussian bells
 - Built by hand (U+E008 to U+E00B)
 

@@ -1,5 +1,8 @@
 C47__KeysFont change log:
 
+9. Replaced glyphs
+- replaced + and minus with those from Latin Modern Math
+
 8. Removed x under root and y under root
 - and superscript 2 (U+2162)
 - adjusted right limit of xth root accordingly
