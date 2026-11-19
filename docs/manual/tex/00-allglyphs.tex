@@ -1,0 +1,91 @@
+% =============================================================================
+\chapter{All Glyphs}\label{ch:allglyphs}
+% =============================================================================
+
+This chapter shows all the glyphs in the calculator's fonts.
+
+C47\_\_StandardFont is also shown as rendered with the Manual fonts.
+
+\definecolor{darkred}{HTML}{800000}
+\definecolor{darkgreen}{HTML}{008000}
+\definecolor{darkblue}{HTML}{0000A0}
+
+The colors in the table document the rendered glyph origin:
+\begin{description}[labelwidth=1cm]
+\item[Black] The glyph exists in the rendering font.
+\item[\textcolor{darkblue}{Blue}] The glyph comes from one of the fallback fonts.
+\item[\textcolor{darkgreen}{Green}] The glyph is created from one or two glyphs 
+from some font, sometimes resized and raised/lowered.
+\item[\textcolor{darkred}{Red}] The glyph comes from the calculator's font.
+\end{description}
+
+\input{00-allglyphs-table.tex}
+
+\newpage
+% =============================================================================
+\section{C47\_\_StandardFont}
+% =============================================================================
+
+\makeatletter
+  \font\rfontpua="[\cglyphs@fontdir C47__ManualFont.ttf]:" at 10pt\relax % Private Use Area
+  \font\rfont="[\cglyphs@fontdir C47__StandardFont.ttf]:" at 10pt\relax
+\makeatother
+
+\subsection{Rendered as it is}
+{\rfont \allglyphs}
+
+\newpage
+\subsection{Rendered with \textbackslash rfontmnu (slightly bold \& condensed C47\_\_ManualFont ++)}
+{\rfontmnu \allglyphs}
+
+\newpage
+\subsection{Rendered with bold \textbackslash rfontmnu (slightly bold \& condensed C47\_\_ManualFont ++)}
+{\rfontmnu \bfseries \allglyphs}
+
+\newpage
+\subsection{Rendered with italic \textbackslash rfontmnu (slightly bold \& condensed C47\_\_ManualFont ++)}
+{\rfontmnu \itshape  \allglyphs}
+
+\newpage
+\subsection{Rendered with bold italic \textbackslash rfontmnu (slightly bold \& condensed C47\_\_ManualFont ++)}
+{\rfontmnu \bfseries \itshape \allglyphs}
+
+\newpage
+\subsection{Rendered with \textbackslash rfontkey (C47\_\_KeysFont ++)}
+{\rfontkey\allglyphs}
+
+\newpage
+\subsection{Rendered with \textbackslash rfontman (C47\_\_ManualFont ++)}
+{\rfontman \allglyphs}
+
+\newpage
+\subsection{Rendered with \textbackslash sffamily (Latin Modern Sans +)}
+{\sffamily \allglyphs}
+
+\newpage
+\subsection{Rendered with \textbackslash rmfamily (Latin Modern Roman +)}
+{\rmfamily \allglyphs}
+
+\newpage
+% =============================================================================
+\section{C47\_\_NumericFont}
+% =============================================================================
+
+\makeatletter
+  \font\rfont="[\cglyphs@fontdir C47__NumericFont.ttf]:" at 10pt\relax
+\makeatother
+
+\subsection{Rendered as it is}
+{\rfont \allglyphs}
+
+\newpage
+% =============================================================================
+\section{C47\_\_TinyFont}
+% =============================================================================
+
+\makeatletter
+  \font\rfont="[\cglyphs@fontdir C47__TinyFont.ttf]:" at 10pt\relax
+\makeatother
+
+\subsection{Rendered as it is}
+{\rfont \allglyphs}

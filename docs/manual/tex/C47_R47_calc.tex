@@ -965,6 +965,7 @@ Manual typeset \BuildDate.
 \input{33-resources.tex}
 % The glyph table, only with make pdf GLYPHS=1 (docs/manual/Makefile).
 \ifdefined\cglyphtable
+  \appendix
   \InputIfFileExists{00-allglyphs.tex}{}{\typeout{GLYPHS: tex/00-allglyphs.tex not found, no glyph appendix}}
 \fi
 
