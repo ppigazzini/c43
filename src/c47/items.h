@@ -2895,7 +2895,7 @@
 #define ITM_42KEYX                  2796
 #define ITM_42VRMNU                 2797
 #define ITM_42PROMPT                2798
-#define ITM_2799                    2799 //spares for 42s compatibility functions
+#define ITM_42RTN                   2799
 
 #define ITM_LBSFT2toPA              2800
 #define ITM_PAtoLBSFT2              2801
