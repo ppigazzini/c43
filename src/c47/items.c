@@ -266,7 +266,7 @@ bool_t isFunctionOldParam16(uint16_t func) {
 
     bool_t undoSavedThisStep = false;  // true only when saveForUndo ran for this step, so the error path never undoes to a snapshot not taken (e.g. inside a running program)
     //do not store parameters for the commands ending or stopping a program as that is killing the prior RCL TI
-    bool_t funcIsProgramStopControl = (func == ITM_END || func == ITM_RTN || func == ITM_STOP || func == ITM_RTNP1 || func == ITM_42RTN);
+    bool_t funcIsProgramStopControl = (func == ITM_END || func == ITM_RTN || func == ITM_STOP || func == ITM_RTNP1 || func == ITM_RTNSTP);
     if(!funcIsProgramStopControl) {
       lastFunc = func;
       lastParam = param;
