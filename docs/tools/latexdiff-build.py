@@ -1191,8 +1191,32 @@ def main(argv: list[str] | None = None) -> int:
         worktrees.append(path)
         return path
 
+    def snapshot(rev: str, name: str) -> Path:
+        # The files of a revision, read out of the repository with
+        # `git archive`. Nothing is written into .git, where
+        # `git worktree add` records its checkout, so a run without
+        # --merge works in a checkout it may not write to.
+        # --merge keeps the worktree: the test merge needs a checkout.
+        # `tar -m`: each file takes the time of the run, as in a checkout.
+        # With the commit's time luaotfload takes its cached font as
+        # current, and the cache names the font file of the run before,
+        # in a folder that is gone.
+        path = tmp / name
+        path.mkdir()
+        tar = subprocess.run(["git", "archive", "--format=tar", rev],
+                             cwd=root, capture_output=True)
+        if tar.returncode:
+            print(f"ERROR: no revision {rev!r}\n{tar.stderr.decode(errors='replace')}",
+                  file=sys.stderr)
+            raise SystemExit(2)
+        if subprocess.run(["tar", "-x", "-m", "-C", str(path)],
+                          input=tar.stdout).returncode:
+            print(f"ERROR: revision {rev!r} does not unpack into {path}", file=sys.stderr)
+            raise SystemExit(2)
+        return path
+
     try:
-        old = worktree(args.old, "old")
+        old = snapshot(args.old, "old")
         # The PDF keeps its name, which CI takes as its artefact. Outside CI a
         # copy states what it was compared against: _vs_OLD_ and the first
         # eight digits of OLD's commit, the default one included.
@@ -1213,7 +1237,7 @@ def main(argv: list[str] | None = None) -> int:
                 return 2
             print(f"test merged {args.merge} onto {args.old}")
         elif args.new:
-            new = worktree(args.new, "new")
+            new = snapshot(args.new, "new")
         else:
             new = root                                  # the working tree
 
