@@ -179,7 +179,7 @@
     \newfontchars{0x249c}{0x0061}{26}{sub} % subscript a-z
     \newfontchars{0x24b6}{0x0041}{26}{sup} % superscript A-Z
     \newfontchars{0x24d0}{0x0041}{26}{sub} % subscript A-Z
-    \newfontalt{⑽}{\textscale{0.75}{10}} % 10 for x10
+    \newfontalt{⑽}{\ifmmode\mathsmaller{10}\else\textscale{0.75}{10}\fi} % 10 for x10
 
     \newcommand{\supc}[1]{%
       \directlua{
