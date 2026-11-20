@@ -1205,10 +1205,13 @@ def main(argv: list[str] | None = None) -> int:
         path.mkdir()
         tar = subprocess.run(["git", "archive", "--format=tar", rev],
                              cwd=root, capture_output=True)
-        if tar.returncode or subprocess.run(["tar", "-x", "-m", "-C", str(path)],
-                                            input=tar.stdout).returncode:
+        if tar.returncode:
             print(f"ERROR: no revision {rev!r}\n{tar.stderr.decode(errors='replace')}",
                   file=sys.stderr)
+            raise SystemExit(2)
+        if subprocess.run(["tar", "-x", "-m", "-C", str(path)],
+                          input=tar.stdout).returncode:
+            print(f"ERROR: revision {rev!r} does not unpack into {path}", file=sys.stderr)
             raise SystemExit(2)
         return path
 
