@@ -1815,6 +1815,8 @@ bool_t isFunctionOldParam16(uint16_t func) {
   #define S18_fnXXfn_RDP     fnXXfn_RDP
   #define S18_fnXXfn_RSD     fnXXfn_RSD
   #define S18_fnP_All_Regs   fnP_All_Regs
+  #define S18_fnXShow        fnXShow
+  #define KST_xfn            fnKeysManagement
 #else //OPTION_XFN_1000
   #define S18_fnEdit         itemToBeCoded
   #define S18_fnXXfn         itemToBeCoded
@@ -1852,6 +1854,8 @@ bool_t isFunctionOldParam16(uint16_t func) {
   #define S18_fnXXfn_RDP     itemToBeCoded
   #define S18_fnXXfn_RSD     itemToBeCoded
   #define S18_fnP_All_Regs   itemToBeCoded
+  #define S18_fnXShow        itemToBeCoded
+  #define KST_xfn            itemToBeCoded
 #endif //OPTION_XFN_1000
 
 #if defined(OPTION_INFSUMS)
@@ -1863,12 +1867,6 @@ bool_t isFunctionOldParam16(uint16_t func) {
   #define INF_FNCT           CAT_NONE
   #define INF_TM             NOPARAM
 #endif //OPTION_INFSUMS
-
-#if defined(OPTION_XFN_1000)
-  #define KST_xfn            fnKeysManagement
-#else //!OPTION_XFN_1000
-  #define KST_xfn            itemToBeCoded
-#endif //OPTION_XFN_1000
 
 #if defined(OPTION_EML)
   #define EML_fnEML          fnEML
@@ -4550,7 +4548,7 @@ TO_QSPI const item_t indexOfItems[] = {
 /* 2549 */  { fnRange,                         TM_VALUE,                    "RNG",                                         "RNG",                                         (0 << TAM_MAX_BITS) |  6145, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NUMBER_16    | HG_ENABLED         },
 /* 2550 */  { fnYYDflt,                        TM_VALUE_TRK,                "YY",                                          "YY",                                          (0 << TAM_MAX_BITS) |  9999, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NUMBER_16    | HG_ENABLED         },
 /* 2551 */  { fnDenMax,                        TM_VALUE_MAX,                "DMX",                                         "DMX",                                         (0 << TAM_MAX_BITS) |MAX_DENMAX, CAT_FNCT|SLS_ENABLED | US_ENABLED   | EIM_DISABLED | PTP_NUMBER_16    | HG_ENABLED         },
-/* 2552 */  { fnXShow,                       NOPARAM,                    "XSHOW",                                       "XSHOW",                                          (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_UNCHANGED | EIM_DISABLED | PTP_NONE         | HG_ENABLED         | RESULT_IN_X },
+/* 2552 */  { S18_fnXShow,                   NOPARAM,                    "XSHOW",                                       "XSHOW",                                          (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_UNCHANGED | EIM_DISABLED | PTP_NONE         | HG_ENABLED         | RESULT_IN_X },
 /* 2553 */  { fnPseudoMenu,                    (2<<14) + MNU_BITS,          "BITS" STD_CR "2",                             "BITSHFT",                                     (0 << TAM_MAX_BITS) |     0, CAT_NONE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 
 
