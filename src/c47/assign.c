@@ -552,10 +552,10 @@ TO_QSPI const calcKey_t kbd_xfn_C47[37] = { //C47 XFN keyset
   {21 , ITM_TO_XFN        , ITM_RI            , ITM_TGLFRT        , ITM_NULL          , ITM_A             , ITM_a             , ITM_SIGMA         , ITM_REG_A         },
   {22 , ITM_1ONX_XFN      , ITM_POWER_XFN     , ITM_HASH_JM       , ITM_NUMBER_SIGN   , ITM_B             , ITM_b             , ITM_CIRCUMFLEX    , ITM_REG_B         },
   {23 , ITM_SQRT_XFN      , ITM_SQR_XFN       , ITM_ms            , ITM_ROOT_SIGN     , ITM_C             , ITM_c             , ITM_ROOT_SIGN     , ITM_REG_C         },
-  {24 , ITM_LOG_XFN       , ITM_10X_XFN       , ITM_dotD          , ITM_NULL          , ITM_D             , ITM_d             , ITM_LG_SIGN       , ITM_REG_D         },
+  {24 , ITM_LOG_XFN       , ITM_10X_XFN       , ITM_toREAL_XFN    , ITM_NULL          , ITM_D             , ITM_d             , ITM_LG_SIGN       , ITM_REG_D         },
   {25 , ITM_LN_XFN        , ITM_EXP_XFN       , ITM_LBL           , ITM_NULL          , ITM_E             , ITM_e             , ITM_LN_SIGN       , ITM_REG_E         },
   {26 , ITM_XEQ           , ITM_AIM           , ITM_GTO           , ITM_NULL          , ITM_F             , ITM_f             , ITM_alpha         , ITM_alpha         },
-  {31 , ITM_3STO          , ITM_MAGNITUDE     , ITM_ARG           , ITM_NULL          , ITM_G             , ITM_g             , ITM_VERTICAL_BAR  , ITM_REG_G         },
+  {31 , ITM_3STO          , ITM_ABS_XFN       , ITM_ARG           , ITM_NULL          , ITM_G             , ITM_g             , ITM_VERTICAL_BAR  , ITM_REG_G         },
   {32 , ITM_3RCL          , ITM_PC            , ITM_DELTAPC       , ITM_NULL          , ITM_H             , ITM_h             , ITM_DELTA         , ITM_REG_H         },
   {33 , ITM_3DROP         , ITM_pi_XFN        , ITM_XTHROOT_XFN   , ITM_NULL          , ITM_I             , ITM_i             , ITM_pi            , ITM_REG_I         },
   {34 , ITM_sin_XFN       , ITM_arcsin_XFN    , ITM_op_j          , ITM_NULL          , ITM_J             , ITM_j             , ITM_SIN_SIGN      , ITM_REG_J         },
@@ -583,7 +583,7 @@ TO_QSPI const calcKey_t kbd_xfn_C47[37] = { //C47 XFN keyset
   {75 , ITM_SUB_XFN       , -MNU_PRINT        , -MNU_IO           , ITM_MINUS         , ITM_UNDERSCORE    , ITM_EulerE        , ITM_MINUS         , ITM_NULL          },
   {81 , ITM_EXIT1         , ITM_OFF           , ITM_SNAP          , ITM_EXIT1         , ITM_EXIT1         , ITM_OFF           , ITM_SNAP          , ITM_EXIT1         },
   {82 , ITM_0             , ITM_VIEW          , ITM_TIMER         , ITM_0             , ITM_COLON         , ITM_SEMICOLON     , ITM_0             , ITM_0             },
-  {83 , ITM_PERIOD        , ITM_SHOW          , -MNU_INFO         , ITM_PERIOD        , ITM_COMMA         , ITM_NUMBER_SIGN   , ITM_PERIOD        , ITM_PERIOD        },
+  {83 , ITM_PERIOD        , ITM_XSHOW         , -MNU_INFO         , ITM_PERIOD        , ITM_COMMA         , ITM_NUMBER_SIGN   , ITM_PERIOD        , ITM_PERIOD        },
   {84 , ITM_RS            , ITM_PR            , -MNU_TEST         , ITM_NULL          , ITM_QUESTION_MARK , ITM_EXCLAMATION_MARK, ITM_SLASH         , ITM_RS            },
   {85 , ITM_ADD_XFN       , -MNU_CATALOG      , -MNU_CONST        , ITM_PLUS          , ITM_SPACE         , -MNU_AIMCATALOG   , ITM_PLUS          , ITM_NULL          }
 };
@@ -595,10 +595,10 @@ TO_QSPI const calcKey_t kbd_xfn_R47[37] = { //R47 XFN keyset
   {21 , ITM_SQR_XFN       , ITM_op_j          , ITM_toREC2        , ITM_NULL          , ITM_A             , ITM_a             , ITM_op_i_char     , ITM_REG_A         },
   {22 , ITM_SQRT_XFN      , ITM_op_j_pol      , ITM_toPOL2        , ITM_ROOT_SIGN     , ITM_B             , ITM_b             , ITM_ROOT_SIGN     , ITM_REG_B         },
   {23 , ITM_1ONX_XFN      , ITM_XFACT         , ITM_ms            , ITM_NULL          , ITM_C             , ITM_c             , ITM_EXCLAMATION_MARK, ITM_REG_C         },
-  {24 , ITM_POWER_XFN     , ITM_XTHROOT_XFN   , ITM_dotD          , ITM_NULL          , ITM_D             , ITM_d             , ITM_CIRCUMFLEX    , ITM_REG_D         },
+  {24 , ITM_POWER_XFN     , ITM_XTHROOT_XFN   , ITM_toREAL_XFN    , ITM_NULL          , ITM_D             , ITM_d             , ITM_CIRCUMFLEX    , ITM_REG_D         },
   {25 , ITM_LOG_XFN       , ITM_10X_XFN       , ITM_RI            , ITM_NULL          , ITM_E             , ITM_e             , ITM_EulerE        , ITM_REG_E         },
   {26 , ITM_LN_XFN        , ITM_EXP_XFN       , ITM_HASH_JM       , ITM_NUMBER_SIGN   , ITM_F             , ITM_f             , ITM_NUMBER_SIGN   , ITM_REG_F         },
-  {31 , ITM_3STO          , ITM_MAGNITUDE     , ITM_ARG           , ITM_NULL          , ITM_G             , ITM_g             , ITM_VERTICAL_BAR  , ITM_REG_G         },
+  {31 , ITM_3STO          , ITM_ABS_XFN       , ITM_ARG           , ITM_NULL          , ITM_G             , ITM_g             , ITM_VERTICAL_BAR  , ITM_REG_G         },
   {32 , ITM_3RCL          , ITM_PC            , ITM_DELTAPC       , ITM_NULL          , ITM_H             , ITM_h             , ITM_DELTA         , ITM_REG_H         },
   {33 , ITM_3DROP         , ITM_pi_XFN        , ITM_TO_XFN        , ITM_NULL          , ITM_I             , ITM_i             , ITM_pi            , ITM_REG_I         },
   {34 , ITM_DRG_XFN       , ITM_USERMODE      , ITM_ASSIGN        , ITM_NULL          , ITM_J             , ITM_j             , ITM_op_j_char     , ITM_REG_J         },
@@ -626,7 +626,7 @@ TO_QSPI const calcKey_t kbd_xfn_R47[37] = { //R47 XFN keyset
   {75 , ITM_SUB_XFN       , -MNU_PROB         , -MNU_FIN          , ITM_MINUS         , ITM_Y             , ITM_y             , ITM_MINUS         , ITM_NULL          },
   {81 , ITM_EXIT1         , ITM_OFF           , -MNU_INFO         , ITM_EXIT1         , ITM_EXIT1         , ITM_OFF           , ITM_SNAP          , ITM_EXIT1         },
   {82 , ITM_0             , ITM_VIEW          , -MNU_IO           , ITM_0             , ITM_Z             , ITM_z             , ITM_0             , ITM_0             },
-  {83 , ITM_PERIOD        , ITM_SHOW          , ITM_TGLFRT        , ITM_PERIOD        , ITM_COMMA         , ITM_SEMICOLON     , ITM_PERIOD        , ITM_PERIOD        },
+  {83 , ITM_PERIOD        , ITM_XSHOW         , ITM_TGLFRT        , ITM_PERIOD        , ITM_COMMA         , ITM_SEMICOLON     , ITM_PERIOD        , ITM_PERIOD        },
   {84 , ITM_RS            , ITM_PR            , -MNU_PFN          , ITM_NULL          , ITM_QUESTION_MARK , ITM_COLON         , ITM_SLASH         , ITM_RS            },
   {85 , ITM_ADD_XFN       , -MNU_CATALOG      , -MNU_CONST        , ITM_PLUS          , ITM_SPACE         , -MNU_AIMCATALOG   , ITM_PLUS          , ITM_NULL          }
 };

@@ -2623,7 +2623,7 @@
 #define ITM_RNG                     2549
 #define ITM_YY_DFLT                 2550
 #define ITM_DENMAX2                 2551
-#define ITM_2552                    2552 // General items / any items spare
+#define ITM_XSHOW                   2552
 
 #define ITM_BITSp2                  2553
 #define ITM_DEG2_XFN                2554
@@ -2654,7 +2654,7 @@
 #define ITM_MODANG_XFN              2578
 #define ITM_TO_XFN                  2579
 #define ITM_CHS_XFN                 2580
-#define ITM_2581                    2581
+#define ITM_ABS_XFN                 2581
 #define ITM_DRG_XFN                 2582
 #define ITM_SQR_XFN                 2583
 #define ITM_XTHROOT_XFN             2584
@@ -2673,7 +2673,7 @@
 #define ITM_4SWAP                   2595
 
 
-#define ITM_2596                    2596 // General items / any items spare
+#define ITM_toREAL_XFN              2596
 #define ITM_EML                     2597
 #define ITM_MtoTH                   2598
 #define ITM_THtoM                   2599

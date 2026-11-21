@@ -23,6 +23,8 @@
   }
   void fnXXfn(uint16_t function) {
   }
+  void fnXSHOW(uint16_t unusedButMandatoryParameter) {
+  }
   bool_t registerFMAOutputString(calcRegister_t regist, char* prefix, char *displayString) {
   return 0;
   }
@@ -85,6 +87,10 @@
   void fnXXfn_RSD                 (uint16_t digits) {
   }
   void fnXXfn_CHS                 (uint16_t registerNo) {
+  }
+  void fnXXfn_ABS                 (uint16_t registerNo) {
+  }
+  void fnXXfn_toREAL              (uint16_t registerNo) {
   }
 
 
@@ -189,6 +195,13 @@
 // ** Typ: SIN( Y*Z+T ) or SIN (r00*r01+r02) or SIN (M*N+O)
 // **
 // ******************************************************
+
+
+void fnXShow(uint16_t unusedButMandatoryParameter) {
+  showSoftmenu(-MNU_XXFCNS);
+  fnC47Show(NOPARAM);
+}
+
 
 const bool_t use1071 = true;
 #define maxAllowedDigits  (use1071 ? 1000 : 68)
@@ -315,6 +328,8 @@ typedef struct {
       { ITM_RDP_XFN    , FT_MONADIC, NOANG},
       { ITM_RSD_XFN    , FT_MONADIC, NOANG},
       { ITM_CHS_XFN    , FT_MONADIC, NOANG},
+      { ITM_ABS_XFN    , FT_MONADIC, NOANG},
+      { ITM_toREAL_XFN , FT_MONADICOUT1, NOANG},
       { ITM_atan2_XFN  , FT_DYADIC , NOANG},
       { ITM_ADD_XFN    , FT_DYADIC , NOANG},
       { ITM_SUB_XFN    , FT_DYADIC , NOANG},
@@ -733,6 +748,12 @@ static void replaceSeparatorWithFigureSpace(char *displayString) {              
   void fnXXfn_CHS                 (uint16_t registerNo) {
     fnXfnIndirect(registerNo, ITM_CHS_XFN, 0);
   }
+  void fnXXfn_ABS                 (uint16_t registerNo) {
+    fnXfnIndirect(registerNo, ITM_ABS_XFN, 0);
+  }
+  void fnXXfn_toREAL              (uint16_t registerNo) {
+    fnXfnIndirect(registerNo, ITM_toREAL_XFN, 0);
+  }
 
 
   void processResultantLongReal(uint16_t registerNo, int function, int functionType, real_t *paramX, real_t *paramY, real_t *paramTemp, angularMode_t *angleMode, angularMode_t *tmpAngle) {
@@ -834,6 +855,52 @@ static void replaceSeparatorWithFigureSpace(char *displayString) {              
   }
 
 
+  void processResultantReal(uint16_t registerNo, int function, int functionType, real_t *paramX, real_t *paramY, real_t *paramTemp, angularMode_t *angleMode, angularMode_t *tmpAngle) {
+    realContext_t c = ctxtReal34;
+    c.round = roundingModeTable[displayRoundingMode];  // the SHOW string is X x Y + Z rounded once to 34 digits by DRM
+
+    realPlus(paramX, paramX, &c);
+
+    #if defined(DEBUG_XFN)
+      printRegisterToConsole(REGISTER_X, "\nX:", "\n");
+      realToString(paramX, tmpString);
+      tmpString[debugLongNumberLimit]=0;
+      printf("Output: %s\n", tmpString);
+    #endif //DEBUG_XFN
+
+
+//--------//--------//-- Processing stack output with paramX as the output --//--------//--------//--------
+
+    setSystemFlag(FLAG_ASLIFT);
+    liftStack();
+    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+    convertRealToResultRegister(paramX, REGISTER_X, *angleMode);
+    adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
+
+    //debug stack output
+    #if defined(DEBUG_XFN)
+      printRegisterToConsole(REGISTER_Z, "\nZ:", "\n");
+      printRegisterToConsole(REGISTER_Y, "\nY:", "\n");
+      printRegisterToConsole(REGISTER_X, "\nX:", "\n");
+    #endif //DEBUG_XFN
+
+
+    //Step 6: drop T, A, B for a successful dyadic function
+    if(lastErrorCode == 0) {
+      fnDropY(NOPARAM);
+      fnDropY(NOPARAM);
+    }
+
+    #if defined(DEBUG_XFN) || defined(DEBUGRESULT_ONLY_XFN)
+      REAL_T_PTR(aa, 1071);
+      REAL_T_PTR(tt, 1071);
+      readThreeRegisters(registerNo, aa, tt, &c);
+      realToString(aa, tmpString);
+      printf("\nAfter Step4, combined register: =%s|...%d\n", tmpString, aa->digits);
+    #endif //DEBUG_XFN
+
+  }
+
 
   static void doXfn(uint16_t registerNo, int function, int functionType, int functionAngle, int functionParam, int ErrorLocation) {
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -870,7 +937,7 @@ static void replaceSeparatorWithFigureSpace(char *displayString) {              
         return;
       }
     }
-    else if(functionType == FT_MONADIC || functionType == FT_DYADIC) {
+    else if(functionType == FT_MONADIC || functionType == FT_DYADIC || functionType == FT_MONADICOUT1) {
       if(!getCombinedParameter(1, registerNo, paramX, paramTemp, &angleMode, &c)) {   //use the angle of the 1st param only, if set
         return;
       }
@@ -1062,7 +1129,14 @@ static void replaceSeparatorWithFigureSpace(char *displayString) {              
           }
           break;
         }
+        case ITM_ABS_XFN: {
+          if(!realIsNaN(paramX)) {
+            realSetPositiveSign(paramX);
+          }
+          break;
+        }
   //--------//SINGLE REG FUNCTIONS
+        case ITM_toREAL_XFN:
         case ITM_TO_XFN: {
             //paramX input ->> output
           break;
@@ -1150,14 +1224,20 @@ static void replaceSeparatorWithFigureSpace(char *displayString) {              
     }
 
     //Step 0: Prep the stack
-    if((functionType == FT_MONADIC || functionType == FT_DYADIC)  && registerNo == REGISTER_X && lastErrorCode == 0) {       // If the base input register is X for XYZ bzw. TAB, then drop the stack input
+    if((functionType == FT_MONADIC || functionType == FT_DYADIC || functionType == FT_MONADICOUT1)  && registerNo == REGISTER_X && lastErrorCode == 0) {       // If the base input register is X for XYZ bzw. TAB, then drop the stack input
       fnDrop3();
     }
     else if(functionType == FT_SINGLEX) {
       fnDrop(NOPARAM);
     }
 
-    processResultantLongReal(registerNo, function, functionType, paramX, paramY, paramTemp, &angleMode, &tmpAngle);
+    //output processing
+    if(functionType == FT_MONADICOUT1) {
+      processResultantReal(registerNo, function, functionType, paramX, paramY, paramTemp, &angleMode, &tmpAngle);
+    }
+    else {
+      processResultantLongReal(registerNo, function, functionType, paramX, paramY, paramTemp, &angleMode, &tmpAngle);
+    }
 
 
     return;
