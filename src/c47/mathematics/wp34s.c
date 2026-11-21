@@ -687,11 +687,22 @@ static void doWP34S_SinCosTanTaylor(real_t* angle, bool* sinNeg, bool* cosNeg, b
 
   // sin(90-x) = cos(x), cos(90-x) = sin(x)
   if(angularMode != amRadian && realCompareEqual(angle, angle45)) { // angle == 45°
-    if(sinOut != NULL) {
-     realCopy(const39_root2on2, sinOut);
+    if(savedContextDigits <= 39) {
+      if(sinOut != NULL) {
+        realCopy(const39_root2on2, sinOut);
+      }
+      if(cosOut != NULL) {
+        realCopy(const39_root2on2, cosOut);
+      }
     }
-    if(cosOut != NULL) {
-      realCopy(const39_root2on2, cosOut);
+    else {
+      realSquareRoot(const_1on2, angle, realContext);
+      if(sinOut != NULL) {
+        realCopy(angle, sinOut);
+      }
+      if(cosOut != NULL) {
+        realCopy(angle, cosOut);
+      }
     }
     if(tanOut != NULL) {
       realSetOne(tanOut);
@@ -1015,20 +1026,121 @@ void C47_WP34S_SinCosTanTaylor_temp1071(const real_t *a, bool_t swap, real_t *si
 
   // The eight working reals come from the heap, not the frame: eight 1071 digit decNumbers at 724 bytes is 5792 of this function's 5832 byte frame, on an arm build with
   // OPTION_XFN_1000 forced on. That frame is the stack reason XFN 1000 is kept off the DM42, defines.h:36.
-  REAL_T_ALLOC(angle,            1071);
-  REAL_T_ALLOC(a2,               1071);
-  REAL_T_ALLOC(t,                1071);
-  REAL_T_ALLOC(j,                1071);
-  REAL_T_ALLOC(z,                1071);
-  REAL_T_ALLOC(sin,              1071);
-  REAL_T_ALLOC(cos,              1071);
-  REAL_T_ALLOC(epsilonOrCompare, 1071);
+  REAL_T_ALLOC(angle,            1089);
+  REAL_T_ALLOC(a2,               1089);
+  REAL_T_ALLOC(t,                1089);
+  REAL_T_ALLOC(j,                1089);
+  REAL_T_ALLOC(z,                1089);
+  REAL_T_ALLOC(sin,              1089);
+  REAL_T_ALLOC(cos,              1089);
+  REAL_T_ALLOC(epsilonOrCompare, 1089);
   if(angle == NULL || a2 == NULL || t == NULL || j == NULL || z == NULL || sin == NULL || cos == NULL || epsilonOrCompare == NULL) {
     displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
     goto freeWork;
   }
 
-  doTaylorIterations(a, angle, a2, t, j, z, sin, cos, sinOut, cosOut, epsilonOrCompare, true /*doEpsilon*/, 1040, realContext);
+  int32_t workDigits = (realContext->digits <= 1071) ? 1086 : realContext->digits;
+  realContext_t workCtx = rampedContext(realContext, workDigits);
+  realContext_t termCtx = workCtx;
+  int32_t halvings = 0;
+
+  realCopy(a, angle);
+  if(!realIsZero(angle) && !realIsSpecial(angle) && realGetExponent(angle) >= -3) {
+    halvings = 10;
+    uInt32ToReal(9765625U, z); // 2^-10 = 9765625 * 10^-10
+    realAdjustExponent(z, -10);
+    realMultiply(angle, z, angle, &workCtx);
+  }
+
+  bool_t needSin = (sinOut != NULL) || (tanOut != NULL) || (halvings > 0);
+  bool_t needCos = (cosOut != NULL) || (tanOut != NULL) || (halvings > 0);
+
+  if(realIsZero(angle)) {
+    realSetZero(sin);
+    realSetOne(cos);
+  }
+  else {
+    realMultiply(angle, angle, a2, &workCtx);
+    realChangeSign(a2);
+    realSetOne(t);
+    realSetOne(sin);
+    realSetOne(cos);
+    bool_t endSin = !needSin;
+    bool_t endCos = !needCos;
+
+    for(uint32_t m = 1; !(endSin && endCos) && m < (uint32_t)TaylorIterationMax; m++) {
+      int32_t curExp = realIsZero(t) ? -workDigits : realGetExponent(t);
+      int32_t td = workDigits + curExp + 8;
+      if(td < 12) {
+        td = 12;
+      }
+      else if(td > workDigits) {
+        td = workDigits;
+      }
+      termCtx.digits = td;
+
+      uint32_t cosDiv = (2U * m - 1U) * (2U * m);
+      uInt32ToReal(cosDiv, j);
+      realMultiply(t, a2, t, &termCtx);
+      realDivide(t, j, t, &termCtx);
+      int32_t tExp = realIsZero(t) ? -(workDigits + 4) : realGetExponent(t);
+
+      if(!endCos) {
+        if(tExp < -workDigits - 1) {
+          endCos = true;
+        }
+        else {
+          realAdd(cos, t, cos, &workCtx);
+        }
+      }
+
+      if(!endSin) {
+        uInt32ToReal(2U * m + 1U, j);
+        realDivide(t, j, z, &termCtx);
+        int32_t zExp = realIsZero(z) ? -(workDigits + 4) : realGetExponent(z);
+        if(zExp < -workDigits - 1) {
+          endSin = true;
+        }
+        else {
+          realAdd(sin, z, sin, &workCtx);
+        }
+      }
+
+      if(explicitTaylorIterVisibilitySelection && checkHalfSec()) {
+        char ss[100];
+        sprintf(ss, "Taylor Iter: %u/%d; Dig: %d/", (unsigned)m, TaylorIterationMax, -(int)tExp);
+        ss[40] = 0;
+        if(progressHalfSecUpdate_Integer(timed, ss, 1040, halfSec_clearZ, halfSec_clearT, halfSec_disp)) {
+        }
+      }
+      #if !defined(PC_BUILD)
+        if(exitKeyWaiting()) {
+          progressHalfSecUpdate_Integer(force + 1, "Interrupted Iter:", (int)m, halfSec_clearZ, halfSec_clearT, halfSec_disp);
+          displayCalcErrorMessage(ERROR_SOLVER_ABORT, REGISTER_T);
+          break;
+        }
+      #endif // !PC_BUILD
+    }
+
+    if(needSin) {
+      realMultiply(sin, angle, sin, &workCtx);
+    }
+    for(int32_t k = 0; k < halvings; k++) {
+      realMultiply(sin, cos, z, &workCtx);
+      realAdd(z, z, z, &workCtx);
+      realMultiply(cos, cos, epsilonOrCompare, &workCtx);
+      realMultiply(sin, sin, t, &workCtx);
+      realSubtract(epsilonOrCompare, t, cos, &workCtx);
+      realCopy(z, sin);
+    }
+    if(realIsZero(cos)) {
+      realSetPositiveSign(cos);
+    }
+    if(realIsZero(sin)) {
+      realSetPositiveSign(sin);
+    }
+    explicitTaylorIterVisibilitySelection = false;
+  }
 
   if(sinOut != NULL) {
     realPlus(sin, sinOut, realContext);
@@ -1051,14 +1163,14 @@ void C47_WP34S_SinCosTanTaylor_temp1071(const real_t *a, bool_t swap, real_t *si
   }
 
 freeWork:
-  REAL_T_FREE(angle,            1071);
-  REAL_T_FREE(a2,               1071);
-  REAL_T_FREE(t,                1071);
-  REAL_T_FREE(j,                1071);
-  REAL_T_FREE(z,                1071);
-  REAL_T_FREE(sin,              1071);
-  REAL_T_FREE(cos,              1071);
-  REAL_T_FREE(epsilonOrCompare, 1071);
+  REAL_T_FREE(angle,            1089);
+  REAL_T_FREE(a2,               1089);
+  REAL_T_FREE(t,                1089);
+  REAL_T_FREE(j,                1089);
+  REAL_T_FREE(z,                1089);
+  REAL_T_FREE(sin,              1089);
+  REAL_T_FREE(cos,              1089);
+  REAL_T_FREE(epsilonOrCompare, 1089);
 }
 #endif // OPTION_XFN_1000
 

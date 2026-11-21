@@ -197,7 +197,7 @@ const bool_t use1071 = true;
 
 
 int32_t realGetDigits(const real_t *x) {
-  return x->digits;
+  return realStoredDigits(x);
 }
 
 void decomposeReal(const real_t *x, longInteger_t integerPart, real_t *fractionalPart, realContext_t *c) {
@@ -208,6 +208,9 @@ void decomposeReal(const real_t *x, longInteger_t integerPart, real_t *fractiona
       printf("decomposeReal 000: input: %s\n", tmpString);
     #endif //DEBUG_XFN
 //--------//--------//--------//--------//-------- pre-check on original x
+    if(realIsSpecial(x) || realIsZero(x)) {
+      goto returnUnity;
+    }
     int32_t digits = realGetDigits(x);
     digits = (digits < c->digits) ? digits : c->digits;   // smaller of reported digits or context precision
     if(digits <= 34) {                                    // if the data fits a real, assign the integer to 1
@@ -216,9 +219,9 @@ void decomposeReal(const real_t *x, longInteger_t integerPart, real_t *fractiona
 
 //--------//--------//--------//--------//-------- normalize using realPlus() and re-check if it fits
     REAL_T_PTR(mantissa, 1071);
-    realPlus(x, mantissa, c);                           // Normalize to remove trailing zeros with full precision
+    realPlus(x, mantissa, c);
     int32_t actualDigits = realGetDigits(mantissa);      // Get actual significant digits after normalization
-    if(actualDigits <= 34) {                             // Fits in real34: integer = 1, fractional = original
+    if(actualDigits <= 34 || realIsZero(mantissa)) {     // Fits in real34: integer = 1, fractional = original
       goto returnUnity;
     }
 
@@ -228,36 +231,42 @@ void decomposeReal(const real_t *x, longInteger_t integerPart, real_t *fractiona
       actualDigits = maxAllowedDigits;
     }
     int32_t scaleAmount = actualDigits - 1 - actualExponent;  // Scale to make all digits into integer
-    mantissa->exponent += scaleAmount;
-    realContext_t cc = *c;                                    // convert scaled mantissa to integral part, and condition the string
+    realAdjustExponent(mantissa, scaleAmount);
+    realContext_t cc = *c;                                    // convert scaled mantissa to integral part
     cc.round = DEC_ROUND_HALF_UP;
     cc.status = 0;                                            // decNumberToIntegralExact folds the incoming status into its result, and an error flag turns it into NaN
     decNumberToIntegralExact(mantissa, mantissa, &cc);
     realSetPositiveSign(mantissa);
-    realToString(mantissa, tmpString);                    // Convert real to string and load string into integerPart
-
-    int32_t len = strlen(tmpString);                      // Trim all zeroes from the right side, regarless if there is a decimal point or not. No zeroas are needed in the longinteger as they will sit in the compensated Real exponent.
-    for(int32_t i = len - 1; i >= 0 && tmpString[i] == '0'; i--) {
-      if(i == actualExponent && i <= 34) {
-        break;
-      }
-      tmpString[i] = '\0';
-    }
-    if(strlen(tmpString) == 0) {                         // If all zeros were removed, keep at least one zero. Will be caught in the longinteger zero check
-      strcpy(tmpString, "0");
+    if(realIsZero(mantissa)) {
+      goto returnUnity;
     }
 
-    #if defined(DEBUG_XFN)
-      printf("decomposeReal: longintegerstring 002: %s\n", tmpString);
-    #endif //DEBUG_XFN
+    int32_t fullIntLen = realGetDigits(mantissa) + realGetUnadjustedExponent(mantissa);
+    realReduce(mantissa, mantissa, &cc);
+    int32_t redDigits = realGetDigits(mantissa);
+    const realHeader_t *mHdr = TO_REAL_HEADER(mantissa);
+    int32_t topUnit = (mHdr->digits + DECDPUN - 1) / DECDPUN - 1;
+    uInt32ToLongInteger((uint32_t)mantissa->lsu[topUnit], integerPart);
+    for(int32_t uIdx = topUnit - 1; uIdx >= 0; uIdx--) {
+      longIntegerMultiplyUInt(integerPart, 1000, integerPart);
+      longIntegerAddUInt(integerPart, (uint32_t)mantissa->lsu[uIdx], integerPart);
+    }
 
-    stringToLongInteger(tmpString, 10, integerPart);
-    if(longIntegerIsZero(integerPart)) {                  // failed string manipulation
+    if(actualExponent >= 0 && actualExponent <= 34 && fullIntLen > actualExponent && redDigits < actualExponent + 1) {
+      uint32_t padZeros = (uint32_t)(actualExponent + 1 - redDigits);
+      longInteger_t tenPad;
+      longIntegerInit(tenPad);
+      longIntegerPowerUIntUInt(10, padZeros, tenPad);
+      mpz_mul(integerPart, integerPart, tenPad);
+      longIntegerFree(tenPad);
+    }
+
+    if(longIntegerIsZero(integerPart)) {
       goto returnUnity;
     }
     REAL_T_PTR(integerAsReal, 1071);
-    convertLongIntegerToReal(integerPart, integerAsReal, c); // use the actual integer (from the text) that will be output
-    realDivide(x, integerAsReal, fractionalPart, c);         // to calculate the real multiplier, normally the exponent
+    convertLongIntegerToReal(integerPart, integerAsReal, c);
+    realDivide(x, integerAsReal, fractionalPart, c);
     return;
 
 returnUnity:
@@ -1006,9 +1015,7 @@ static void replaceSeparatorWithFigureSpace(char *displayString) {              
           break;
         }
         case ITM_LOG_XFN: {
-          realLn(paramX, paramX, &c);
-          realLn(const_10, paramTemp, &c);
-          realDivide(paramX, paramTemp, paramX, &c);
+          realLog10Dec(paramX, paramX, &c);
           break;
         }
         case ITM_EXP_XFN: {
@@ -1020,11 +1027,11 @@ static void replaceSeparatorWithFigureSpace(char *displayString) {              
           break;
         }
         case ITM_SQRT_XFN: {
-          realPower(paramX, const_1on2, paramX, &c);
+          realSquareRoot(paramX, paramX, &c);
           break;
         }
         case ITM_SQR_XFN : {
-          realPower(paramX, const_2, paramX, &c);
+          realMultiply(paramX, paramX, paramX, &c);
           break;
         }
         case ITM_1ONX_XFN: {
@@ -1050,7 +1057,9 @@ static void replaceSeparatorWithFigureSpace(char *displayString) {              
           break;
         }
         case ITM_CHS_XFN: {
-          realMultiply(const__1, paramX, paramX, &c);
+          if(!realIsNaN(paramX)) {
+            realChangeSign(paramX);
+          }
           break;
         }
   //--------//SINGLE REG FUNCTIONS
