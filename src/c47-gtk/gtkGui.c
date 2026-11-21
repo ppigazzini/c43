@@ -1228,12 +1228,6 @@ else if(     (CTRL_State != 65536 || allowAltGrKey)
   else if(shortCutCommand(w, event_key_command, GDK_KEY_dollar      /* $ 36    */    ,                                  shortcutProfile == USER_R47, !EXITIFNIM,          tam.mode,   "g",   "02",                   0b11101,         -1,               ITM_ms ))        {goto returnKeyPressedFalse;} //                         .d
   else if(shortCutCommand(w, event_key_command, GDK_KEY_ampersand   /* & 38    */    ,                                  shortcutProfile == USER_R47, !EXITIFNIM,          tam.mode,   "g",   "04",                   0b11101,         -1,               ITM_RI ))        {goto returnKeyPressedFalse;} //                         >I
 
-  #if defined(RASPBERRY)
-  else if(shortCutCommand(w, event_key_command, GDK_KEY_period      /* . 46    */    ,   shortcutProfile == USER_C47 || shortcutProfile == USER_R47,  EXITIFNIM,          tam.mode,    "",  "-01",                   0b01101,         -1,           ITM_SQUARE ))        {goto returnKeyPressedFalse;} //                   s[Q]uare
-  else if(shortCutCommand(w, event_key_command, GDK_KEY_comma       /* , 44    */    ,   shortcutProfile == USER_C47 || shortcutProfile == USER_R47,  EXITIFNIM,          tam.mode,    "",  "-01",                   0b01101,         -1,               ITM_YX ))        {goto returnKeyPressedFalse;} //                      [y]^x
-  else if(shortCutCommand(w, event_key_command, GDK_KEY_semicolon   /* ; 59    */    ,   shortcutProfile == USER_C47 || shortcutProfile == USER_R47,  EXITIFNIM,          tam.mode,    "",  "-01",                   0b01101,         -1,              ITM_DRG ))        {goto returnKeyPressedFalse;} //                  [=]>D,R,G
-  #endif // RASPBERRY
-
   #if defined(VERBOSEKEYS)
   else {
     printf("------------------------ Checked commands, skipping to rest of key detections\n");
@@ -5654,6 +5648,53 @@ void check_all_btn_widgets_for_consistency(void) {
     }
     return FALSE;
   }
+#else // SIMULATOR_ON_SCREEN_KEYBOARD == 0
+  static gboolean simulatedMouseClick(GtkWidget *widget, GdkEventButton *event, gpointer pressOrRelease) {
+    int32_t xClick = event->x / 10 + 1;
+    char data[12];
+
+    data[0] = 0;
+
+    switch((int32_t)event->y) {
+      case  0: // Softkeys
+        snprintf(data, sizeof(data), "%d", xClick);
+        break;
+
+      case 10: // x² to LN
+        snprintf(data, sizeof(data), "%02d", xClick - 1);
+        break;
+
+      case 20: // STO to g
+        snprintf(data, sizeof(data), "%02d", xClick + 5);
+        break;
+
+      case 30: // ENTER to ←
+        snprintf(data, sizeof(data), "%02d", xClick + 10);
+        break;
+
+      case 40: // XEQ to ÷
+        snprintf(data, sizeof(data), "%02d", xClick + 15);
+        break;
+
+      case 50: // ↑ to ×
+        snprintf(data, sizeof(data), "%02d", xClick + 20);
+        break;
+
+      case 60: // ↓ to -
+        snprintf(data, sizeof(data), "%02d", xClick + 25);
+        break;
+
+      case 70: // EXIT to +
+        snprintf(data, sizeof(data), "%02d", xClick + 30);
+        break;
+
+      default: ;
+    }
+
+    keyPushKey(data, *((char *)pressOrRelease) == 'p', 1);
+
+    return TRUE;
+  }
 #endif // SIMULATOR_ON_SCREEN_KEYBOARD == 1
 
 
@@ -6915,6 +6956,9 @@ int keyCntA = 0;
       // Big LCD screen
       screen = gtk_drawing_area_new();
       gtk_widget_set_size_request(screen, SCREEN_WIDTH*BIG_SCREEN_COEF, SCREEN_HEIGHT*BIG_SCREEN_COEF);
+      gtk_widget_add_events(screen, GDK_BUTTON_PRESS_MASK | GDK_BUTTON_RELEASE_MASK);
+      g_signal_connect(screen, "button-press-event", G_CALLBACK(simulatedMouseClick), "p");
+      g_signal_connect(screen, "button-release-event", G_CALLBACK(simulatedMouseClick), "r");
       gtk_fixed_put(GTK_FIXED(grid), screen, 0, 0);
       screenStride = cairo_format_stride_for_width(CAIRO_FORMAT_RGB24, SCREEN_WIDTH)/4;
       int numBytes = screenStride * SCREEN_HEIGHT * 4;
@@ -6932,7 +6976,8 @@ int keyCntA = 0;
         gtk_window_fullscreen(GTK_WINDOW(frmCalc));
         gdk_window_set_cursor(gtk_widget_get_window(GTK_WIDGET(frmCalc)), gdk_cursor_new_from_name(gtk_widget_get_display(GTK_WIDGET(frmCalc)), "none"));
       }
-    #endif //  (SIMULATOR_ON_SCREEN_KEYBOARD == 1)
+    #endif // SIMULATOR_ON_SCREEN_KEYBOARD == 1
+
     lcd_buffer = malloc(SCREEN_HEIGHT*(SCREEN_WIDTH/8+2)+2)+2;
     lcd_clear_buf ();
   }
