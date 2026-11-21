@@ -2093,9 +2093,9 @@
 #define ITM_SYSTEM2                 2043
 #define ITM_ACTUSB                  2044
 #define ITM_2045                    2045 // General items / any items spare
-#define ITM_2046                    2046 // General items / any items spare
+#define ITM_USER_XFN_C47            2046 // KEYSETS
 #define ITM_2047                    2047 // General items / any items spare
-#define ITM_2048                    2048  //blank
+#define ITM_USER_XFN_R47            2048 // KEYSETS
 #define ITM_2049                    2049  //blank
 #define ITM_SIGZEROS                2050
 #define ITM_BOLD                    2051
@@ -3275,7 +3275,7 @@
 #define ITM_3153                    3153 // General items / any items spare (reserved: Menus)
 #define MNU_EEXPFX                  3153 // EEX SI prefix menu; spare 3153, opened by the EEX long press
 #define MNU_DRG                     3154
-#define ITM_3155                    3155 // General items / any items spare (reserved: Menus)
+#define MNU_KEYSETS                 3155 // KEYSETS submenu, reuses the ITM_3155 Menus spare
 #define MNU_DRM                     3156
 #define MNU_RNDMODES                3157
 #define ITM_3158                    3158 // General items / any items spare (reserved: Menus)

@@ -1863,6 +1863,12 @@ bool_t isFunctionOldParam16(uint16_t func) {
   #define INF_TM             NOPARAM
 #endif //OPTION_INFSUMS
 
+#if defined(OPTION_XFN_1000)
+  #define KST_xfn            fnKeysManagement
+#else //!OPTION_XFN_1000
+  #define KST_xfn            itemToBeCoded
+#endif //OPTION_XFN_1000
+
 #if defined(OPTION_EML)
   #define EML_fnEML          fnEML
   #define EML_FNCT           CAT_FNCT
@@ -4023,9 +4029,9 @@ TO_QSPI const item_t indexOfItems[] = {
 /* 2043 */  { runDMCPmenu,                     CONFIRMED,                   "DMCP",                                        "DMCP",                                        (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 2044 */  { activateUSBdisk,                 CONFIRMED,                   "ActUSB",                                      "ActUSB",                                      (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 2045 */  { itemToBeCoded,                   NOPARAM,                     "2045",                                        "2045",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 2046 */  { itemToBeCoded,                   NOPARAM,                     "2046",                                        "2046",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
+/* 2046 */  { KST_xfn,                         USER_XFN_C47,                "XFNKEYS",                                     "XFNKEYS",                                     (0 << TAM_MAX_BITS) |     0, CAT_NONE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 2047 */  { itemToBeCoded,                   NOPARAM,                     "2047",                                        "2047",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 2048 */  { itemToBeCoded,                   NOPARAM,                     "2048",                                        "2048",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_ENABLED   | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
+/* 2048 */  { KST_xfn,                         USER_XFN_R47,                "XFNKEYS",                                     "XFNKEYS",                                     (0 << TAM_MAX_BITS) |     0, CAT_NONE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 2049 */  { itemToBeCoded,                   NOPARAM,                     "2049",                                        "2049",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_ENABLED   | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 2050 */  { SetSetting,                      FLAG_SIGZEROS,               "TRL0",                                        "TRL0",                                        (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 2051 */  { SetSetting,                      FLAG_BOLD,                   "BOLD",                                        "BOLD",                                        (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
@@ -5175,7 +5181,7 @@ TO_QSPI const item_t indexOfItems[] = {
 /* 3152 */  { itemToBeCoded,                   NOPARAM,                     "RMODE",                                       "RMODE",                                       (0 << TAM_MAX_BITS) |     0, CAT_MENU | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 3153 */  { itemToBeCoded,                   NOPARAM,                     "EEXPFX",                                      "EEXPFX",                                      (0 << TAM_MAX_BITS) |     0, CAT_MENU | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         }, //JM EEX SI prefix menu
 /* 3154 */  { itemToBeCoded,                   NOPARAM,                     "DRG",                                         "DRG",                                         (0 << TAM_MAX_BITS) |     0, DRC_MENU | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 3155 */  { itemToBeCoded,                   NOPARAM,                     "3155",                                        "3155",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         }, // reserved: Menus
+/* 3155 */  { itemToBeCoded,                   NOPARAM,                     "KEYSETS",                                     "KEYSETS",                                     (0 << TAM_MAX_BITS) |     0, CAT_MENU | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         }, //KEYSETS submenu name (reuses ITM_3155)
 /* 3156 */  { itemToBeCoded,                   NOPARAM,                     "DRMODE",                                      "DRMODE",                                      (0 << TAM_MAX_BITS) |     0, CAT_MENU | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 3157 */  { itemToBeCoded,                   NOPARAM,                     "RMODES",                                      "RMODES",                                      (0 << TAM_MAX_BITS) |     0, CAT_MENU | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 3158 */  { itemToBeCoded,                   NOPARAM,                     "3158",                                        "3158",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         }, // reserved: Menus

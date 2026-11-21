@@ -252,6 +252,10 @@
   extern const calcKey_t                 kbd_std_R47bk_fg[37];
   extern const calcKey_t                 kbd_std_R47fg_bk[37];
   extern const calcKey_t                 kbd_std_R47fg_g[37];
+  #if defined(OPTION_XFN_1000)
+    extern const calcKey_t                 kbd_xfn_C47[37];
+    extern const calcKey_t                 kbd_xfn_R47[37];
+  #endif // OPTION_XFN_1000
 
   #if defined(PC_BUILD)
     #define kbd_std                      (calcModel == USER_C47 ? kbd_std_C47 : calcModel == USER_DM42 ? kbd_std_DM42 : calcModel == USER_R47f_g ? kbd_std_R47f_g : calcModel == USER_R47bk_fg ? kbd_std_R47bk_fg : calcModel == USER_R47fg_bk ? kbd_std_R47fg_bk : calcModel == USER_R47fg_g ? kbd_std_R47fg_g : \
