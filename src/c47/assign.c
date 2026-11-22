@@ -1011,6 +1011,41 @@ void assignToUserMenu(uint16_t position) {
 }
 
 
+// Fills the named dynamic user menu from a list of 18 items, creating the menu when it is absent, and restores itemToBeAssigned on every exit.
+// Each position takes ITM_ENTER first, then the list item, which is the assignment sequence a single position receives when typed in.
+bool_t createUserMenuFromList(char *menuName, const int16_t *menuItems, uint16_t screenId) {
+  int16_t itemToBeAssignedMeM = itemToBeAssigned;
+  if(!setCurrentUserMenu(-MNU_DYNAMIC, menuName)) {
+    createMenu(menuName);
+    if(!setCurrentUserMenu(-MNU_DYNAMIC, menuName)) {
+      itemToBeAssigned = itemToBeAssignedMeM;
+      return false;
+    }
+  }
+  #if defined(PC_BUILD) && defined(VERBOSE_MINIMUM)
+    printf("----------- ############################ CREATING %s #########################\n", menuName);
+  #endif // PC_BUILD
+  bulkAssign = true;
+  for(uint16_t ii=0; ii<18; ii++) {
+    itemToBeAssigned = ITM_ENTER;
+    screenUpdatingMode = ~SCRUPD_AUTO;
+    doRefreshSoftMenu = false;
+    last_CM = 240;
+    assignToUserMenu(ii);
+    itemToBeAssigned = menuItems[ii];
+    screenUpdatingMode = ~SCRUPD_AUTO;
+    doRefreshSoftMenu = false;
+    last_CM = 240;
+    assignToUserMenu(ii);
+  }
+  bulkAssign = false;
+  screenUpdatingMode = SCRUPD_AUTO;
+  refreshScreen(screenId);
+  itemToBeAssigned = itemToBeAssignedMeM;
+  return true;
+}
+
+
 static int _typeOfFunction(int16_t func) {
   switch(func) {
     case ITM_NULL:      return 0;

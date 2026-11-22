@@ -3993,67 +3993,11 @@ void showSoftmenuCurrentPart(void) {
 
 
   bool_t createHOME(void) {
-    int16_t itemToBeAssignedMeM = itemToBeAssigned;
-    if(!setCurrentUserMenu(-MNU_DYNAMIC, "HOME")) {
-      createMenu("HOME");
-      if(!setCurrentUserMenu(-MNU_DYNAMIC, "HOME")) {
-        itemToBeAssigned = itemToBeAssignedMeM;
-        return false;
-      }
-    }
-    #if defined(PC_BUILD) && defined(VERBOSE_MINIMUM)
-      printf("----------- ############################ CREATING HOME #########################\n");
-    #endif // PC_BUILD
-    bulkAssign = true;
-    for(uint16_t ii=0; ii<18; ii++) {
-      itemToBeAssigned = ITM_ENTER;
-      screenUpdatingMode = ~SCRUPD_AUTO;
-      doRefreshSoftMenu = false;
-      last_CM = 240;
-      assignToUserMenu(ii);
-      itemToBeAssigned = menu_HOME[ii];
-      screenUpdatingMode = ~SCRUPD_AUTO;
-      doRefreshSoftMenu = false;
-      last_CM = 240;
-      assignToUserMenu(ii);
-    }
-    bulkAssign = false;
-    screenUpdatingMode = SCRUPD_AUTO;
-    refreshScreen(170);
-    itemToBeAssigned = itemToBeAssignedMeM;
-    return true;
+    return createUserMenuFromList("HOME", menu_HOME, 170);
   }
 
   bool_t createPFN(void) {
-    int16_t itemToBeAssignedMeM = itemToBeAssigned;
-    if(!setCurrentUserMenu(-MNU_DYNAMIC, "P.FN")) {
-      createMenu("P.FN");
-      if(!setCurrentUserMenu(-MNU_DYNAMIC, "P.FN")) {
-        itemToBeAssigned = itemToBeAssignedMeM;
-        return false;
-      }
-    }
-    #if defined(PC_BUILD) && defined(VERBOSE_MINIMUM)
-      printf("----------- ############################ CREATING PFN #########################\n");
-    #endif // PC_BUILD
-    bulkAssign = true;
-    for(uint16_t ii=0; ii<18; ii++) {
-      itemToBeAssigned = ITM_ENTER;
-      screenUpdatingMode = ~SCRUPD_AUTO;
-      doRefreshSoftMenu = false;
-      last_CM = 240;
-      assignToUserMenu(ii);
-      itemToBeAssigned = menu_MyPFN[ii];
-      screenUpdatingMode = ~SCRUPD_AUTO;
-      doRefreshSoftMenu = false;
-      last_CM = 240;
-      assignToUserMenu(ii);
-    }
-    bulkAssign = false;
-    screenUpdatingMode = SCRUPD_AUTO;
-    refreshScreen(171);
-    itemToBeAssigned = itemToBeAssignedMeM;
-    return true;
+    return createUserMenuFromList("P.FN", menu_MyPFN, 171);
   }
 
 
