@@ -829,6 +829,10 @@
 #define USER_R47fg_g     64
 #define USER_EXPR        65
 #define USER_R47         66  //only used for RB, profile auto selected is USER_R47f_g
+#define USER_XFN_C47     67
+#define USER_FIN_C47     68
+#define USER_XFN_R47     69
+#define USER_FIN_R47     70
 
 
 //*************************

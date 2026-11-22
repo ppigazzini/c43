@@ -494,16 +494,20 @@ TO_QSPI const int16_t menu_XXFCNS[]    =   { ITM_DEG2_XFN,                  ITM_
 #if (CALCMODEL != USER_R47)
                                              ITM_MOD_XFN,                   ITM_1ONX_XFN,               ITM_SQRT_XFN,             ITM_LOG_XFN,           ITM_LN_XFN,                  ITM_RDP_XFN,
                                              ITM_MODANG_XFN,                ITM_POWER_XFN,              ITM_SQR_XFN,              ITM_10X_XFN,           ITM_EXP_XFN,                 ITM_RSD_XFN,
-                                             ITM_TO_XFN,                    ITM_XTHROOT_XFN,            ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_CHS_XFN,
+                                             ITM_TO_XFN,                    ITM_XTHROOT_XFN,            ITM_ABS_XFN,              ITM_toREAL_XFN,        ITM_NULL,                    ITM_CHS_XFN,
 #else
                                              ITM_SQR_XFN,                   ITM_SQRT_XFN,               ITM_1ONX_XFN,             ITM_POWER_XFN,         ITM_LOG_XFN,                 ITM_LN_XFN,
                                              ITM_CHS_XFN,                   ITM_MOD_XFN,                ITM_MODANG_XFN,           ITM_XTHROOT_XFN,       ITM_10X_XFN,                 ITM_EXP_XFN,
-                                             ITM_TO_XFN,                    ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_RDP_XFN,                 ITM_RSD_XFN,
+                                             ITM_TO_XFN,                    ITM_NULL,                   ITM_ABS_XFN,              ITM_toREAL_XFN,        ITM_RDP_XFN,                 ITM_RSD_XFN,
 #endif
 
                                              ITM_3STO,                      ITM_3RCL,                   ITM_3DROP,                ITM_3SWAP,             ITM_3DUP,                    ITM_NULL,
                                              ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_NULL,
-                                             ITM_LARGELI,                   ITM_DREAL,                  ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_NULL                   };
+#if (CALCMODEL != USER_R47)
+                                             ITM_LARGELI,                   ITM_DREAL,                  ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_USER_XFN_C47           };
+#else
+                                             ITM_LARGELI,                   ITM_DREAL,                  ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_USER_XFN_R47           };
+#endif
 
 
 
@@ -991,9 +995,9 @@ TO_QSPI const int16_t menu_ASN_N[]       = { ITM_N_KEY_SIGMA,               ITM_
 //KEYS menu different for C47, R47
 TO_QSPI const int16_t menu_KEYS[]      =  {  -MNU_ASN_N,                -MNU_RIBBONS,              -MNU_RESETS,               ITM_ASSIGN,                ITM_USERMODE,              ITM_KEYMAP,
 #if (CALCMODEL != USER_R47)
-                                             ITM_USER_C47,              ITM_USER_DM42,             ITM_NULL,                  ITM_NULL,                  ITM_NULL,                  DRC_M            };
+                                             ITM_USER_C47,              ITM_USER_DM42,             ITM_NULL,                  ITM_NULL,                  -MNU_KEYSETS,              DRC_M            };
 #else
-                                             ITM_USER_R47f_g,           ITM_USER_R47fg_bk,         ITM_USER_R47fg_g,          ITM_USER_R47bk_fg,         ITM_NULL,                  DRC_M            };
+                                             ITM_USER_R47f_g,           ITM_USER_R47fg_bk,         ITM_USER_R47fg_g,          ITM_USER_R47bk_fg,         -MNU_KEYSETS,              DRC_M            };
 #endif
 
 
@@ -1090,6 +1094,23 @@ TO_QSPI const int16_t menu_GAP_R[]       = { ITM_GAPPER_R,                  ITM_
                                              ITM_GRP_R,                     ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_GAPNARSPC_R,             ITM_NULL                         };
 
 TO_QSPI const int16_t menu_SHOW[]        = {  };
+
+#if defined(OPTION_XFN_1000) || defined(OPTION_FIN12C)
+//KEYSETS menu: XFN copies a full key layout template to the user profile and sets USER. The outer guard admits OPTION_FIN12C too, where a FIN key is added. Different items for C47, R47
+#if (CALCMODEL != USER_R47)
+TO_QSPI const int16_t menu_KEYSETS[]     = {
+#if defined(OPTION_XFN_1000)
+                                             ITM_USER_XFN_C47,
+#endif // OPTION_XFN_1000
+                                             ITM_NULL,                  ITM_NULL,                  ITM_NULL,                  ITM_NULL                      };
+#else
+TO_QSPI const int16_t menu_KEYSETS[]     = {
+#if defined(OPTION_XFN_1000)
+                                             ITM_USER_XFN_R47,
+#endif // OPTION_XFN_1000
+                                             ITM_NULL,                  ITM_NULL,                  ITM_NULL,                  ITM_NULL                      };
+#endif
+#endif // OPTION_XFN_1000 || OPTION_FIN12C
 TO_QSPI const int16_t menu_CASHFL[]      = {  };
 
 
@@ -1298,6 +1319,9 @@ TO_QSPI const softmenu_t softmenu[] = {
 /* 221 */  {.menuItem = -MNU_DRG,           .numItems = sizeof(menu_DRG           )/sizeof(int16_t), .softkeyItem = menu_DRG            },       // NOTE !! do not add menus here, add them at the end. The menu numbers are fixed for the Wiki references.
 #endif // OPTION_DRG_CFG
 
+#if defined(OPTION_XFN_1000) || defined(OPTION_FIN12C)
+/* 222 */  {.menuItem = -MNU_KEYSETS,       .numItems = sizeof(menu_KEYSETS       )/sizeof(int16_t), .softkeyItem = menu_KEYSETS        },       // KEYSETS submenu, added at the end per the Wiki-reference numbering rule
+#endif // OPTION_XFN_1000 || OPTION_FIN12C
 /* 189 */  {.menuItem =  0,                 .numItems = 0,                                           .softkeyItem = NULL                }
 
 };
