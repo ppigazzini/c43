@@ -859,9 +859,8 @@ static void doTaylorIterations(const real_t *a, real_t* angle, real_t* a2, real_
     }
 
     if(explicitTaylorIterVisibilitySelection && checkHalfSec()) {
-      char ss[100];
-      sprintf(ss, "Taylor Iter: %d/%d; Dig: %d/", i, TaylorIterationMax, -(int16_t)tExp);
-      ss[40] = 0; //Hard limit to screen display
+      char ss[41]; //Hard limit to screen display
+      snprintf(ss, sizeof(ss), "Taylor Iter: %d/%d; Dig: %d/", i, TaylorIterationMax, -(int16_t)tExp);
       #if defined(DEBUGTAYLOR)
         printf("%s%d\n", ss, epsilonDigits);
       #endif //DEBUGTAYLOR
@@ -1107,9 +1106,8 @@ void C47_WP34S_SinCosTanTaylor_temp1071(const real_t *a, bool_t swap, real_t *si
       }
 
       if(explicitTaylorIterVisibilitySelection && checkHalfSec()) {
-        char ss[100];
-        sprintf(ss, "Taylor Iter: %u/%d; Dig: %d/", (unsigned)m, TaylorIterationMax, -(int)tExp);
-        ss[40] = 0;
+        char ss[41]; //Hard limit to screen display
+        snprintf(ss, sizeof(ss), "Taylor Iter: %u/%d; Dig: %d/", (unsigned)m, TaylorIterationMax, -(int)tExp);
         if(progressHalfSecUpdate_Integer(timed, ss, 1040, halfSec_clearZ, halfSec_clearT, halfSec_disp)) {
         }
       }
@@ -1281,9 +1279,8 @@ static bool_t doAtan(real_t *a, real_t *angle, real_t *a2, real_t *t, real_t *j,
 
 
     if(explicitTaylorIterVisibilitySelection && checkHalfSec()) {
-      char ss[100];
-      sprintf(ss, "Taylor Iter: %d/%d; Dig: %d/", i, TaylorIterationMax, -(int16_t)realGetExponent(b));
-      ss[40] = 0; //Hard limit to screen display
+      char ss[41]; //Hard limit to screen display
+      snprintf(ss, sizeof(ss), "Taylor Iter: %d/%d; Dig: %d/", i, TaylorIterationMax, -(int16_t)realGetExponent(b));
       #if defined(DEBUGTAYLOR)
         printf("%s%d\n", ss, epsilonDigits);
       #endif //DEBUGTAYLOR
