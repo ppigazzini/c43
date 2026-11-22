@@ -737,8 +737,6 @@
 #define INTEGRATION_TWO_STAGE_EXIT         // If set allows a level to complete before exiting the integrator
 #undef  INTEGRATION_TWO_STAGE_EXIT
 #define DECNUMDIGITS                    75 // Default number of digits used in the decNumber library
-#define BIG_SCREEN_COEF                  1 // 2 = 2 times the standard screen, that is 800x480. Can be a decimal like 1.333
-#define SIMULATOR_ON_SCREEN_KEYBOARD     1 // Set to 0 if you don't want an onscreen keyboard in addition to the screen
 #undef  USECURVES                          // activate spline curve option in the plot menu
 #define XFN_EXTENDED_2PI_FOR_MOD         1 // for X_MOD only, if detect precise X_PI 1034 digits, it extends pi to 2139 (or as per contxt up to 6147) in XFN only. Needs to by exact, to 0 ULP difference.
 #define YYSystem                         true // Enable the shortcut system to allow two-digit year defaults, i.e. 23.1212 [.d] to decode to 2023.1212
@@ -781,15 +779,21 @@
   #define EXTRA_INFO_ON_CALC_ERROR 0
 #endif // TESTSUITE_BUILD
 
-#if (BIG_SCREEN_COEF > 1 && SIMULATOR_ON_SCREEN_KEYBOARD == 1)
+#define SIMULATOR_ON_SCREEN_KEYBOARD 1 // Onscreen keyboard in addition to the screen
+#if defined(RASPBERRY)
   #undef SIMULATOR_ON_SCREEN_KEYBOARD
-  #define SIMULATOR_ON_SCREEN_KEYBOARD 0
-#endif // BIG_SCREEN_COEF > 1 && SIMULATOR_ON_SCREEN_KEYBOARD == 1
+  #define SIMULATOR_ON_SCREEN_KEYBOARD 0 // No onscreen keyboard in addition to the screen
+#endif // RASPBERRY
 
-#if defined(PC_BUILD) && !defined(RASPBERRY)
-  #undef SIMULATOR_ON_SCREEN_KEYBOARD
-  #define SIMULATOR_ON_SCREEN_KEYBOARD 1
-#endif // PC_BUILD && !RASPBERRY
+#define BIG_SCREEN_COEF 2 // 2 = 2 times the standard screen, that is 800x480. This must be an integer
+#if (BIG_SCREEN_COEF < 1)
+  #error BIG_SCREEN_COEF must be an integer of 1 or more
+#endif // BIG_SCREEN_COEF < 1
+
+#if (BIG_SCREEN_COEF > 1 && SIMULATOR_ON_SCREEN_KEYBOARD == 1)
+  #undef BIG_SCREEN_COEF
+  #define BIG_SCREEN_COEF 1
+#endif // BIG_SCREEN_COEF > 1 && SIMULATOR_ON_SCREEN_KEYBOARD == 1
 
 //Norm_Key_00_VAR, using -1 output for not applicable, purposely out of range
 #define Norm_Key_00_key   (getNormKey00Key())
@@ -2147,8 +2151,6 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define PGM_RUNNING                                1
 #define PGM_WAITING                                2
 #define PGM_PAUSED                                 3
-#define PGM_KEY_PRESSED_WHILE_PAUSED               4
-#define PGM_RESUMING                               5
 #define PGM_SINGLE_STEP                            6
 #define PGM_UNDEFINED                            255
 

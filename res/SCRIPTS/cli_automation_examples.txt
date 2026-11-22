@@ -214,8 +214,11 @@ A function a softmenu starts, headless (the equation derivative):
 Keyboard path (press): F1..F6 softkeys, @f/@g shifts, @k NN physical key (NN = 00..36), single ASCII, ENTER, R/S. Bare commands and xeq call the function direct,
 so TAM and softmenu decode need press. Matrix editor, cursor to 2;2:
 
-  press never reaches the key release code. F1..F6 and @k NN call the key code direct; a single ASCII char, ENTER and R/S go in as Gtk key events in the GUI c47 and
-  call the key code direct headless. What press cannot give a key is any duration, so neither long press ladder steps under it: use hold, below.
+  press gives a key a press and a release. F1..F6, @f, @g and @k NN go into the key buffer, the buffer PAUSE and KEY? take a key from, and the buffer is
+  processed at once, as the calculator processes a key from its keyboard. F1..F6 take the path a softkey click takes, and the single press, which waits for a
+  second one, runs at once. @f and @g press the f and the g key of the layout. The C47 has one key for both, pressed once for f and twice for g, so press @f
+  twice gives g there. A single ASCII char, ENTER and R/S go in as Gtk key events in the GUI c47 and to the PC keyboard handlers headless. What press cannot
+  give a key is any duration, so neither long press ladder steps under it: use hold, below.
   SHOW paging runs on the press and scripts fine.
 
   A key kept down (hold): hold <key> <ms> presses the key, services the timers for that many milliseconds, then releases it. It takes "@k NN" and F1..F6
@@ -226,15 +229,15 @@ so TAM and softmenu decode need press. Matrix editor, cursor to 2;2:
   ./t47 --reset -e 'nim 5; nim 7; hold "@k 16" 3200'      X=7 Y=5, past the last stage, so the release does nothing at all
   ./t47 --reset -e 'nim 12; menu "Temp:"; hold F1 600'    -447.67, softkey 7, the f stage of the softkey ladder at 476 ms
   ./t47 --reset -e 'nim 12; menu "Temp:"; hold F1 1400'   12, past the last stage of that ladder as well
-  On a softkey, hold is for the stages only. Below the first stage it runs nothing: hold F1 at 0, 100 and 300 ms all leave 12 in X, where press F1 on the
-  same menu gives 53.6. The cause is not established. Drive a plain softkey with press, and use hold only from the first stage upward.
+  Below the first stage a softkey runs its plain function, as press does: hold F1 at 0, 100 and 300 ms all give 53.6 on the same menu. The release leaves
+  that single press waiting for a second one, and hold runs it at once.
   The stage times are JM_TO_CL_LONG, 800 ms per stage for a normal key, and the TIME_FN_* set for a softkey, all in defines.h. Which stages a key offers
   depends on the M and F long press settings, so a reading taken under one setting does not transfer to another.
   hold takes a third word, a capture name, the same optional name snap takes, and it captures while the key is still down, not after the release.
   Only a capture taken during the press shows which stage the key is on, because the release repaints that line:
   ./t47 --reset --snapskiprefresh -e 'nim 0.5; hold "@k 09" 3000 nopcap'   nopcap.bmp has NOP on the T line, the stage a run out lands on
-  A headless run returns before c47-gtk.c configures the timer callbacks, which leaves the array with pointers that were never set, and the first timeout
-  would end the run. hold installs the same list the GUI installs before it presses, so no script needs to do it.
+  A script never runs the main loop, which configures the timer callbacks, and that leaves the array with pointers that were never set, and the first timeout
+  would end the run. press and hold install the same list the GUI installs before they press, so no script needs to do it.
 
   A name taking a TAM argument is not scriptable at all: m.editn answers "'M.EDITN' not scriptable". Reach it with press.
 
@@ -357,8 +360,8 @@ Notes:
 
 The same keystroke through each front end: GTK or non-GTK: See in brackets below:
   Each block gives the same input to ./t47, to ./c47 --headless and to ./c47, then repeats it by the other route. The tag says whether that run made a Gtk
-  key event. A single ASCII char, ENTER and R/S make one in the GUI c47 and nowhere else. @f, @g, @k NN and F1..F6 never make one anywhere: they call the
-  key code direct. Two routes reach most keys, one of each kind, and both give the same reading. Readings are shown to FIX 3; reg X returns 34 digits.
+  key event. A single ASCII char, ENTER and R/S make one in the GUI c47 and nowhere else. @f, @g, @k NN and F1..F6 never make one anywhere: they go into
+  the key buffer as calculator keys. Two routes reach most keys, one of each kind, and both give the same reading. Readings are shown to FIX 3; reg X returns 34 digits.
 
   Typed digits. The characters 1, 2 and ENTER against the same three physical keys, 28, 29 and 12:
     ./t47            --reset -e 'press 1; press 2; press ENTER'                    gives  12                    (non-GTK)
@@ -399,7 +402,7 @@ The same keystroke through each front end: GTK or non-GTK: See in brackets below
     ./t47            --reset -e 'nim 3; nim 8; menu STK; press F1'                 gives  X=3 Y=0 Z=0 T=0       (non-GTK)
     ./c47 --headless --reset -e 'nim 3; nim 8; menu STK; press F1'                 gives  X=3 Y=0 Z=0 T=0       (non-GTK)
     ./c47            --reset -e 'nim 3; nim 8; menu STK; press F1'                 gives  X=3 Y=0 Z=0 T=0       (non-GTK)
-    No second route: F1..F6 call the softkey code direct in every front end, so there is no Gtk form of a softkey.
+    No second route: F1..F6 go into the key buffer in every front end, so there is no Gtk form of a softkey.
     by name:         --reset -e 'nim 3; nim 8; dropx'                              gives  X=3 Y=0 Z=0 T=0       (no key at all)
 
   R/S restarting a halted program. The program stores 1 in R00, halts on STOP, then stores 2, so R00 says which happened:

@@ -2239,8 +2239,6 @@ void doFnReset(uint16_t confirmation, bool_t autoSav) {
 
 
 
-#if defined(DMCP_BUILD)
-
   void dmcpResetAutoOff(void) {
     // Key is ready -> clear auto off timer
     if(!key_empty() || !emptyKeyBuffer() || ((calcMode == CM_TIMER) && timerStartTime != TIMER_APP_STOPPED) || !getSystemFlag(FLAG_AUTOFF) || getSystemFlag(FLAG_RUNTIM) || programRunStop == PGM_RUNNING || (nextTimerRefresh != 0)) {
@@ -2323,6 +2321,7 @@ void doFnReset(uint16_t confirmation, bool_t autoSav) {
   }
 
 
+#if defined(DMCP_BUILD)
   void checkBattery(void) {
     if(usb_powered() == 1) {
       if(!getSystemFlag(FLAG_USB)) {
@@ -2371,13 +2370,7 @@ void backToSystem(uint16_t confirmation) {
   }
   else {
     cancelFilename = true;
-    #if defined(PC_BUILD)
-      fnOff(NOPARAM);
-    #endif // PC_BUILD
-
-    #if defined(DMCP_BUILD)
-      backToDMCP = true;
-    #endif // DMCP_BUILD
+    backToDMCP = true;
   }
 }
 

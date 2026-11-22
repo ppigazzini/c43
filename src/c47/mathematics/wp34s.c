@@ -867,13 +867,11 @@ static void doTaylorIterations(const real_t *a, real_t* angle, real_t* a2, real_
       if(progressHalfSecUpdate_Integer(timed, ss, epsilonDigits, halfSec_clearZ, halfSec_clearT, halfSec_disp)) { //timed
       }
     }
-    #if !defined(PC_BUILD)
-      if(exitKeyWaiting()) {
-        progressHalfSecUpdate_Integer(force+1, "Interrupted Iter:", i, halfSec_clearZ, halfSec_clearT, halfSec_disp);
-        displayCalcErrorMessage(ERROR_SOLVER_ABORT, REGISTER_T);
-        break;
-      }
-    #endif //!PC_BUILD
+    if(exitKeyWaiting()) {
+      progressHalfSecUpdate_Integer(force+1, "Interrupted Iter:", i, halfSec_clearZ, halfSec_clearT, halfSec_disp);
+      displayCalcErrorMessage(ERROR_SOLVER_ABORT, REGISTER_T);
+      break;
+    }
 
     #if defined(DEBUGTAYLOR)
       if(i > 1 && i % 1 == 0) { //left mod for printing interleaved status
@@ -1287,13 +1285,11 @@ static bool_t doAtan(real_t *a, real_t *angle, real_t *a2, real_t *t, real_t *j,
       if(progressHalfSecUpdate_Integer(timed, ss, epsilonDigits, halfSec_clearZ, halfSec_clearT, halfSec_disp)) { //timed
       }
     }
-    #if !defined(PC_BUILD)
-      if(exitKeyWaiting()) {
-        progressHalfSecUpdate_Integer(force+1, "Interrupted Iter:", i, halfSec_clearZ, halfSec_clearT, halfSec_disp);
-        displayCalcErrorMessage(ERROR_SOLVER_ABORT, REGISTER_T);
-        break;
-      }
-    #endif //!PC_BUILD
+    if(exitKeyWaiting()) {
+      progressHalfSecUpdate_Integer(force+1, "Interrupted Iter:", i, halfSec_clearZ, halfSec_clearT, halfSec_disp);
+      displayCalcErrorMessage(ERROR_SOLVER_ABORT, REGISTER_T);
+      break;
+    }
 
 
     #if defined(DEBUGTAYLOR)

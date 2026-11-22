@@ -225,11 +225,7 @@ void fnReturn(uint16_t skip) {
     currentInputVariable = INVALID_VARIABLE;
     screenUpdatingMode = SCRUPD_AUTO; // &= ~SCRUPD_MANUAL_STATUSBAR;
     refreshScreen(3);
-    #if defined(DMCP_BUILD)
       lcd_refresh();
-    #else // !DMCP_BUILD
-      refreshLcd(NULL);
-    #endif // DMCP_BUILD
   }
 
   /* A subroutine is running */
@@ -973,26 +969,27 @@ int16_t executeOneStep(uint8_t *step) {
 void runProgram(bool_t singleStep, uint16_t menuLabel) {
   bool_t nestedEngine = (programRunStop == PGM_RUNNING);
   uint16_t startingSubLevel = (nestedEngine && menuLabel == INVALID_VARIABLE) ? currentSubroutineLevel : 0;
-  #if defined(DMCP_BUILD) && CLEAR_KEYS_ON_PGM_START
+  #if (CLEAR_KEYS_ON_PGM_START == 1)
     if(!nestedEngine && !singleStep) {   // top-level run start: drop stale keys so the per-step keys buffers start clean
       key_pop_all();
       clearKeyBuffer();
     }
-  #endif
+  #endif // (CLEAR_KEYS_ON_PGM_START == 1)
   lastErrorCode = ERROR_NONE;
   hourGlassIconEnabled = true;
   programRunStop = PGM_RUNNING;
-  #if defined(DMCP_BUILD)
-    // a top level run start is a fresh load step, so the first dispatches sample undelayed; solver and grapher evaluations re-enter per evaluation and keep the schedule
-    if(!nestedEngine && !singleStep && !getSystemFlag(FLAG_INTING) && !getSystemFlag(FLAG_SOLVING) && !graphAccActive) {
-      resetVbatSampleSchedule();
-    }
-  #endif // DMCP_BUILD
+  // a top level run start is a fresh load step, so the first dispatches sample undelayed; solver and grapher evaluations re-enter per evaluation and keep the schedule
+  if(!nestedEngine && !singleStep && !getSystemFlag(FLAG_INTING) && !getSystemFlag(FLAG_SOLVING) && !graphAccActive) {
+    resetVbatSampleSchedule();
+  }
 
   if(!getSystemFlag(FLAG_INTING) && !getSystemFlag(FLAG_SOLVING) && !graphAccActive) {
     screenUpdatingMode = SCRUPD_AUTO;
     screenUpdatingMode |= SCRUPD_SKIP_STATUSBAR_ONE_TIME;
     showHideHourGlass();               // paints the P; a set SCRUPD_MANUAL_STATUSBAR makes it return unpainted, so it must follow the screenUpdatingMode writes above
+    if(!nestedEngine && !singleStep) {
+      lcd_refresh();                   // a run that draws nothing pushes only the status bar until it stops, so the rows the R/S or XEQ release marked go out
+    }
   }
 
   if(menuLabel != INVALID_VARIABLE) {
@@ -1043,7 +1040,6 @@ void runProgram(bool_t singleStep, uint16_t menuLabel) {
     else {
       break;
     }
-    #if defined(DMCP_BUILD)
       static uint32_t keyPollUptimeSlot = 0; // probe the key buffer when the ~128 ms uptime slot changes: the ~1500-cycle probe is skipped in fast loops for a
       // ~94-cycle uptime read, heavy steps keep per-step R/S response, and long operations self-poll via exitKeyWaiting(); the full 32-bit slot compare costs the
       // same as a one-bit flip test (the M4 barrel shifter folds the >>7 into the compare) and has no alias period: a one-bit test goes blind on any step near an
@@ -1073,7 +1069,6 @@ void runProgram(bool_t singleStep, uint16_t menuLabel) {
           }
         }
       }
-    #endif // DMCP_BUILD
     if(programRunStop != PGM_RUNNING) {
       break;
     }

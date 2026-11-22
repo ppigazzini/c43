@@ -83,7 +83,6 @@ bool_t isFunctionOldParam16(uint16_t func) {
 
   //Items in here are both struck through in the softmenu, and are prevented from running, including TAM if in use, and TI_NOT_AVAILABE.
   bool_t itemNotAvail(int16_t itemNr) {
-  #if defined(DMCP_BUILD) || defined(PC_BUILD)
     #if defined(OPTION_IR_PRINTING)
       if(itemNr == ITM_PRINTERLCD) {
         #if defined(PC_BUILD) && (VERBOSE_LEVEL >= 0)
@@ -103,9 +102,6 @@ bool_t isFunctionOldParam16(uint16_t func) {
       return true;
     }
     return false;
-  #else //!DMCP_BUILD && !PC_BUILD
-    return false;
-  #endif //!DMCP_BUILD && !PC_BUILD
   }
 
 
@@ -245,10 +241,6 @@ bool_t isFunctionOldParam16(uint16_t func) {
       printf("   >>>  reallyRunFunction: CM=%3u %5i%8s%8s\n", calcMode, func, indexOfItems[abs(func)].itemCatalogName, indexOfItems[abs(func)].itemSoftmenuName);
     #endif // PC_BUILD
 
-    #if defined(PC_BUILD)
-      //printf("**[DL]** reallyRunFunction func %d param %d tam.mode %d tam.value0 %d tam.value %d ALPHA %d tam.alpha %d aimBuffer %s\n",func,param,tam.mode,tam.value0,tam.value,getSystemFlag(FLAG_ALPHA),tam.alpha,aimBuffer);fflush(stdout);
-    #endif // PC_BUILD
-
     #if defined(OPTION_IR_PRINTING)
       if(!isFunctionItemAMenu(func) && (indexOfItems[func].func != addItemToBuffer)) {  // Menu tracing is done in showSoftmenu
         if((programRunStop != PGM_RUNNING) && (programRunStop != PGM_SINGLE_STEP)) {    // Program tracing is done in decodeOneStep
@@ -344,14 +336,6 @@ bool_t isFunctionOldParam16(uint16_t func) {
         cleanLocalFlagsAndRegisters();
       }
 
-/* Full refresh included in showHideHourGlass above, so removinf it here to save time
-      #if defined(DMCP_BUILD)
-        lcd_refresh();
-      #else // !DMCP_BUILD
-        refreshLcd(NULL);
-      #endif // DMCP_BUILD
-*/
-
     screenUpdatingMode &= SCRUPD_MANUAL_MENU;                 // the stack and the status bar are drawn again; the menu keeps what btnReleased set for it
     }
 
@@ -360,9 +344,6 @@ bool_t isFunctionOldParam16(uint16_t func) {
         screenUpdatingMode &= ~SCRUPD_MANUAL_STATUSBAR;
         showHideHourGlass();
       }
-      #if defined(PC_BUILD)
-        force_refresh(timed); //Added this to enable 0.5 second refresh and break during running
-      #endif //PC_BUILD
     }
 
 
@@ -630,9 +611,6 @@ bool_t isFunctionOldParam16(uint16_t func) {
     if(programRunStop != PGM_RUNNING) {
       updateMatrixHeightCache();
       cachedDynamicMenu = 0;
-      #if defined(PC_BUILD)
-        refreshLcd(NULL);
-      #endif // PC_BUILD
     }
 
     #if defined(PC_BUILD)

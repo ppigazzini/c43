@@ -27,7 +27,7 @@ int create_dir(char * dir) {
 }
 
 
-int file_selection_screen(const char * title, const char * base_dir, const char * ext, int disp_save, int overwrite_check, void * data) {
+static int _fileSelectionScreen(const char * title, const char * base_dir, const char * ext, int disp_save, int overwrite_check, void * data) {
   GtkFileChooserNative *native;
   static char untitled[7*11+1];    //data gets copied into here, and data can be up to 7 two-byte characters, whci can be translated to max 11 ASCII chars per two-byte character (max=STD_GAUSS_BLACK_L).
   gint res;
@@ -84,6 +84,29 @@ int file_selection_screen(const char * title, const char * base_dir, const char 
     g_object_unref (native);
     return FILE_CANCEL;
   }
+}
+
+
+typedef struct {
+  const char *title;
+  const char *base_dir;
+  const char *ext;
+  int         disp_save;
+  int         overwrite_check;
+  void       *data;
+  int         result;
+} fileSelection_t;
+
+static void runFileSelectionScreen(void *selectionPointer) {
+  fileSelection_t *selection = selectionPointer;
+  selection->result = _fileSelectionScreen(selection->title, selection->base_dir, selection->ext, selection->disp_save, selection->overwrite_check, selection->data);
+}
+
+// The chooser is a GTK dialog, so it runs on the GTK thread, and the calculator thread waits for the answer
+int file_selection_screen(const char * title, const char * base_dir, const char * ext, int disp_save, int overwrite_check, void * data) {
+  fileSelection_t selection = {title, base_dir, ext, disp_save, overwrite_check, data, FILE_ERROR};
+  guiRunSync(runFileSelectionScreen, &selection);
+  return selection.result;
 }
 
 
@@ -323,13 +346,7 @@ int ioEof(void) {
 }
 
 
-void show_warning(char *string) {
-  // No GUI: gtk_dialog_run has no window to run on, so the terminal is the only place a warning can go.
-  if(headlessMode) {
-    fprintf(stderr, "Warning: %s\n", string);
-    return;
-  }
-
+static void showWarningDialog(void *string) {
   #pragma GCC diagnostic push
   #pragma GCC diagnostic ignored "-Wformat-security"
   GtkWidget *dialog;
@@ -338,6 +355,16 @@ void show_warning(char *string) {
   gtk_dialog_run(GTK_DIALOG(dialog));
   gtk_widget_destroy(dialog);
   #pragma GCC diagnostic pop
+}
+
+
+void show_warning(char *string) {
+  // No GUI: gtk_dialog_run has no window to run on, so the terminal is the only place a warning can go.
+  if(headlessMode) {
+    fprintf(stderr, "Warning: %s\n", string);
+    return;
+  }
+  guiRunSync(showWarningDialog, string);
 }
 
 

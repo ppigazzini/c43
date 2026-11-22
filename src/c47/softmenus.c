@@ -1797,9 +1797,6 @@ static void _dynmenuConstructMVarsFromPgm(uint16_t label, uint16_t *numberOfByte
   static void initVariableSoftmenu(int16_t menu) {
     int16_t i, numberOfBytes, numberOfGlobalLabels;
     uint8_t *ptr;
-    #if defined(PC_BUILD)
-      //printf("initvariableSoftMenu (cachedDynamicMenu=%i)",cachedDynamicMenu);
-    #endif // PC_BUILD
     free(dynamicSoftmenu[menu].menuContent);
 
     switch(-dynamicSoftmenu[menu].menuItem) {
@@ -3395,9 +3392,6 @@ void showSoftmenuCurrentPart(void) {
     }
 
     if(m < NUMBER_OF_DYNAMIC_SOFTMENUS) { // Dynamic softmenu
-      #if defined(PC_BUILD)
-        //printf("Dynamic menu: m=%i cachedDynamicMenu=%i softmenu[m].menuItem= %i \n",m, cachedDynamicMenu, softmenu[m].menuItem);
-      #endif // PC_BUILD
       if(softmenu[m].menuItem != cachedDynamicMenu || softmenu[m].menuItem == -MNU_DYNAMIC) {
         initVariableSoftmenu(m);
         cachedDynamicMenu = softmenu[m].menuItem;
@@ -3464,18 +3458,12 @@ void showSoftmenuCurrentPart(void) {
     bool_t convUserMenu = false;
 
     if(m < NUMBER_OF_DYNAMIC_SOFTMENUS) { // Dynamic softmenu
-      #if defined(PC_BUILD)
-        //printf("Dynamic menu: m=%i cachedDynamicMenu=%i softmenu[m].menuItem= %i \n",m, cachedDynamicMenu, softmenu[m].menuItem);
-      #endif // PC_BUILD
       if(numberOfItems == 0) {
         for(x=0; x<6; x++) {
           showSoftkey("", x, 0, vmNormal, NOVAL, NOVAL, NOTEXT);
         }
       }
       else {
-        #if defined(PC_BUILD)
-          //printf("Dynamic menu: populate\n");
-        #endif // PC_BUILD
         uint8_t *ptr = getNthString(dynamicSoftmenu[m].menuContent, currentFirstItem);
         for(y=0; y<3; y++) {
           for(x=0; x<6; x++) {
@@ -4535,6 +4523,7 @@ void fnMenuDump(uint16_t menu, uint16_t item, uint16_t newFilenameformat, const 
   showSoftmenu(softmenu[menu].menuItem);
   softmenuStack[0].firstItem += item;
   showSoftmenuCurrentPart();
+  lcd_refresh();                        // the capture is taken from the pushed screen
 
   FILE *bmp;
   char bmpFileName[1024];

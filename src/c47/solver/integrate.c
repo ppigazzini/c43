@@ -413,9 +413,7 @@ void _showProgress(const real_t *ss, const real_t *bma2, const real_t *h, const 
   real34ToDisplayString(&rtmp34, amNone, tmpString, &standardFont, 9999, 34, !LIMITEXP, FRONTSPACE, NOIRFRAC);
   showString(tmpString, &standardFont, 1, Y_POSITION_OF_REGISTER_Y_LINE + 6, vmNormal, true, true);
   displayFormatDigits = savedDisplayFormatDigits;
-  #if defined(DMCP_BUILD)
-    lcd_refresh();
-  #endif //DMCP_BUILD
+  lcd_refresh();
 }
 
 
