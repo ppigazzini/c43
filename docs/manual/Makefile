@@ -171,10 +171,16 @@ endef
 HEROSOPT   := \PassOptionsToPackage{heros}{c47design}
 FONTSUFFIX := $(if $(FONT),Heros)
 
-# Both settings reach the source the same way, as one pretex. A build that sets either takes its own job
-# name, so it keeps its own aux files and writes its own PDF beside the plain one.
-PRETEX  := $(if $(FONT),$(HEROSOPT))$(if $(PAPERSUFFIX),\def\cpaper{letter})
-SUFFIX  := $(FONTSUFFIX)$(PAPERSUFFIX)
+# The glyph appendix. GLYPHS=1 adds the table of every calculator glyph as the manual's fonts set it,
+# tex/00-allglyphs.tex, read at the end of the appendices when \cglyphtable is defined. The plain
+# build and CI never read it. The job name takes _withGlyphs, so the PDF is <name>_withGlyphs.pdf
+# and, cropped, <name>_withGlyphs_Crop.pdf; a later optional part continues in camel case after _with.
+GLYPHSUFFIX := $(if $(GLYPHS),_withGlyphs)
+
+# The settings reach the source the same way, as one pretex. A build that sets any of them takes its own
+# job name, so it keeps its own aux files and writes its own PDF beside the plain one.
+PRETEX  := $(if $(FONT),$(HEROSOPT))$(if $(PAPERSUFFIX),\def\cpaper{letter})$(if $(GLYPHS),\def\cglyphtable{})
+SUFFIX  := $(FONTSUFFIX)$(PAPERSUFFIX)$(GLYPHSUFFIX)
 
 # The document a target names: pdf is the manual, sampleC47font a one-page sample of the
 # calculator's character set in the manual's own fonts, for a writer checking which glyphs can be
@@ -583,7 +589,8 @@ help:
 	@echo '    VARIANT=crop       also write <name>_Crop.pdf, cut to the ink plus MARGIN mm (now $(MARGIN))'
 	@echo '    FONT=heros         set the body in TeX Gyre Heros, as <name>Heros.pdf'
 	@echo '                       (e.g. make pdf VARIANT=crop FONT=heros)'
-	@echo '  watch                rebuild on every source change (latexmk -pvc)'
+	@echo '    GLYPHS=1           add the glyph table appendix, as <name>_withGlyphs.pdf'
+	@echo '  watch               rebuild on every source change (latexmk -pvc)'
 	@echo '  clean                remove aux files in $(TEXDIR)/, keep PDF'
 	@echo '  distclean            remove aux files AND the PDF'
 	@echo '  refdb47-data            refresh the five tables in docs/refdb47/data/ (needs RefDB47)'

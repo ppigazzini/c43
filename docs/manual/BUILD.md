@@ -40,6 +40,7 @@ SCALE=1.15                  - The VARIANT=115 factor; 1.118 keeps a quarter inch
 FONT=heros                  - Set the text in TeX Gyre Heros and write <name>Heros.pdf
 MARGIN=5                    - The crop margin in mm all round; MARGIN=3,5 is sides, then top and bottom
 PAPER=letter                - Write <name>Letter.pdf on letter paper; PAPER=a4 is the default
+GLYPHS=1                    - Add the glyph table appendix and write <name>_withGlyphs.pdf
 stdcrop                     - The options the manual publishes with: VARIANT=crop and FONT=heros at MARGIN 5
 ```
 
