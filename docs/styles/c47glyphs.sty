@@ -134,14 +134,16 @@
     \newfontface\cglyphs@rfontstd@x{C47__StandardFont.ttf}[
       Path=\cglyphs@fontdir, Scale=1.2,
       AutoFakeBold=3, AutoFakeSlant=0.2]
-    
-    % Adjusted math fonts for specific glyphs
+  
+    % Adjusted math/sans fonts for specific glyphs
     \newfontface\cglyphs@rfont@cpxij@x{Latin Modern Math}[AutoFakeBold=3, AutoFakeSlant=0.2,
       Scale=1.15, FakeStretch=0.87] % 0.87 = 1 / 1.15
     \newfontface\cglyphs@rfont@prod@x{Latin Modern Math}[FakeBold=1.5, AutoFakeBold=5, AutoFakeSlant=0.2,
       Scale=0.89, FakeStretch=0.91]
     \newfontface\cglyphs@rfont@sum@x{Latin Modern Math}[FakeBold=1.5, AutoFakeBold=5, AutoFakeSlant=0.2,
       Scale=0.89, FakeStretch=0.70]
+    \newfontface\cglyphs@rfont@ukus@x{lmsans10-bold.otf}[FakeBold=4, AutoFakeBold=10, AutoFakeSlant=0.2,
+      Scale=0.8, FakeStretch=0.8]
 
 
     % A named fallback, the route the application notes take and the same mechanism
@@ -356,7 +358,6 @@
     \newfontalt{↓}{\iffont\rfontkey{\keydownarrow}{↓}}
     \newfontalt{⇉}{∆}
     \newfontalt{⇋}{∇}
-    \newfontalt{⇀}{{\cglyphs@rfontstd@x ⇀}}
     \newfontalt{⇌}{{\cglyphs@rfontstd@x ⇌}}
     \newfontalt{∏}{{\cglyphs@rfont@prod@x ∏}}
     \newfontalt{∑}{{\cglyphs@rfont@sum@x ∑}}
@@ -367,10 +368,16 @@
     \newfontsub{⊖}{α}
     \newfontsub{⊗}{δ}
     \newfontsub{⊘}{μ}
+    \newfontsub{␭}{{\cglyphs@rfont@ukus@x UK}}
+    \newfontsub{␮}{{\cglyphs@rfont@ukus@x US}}
     \newfontsub{◭}{\bellwithlefthalfblack}
     \newfontsub{◮}{\bellwithrighthalfblack}
     \newfontsubsupc{⧰}{y}{x}
     \newfontsubsupc{⧱}{f\ }{\ g}
+    \newfontalt{⭠}{\iffont\rfontkey{\keyleftarrow}{⭠}}
+    \newfontalt{⭡}{\iffont\rfontkey{\keyuparrow}{⭡}}
+    \newfontalt{⭢}{\iffont\rfontkey{\keyrightarrow}{⭢}}
+    \newfontalt{⭣}{\iffont\rfontkey{\keydownarrow}{⭣}}
     \newfontsub{Ɽ}{π}
     \newfontsup{ⱥ}{π}
     \newfontsup{ⱦ}{πr}
