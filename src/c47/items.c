@@ -258,7 +258,7 @@ bool_t isFunctionOldParam16(uint16_t func) {
 
     bool_t undoSavedThisStep = false;  // true only when saveForUndo ran for this step, so the error path never undoes to a snapshot not taken (e.g. inside a running program)
     //do not store parameters for the commands ending or stopping a program as that is killing the prior RCL TI
-    bool_t funcIsProgramStopControl = (func == ITM_END || func == ITM_RTN || func == ITM_STOP || func == ITM_RTNP1);
+    bool_t funcIsProgramStopControl = (func == ITM_END || func == ITM_RTN || func == ITM_STOP || func == ITM_RTNP1 || func == ITM_RTNSTP);
     if(!funcIsProgramStopControl) {
       lastFunc = func;
       lastParam = param;
@@ -1689,6 +1689,7 @@ bool_t isFunctionOldParam16(uint16_t func) {
   void fn42Xtoa                   (uint16_t unusedButMandatoryParameter) {}   //DL
   void fn42VarMnu                 (uint16_t unusedButMandatoryParameter) {}   //DL
   void fn42Prompt                 (uint16_t unusedButMandatoryParameter) {}   //DL
+  void fn42Return                 (uint16_t unusedButMandatoryParameter) {}   //DL
   void fnDeltaToStar              (uint16_t unusedButMandatoryParameter) {}
   void fnStarToDelta              (uint16_t unusedButMandatoryParameter) {}
   void fnSymToAbc                 (uint16_t unusedButMandatoryParameter) {}
@@ -4797,7 +4798,7 @@ TO_QSPI const item_t indexOfItems[] = {
 /* 2796 */  { fnKeyXeq,                     TM_KEY,                      "42KEYX",                                         "42KEYX",                                      (1 << TAM_MAX_BITS) |    21, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 2797 */  { fn42VarMnu,                   TM_LBLONLY,                  "42VRMNU",                                        "42VRMNU",                                     (0 << TAM_MAX_BITS) |    99, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_LABEL        | HG_ENABLED         },
 /* 2798 */  { fn42Prompt,                   NOPARAM,                     "42PRMPT",                                        "42PRMPT",                                     (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_NONE         | HG_ENABLED         },
-/* 2799 */  { itemToBeCoded,                NOPARAM,                     "2799",                                           "2790",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
+/* 2799 */  { fn42Return,                   NOPARAM,                     "RTN" STD_SUB_S STD_SUB_T STD_SUB_P,              "RTN" STD_SUB_S STD_SUB_T STD_SUB_P,           (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_NONE         | HG_ENABLED         },
 
 /* 2800 */  UNIT_CONV(constFactorLbsft2Pa    , multiply         ,            "lbf/ft" STD_SUP_2                   STD_RIGHT_ARROW                                                ,            "lbf/ft" STD_SUP_2                   STD_RIGHT_ARROW                                                ),
 /* 2801 */  UNIT_CONV(constFactorLbsft2Pa    , divide           ,            "Pa"                                 STD_RIGHT_ARROW                                                ,            "Pa"                                 STD_RIGHT_ARROW                                                ),

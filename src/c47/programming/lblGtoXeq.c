@@ -114,7 +114,6 @@ void goToGlobalStep(int32_t step) {
     }
     step = abs(labelList[lbl - FIRST_LABEL].step);
   }
-
   defineCurrentProgramFromGlobalStepNumber(step);
   currentLocalStepNumber = abs(step) - abs(programList[currentProgramNumber - 1].step) + 1;
 
@@ -215,7 +214,6 @@ void fnExecutePlusSkip(uint16_t label) {
   }
 }
 
-
 void fnReturn(uint16_t skip) {
   subroutineLevelHeader_t *oldCurrentSubroutineLevelData = currentSubroutineLevelData;
   uint16_t sizeToBeFreedInBlocks;
@@ -260,26 +258,28 @@ void fnReturn(uint16_t skip) {
 
   /* Not in a subroutine */
   else {
-    #if PGMPTR_TO_NEXT_AFTER_RTN
-      // Rest one step past this RTN, staying inside the current main program.
-      if(isAtEndOfProgram(currentStep)            || isAtEndOfPrograms(currentStep)              // ended via END (the main program terminator)
-      || isAtEndOfProgram(findNextStep(currentStep)) || isAtEndOfPrograms(findNextStep(currentStep))) {   // or the RTN's next step is that END
-        goToPgmStep(currentProgramNumber, 1);   // wrap to the start of the active main program (never cross into the next one)
-        pemCursorIsZerothStep = true;
+    dynamicMenuItem = -1;  // to ensure return is correctly executed when picked from a dynamc menu
+    if((lastFunc == ITM_RTNSTP) && (programRunStop == PGM_RUNNING)) { // 42 RTN rest on the instruction after the RTN when executed in a program
+      // Rest one step past this RTN
+      int32_t rtnGlobalStep = 1;
+      for(uint8_t *stepScan = beginOfProgramMemory; stepScan != NULL && stepScan < currentStep; stepScan = findNextStep(stepScan)) {
+        rtnGlobalStep++;
       }
-      else {
-        int32_t rtnGlobalStep = 1;
-        for(uint8_t *stepScan = beginOfProgramMemory; stepScan != NULL && stepScan < currentStep; stepScan = findNextStep(stepScan)) {
-          rtnGlobalStep++;
-        }
-        goToGlobalStep(rtnGlobalStep + 1);   // rest on the instruction after the RTN (next routine in the same main program)
-      }
-    #else
+      goToGlobalStep(rtnGlobalStep + 1);   // rest on the instruction after the RTN (next routine in the same main program)
+    }
+    else {
       goToPgmStep(currentProgramNumber, 1);
       pemCursorIsZerothStep = true;
-    #endif // PGMPTR_TO_NEXT_AFTER_RTN
+    }
     cleanLocalFlagsAndRegisters();
   }
+}
+
+void fn42Return(uint16_t unusedButMandatoryParameter) {
+    uint16_t previousLastFunc = lastFunc;
+    lastFunc = ITM_RTNSTP;
+    fnReturn(0);
+    lastFunc = previousLastFunc;
 }
 
 void cleanLocalFlagsAndRegisters() {
@@ -824,7 +824,8 @@ int16_t executeOneStep(uint8_t *step) {
 
     case ITM_RTN:         //     4
     case ITM_END:         //  1458
-    case ITM_RTNP1: {     //  1579
+    case ITM_RTNP1:       //  1579
+    case ITM_RTNSTP: {    //  2799
       runFunction(op);
       return 0;
     }
@@ -1010,7 +1011,7 @@ void runProgram(bool_t singleStep, uint16_t menuLabel) {
     if(opCode & 0x80) {
       opCode = ((uint16_t)(opCode & 0x7F) << 8) | *(currentStep + 1);
     }
-    if(temporaryInformation == TI_TRUE || temporaryInformation == TI_FALSE || temporaryInformation == TI_SOLVER_FAILED || (opCode != ITM_RTN && opCode != ITM_STOP && opCode != ITM_END && opCode != ITM_SNAP && opCode != 0x7fff)) {
+    if(temporaryInformation == TI_TRUE || temporaryInformation == TI_FALSE || temporaryInformation == TI_SOLVER_FAILED || (opCode != ITM_RTN && opCode != ITM_RTNSTP && opCode != ITM_STOP && opCode != ITM_END && opCode != ITM_SNAP && opCode != 0x7fff)) {
       temporaryInformation = TI_NO_INFO;
     }
     stepsToBeAdvanced = executeOneStep(currentStep);
