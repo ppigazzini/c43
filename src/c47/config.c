@@ -467,6 +467,10 @@ void Sett(int16_t grp) {
     assignToMyMenu(7);
     itemToBeAssigned = -MNU_EE;
     assignToMyMenu(6);
+    if(setCurrentUserMenu(-MNU_DYNAMIC, "P.FN")) {
+      itemToBeAssigned = ITM_RTNSTP;
+      assignToUserMenu(3);
+    }
 
     cachedDynamicMenu = 0;
 
