@@ -71,6 +71,8 @@ TO_QSPI const uint16_t clearStatusBarFlags[] = {       //these flags need to cle
   FLAG_IRFRAC, FLAG_IRFRQ, FLAG_SBadm
 };
 
+static void systemFlagInteractions(uint16_t systemFlag, flagAction_t action);
+
 static void systemFlagAction(uint16_t systemFlag, flagAction_t action) {
   // Check refreshStateFlags:        //these flags need to update the corresponding softkey status
   for(uint_fast16_t i = 0; i < nbrOfElements(refreshStateFlags); i++) {
@@ -97,6 +99,18 @@ static void systemFlagAction(uint16_t systemFlag, flagAction_t action) {
   }
 
 doInteractionFlags:
+  systemFlagInteractions(systemFlag, action);
+  updateShiftOnTline();                                // a status bar setting can have taken the room for the shift indicator, or given it back
+}
+
+/********************************************//**
+ * \brief Applies the rules between system flags after a flag changed: the flags that cannot be set together, and the ones that come with another one
+ *
+ * \param[in] systemFlag uint16_t the system flag that changed
+ * \param[in] action flagAction_t FLAG_SET, FLAG_CLEAR or FLAG_FLIP
+ * \return void
+ ***********************************************/
+static void systemFlagInteractions(uint16_t systemFlag, flagAction_t action) {
   switch(systemFlag) {
     case FLAG_SBfrac:
               lastIntegerBase = 0; //needed to reset the annunciator
@@ -263,8 +277,6 @@ doInteractionFlags:
 
     default: break;
   }
-
-  updateShiftOnTline();                                // a status bar setting can have taken the room for the shift indicator, or given it back
 }
 
 void setSystemFlag(unsigned int sf) {
@@ -331,6 +343,16 @@ void setAllSystemFlagChanged(void) {
   systemFlags2Changed = 0xFFFFFFFFFFFFFFFF;
 }
 
+/********************************************//**
+ * \brief Clears a system flag and applies the rules between system flags, without the softkey and status bar refresh of clearSystemFlag
+ *
+ * \param[in] sf unsigned int the system flag
+ * \return void
+ ***********************************************/
+void clearSystemFlagWithoutRefresh(unsigned int sf) {
+  _clearSystemFlag(sf);
+  systemFlagInteractions(sf, FLAG_CLEAR);
+}
 
 
 void forceSystemFlag(unsigned int sf, int set) {

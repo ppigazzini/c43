@@ -3846,7 +3846,7 @@ void fnC47Show(uint16_t fnShow_param) {
       showMatrixUserDisplayFormat = savedDisplayFormat;
       showMatrixUserDisplayFormatDigits = savedDisplayFormatDigits;
     #endif // OPTION_MX_SHOW
-    clearSystemFlag(FLAG_IRFRAC);
+    clearSystemFlagWithoutRefresh(FLAG_IRFRAC);    // clearSystemFlag clears the status bar; the flag is put back below
 
 
     #pragma GCC diagnostic push
