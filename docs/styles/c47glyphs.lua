@@ -6,3 +6,19 @@ function cglyphs_settoslant()
   local setlength = string.format([[\setlength{%s}{%sex}]], dimen, tostring(slant))
   tex.sprint(setlength)
 end
+
+cglyphs_target_fontid = nil
+
+function cglyphs_getfontid()
+  cglyphs_target_fontid = font.current()
+end
+
+function cglyphs_iffont()
+  local iftrue = token.scan_argument(false)
+  local iffalse = token.scan_argument(false)
+  if cglyphs_target_fontid == font.current() then
+    tex.sprint(iftrue)
+  else
+    tex.sprint(iffalse)
+  end
+end

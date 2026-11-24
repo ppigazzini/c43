@@ -217,6 +217,9 @@
 
     \directlua{ dofile('../../styles/c47glyphs.lua') }
     \DeclareRobustCommand{\settoslant}[1]{\directlua{cglyphs_settoslant()}{#1}}
+    \newcommand{\iffont}[3]{%
+      {#1\directlua{cglyphs_getfontid()}}%
+      \directlua{cglyphs_iffont()}{#2}{#3}}
 
     %=== Kern computations
     % For center alignment
