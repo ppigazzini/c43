@@ -772,7 +772,21 @@ Jacos Mac, Control works
           event_command_shift = 0;
           if(SHIFT_State != 0) {     //f-shift activated on the release of the shift key, to allow for standard PC shifted chars
 
-                 if(checkNormal( 0, KEY_fg))     pcKeyClicked(w, "00");
+                 if(forceFf && !pcKeyBusy) {                   //--ff: the PC shift key steps none, f, g, none, so a second press reaches g as the single fg key does
+              if(!shiftF && !shiftG) {
+                shiftF = true;
+              }
+              else if(shiftF) {
+                shiftF = false;
+                shiftG = true;
+              }
+              else {
+                shiftG = false;
+              }
+              refreshStatusBar();
+              showShiftState();
+            }
+            else if(checkNormal( 0, KEY_fg))     pcKeyClicked(w, "00");
             else if(checkNormal(10, KEY_fg))     pcKeyClicked(w, "10");
             else if(checkNormal(11, KEY_fg))     pcKeyClicked(w, "11");
             else if(checkNormal( 0, ITM_SHIFTf)) pcKeyClicked(w, "00");
