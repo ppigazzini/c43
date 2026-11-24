@@ -255,6 +255,10 @@
         swapCtrlCode = true;
         printf("Activated: %s\n", argv[arg]);
       }
+      if(strcmp(argv[arg], "--ff") == 0) {
+        forceFf = true;
+        printf("Activated: %s\n", argv[arg]);
+      }
       if(strcmp(argv[arg], "--writeexportall") == 0) {
         printf("Activated: %s\n", argv[arg]);
         writeExportAll = true;
@@ -393,6 +397,7 @@
         printf("%s47 --hp35                : Setting profile: HP-35 tribute\n\n", cc);
         printf("%s47 --deadkeys            : typewriter style dead keys\n", cc);
         printf("%s47 --swapctrlcode        : ctrl fix for Swiss keyboards\n", cc);
+        printf("%s47 --ff                  : PC shift key double-press reaches g, as the single f/g key does\n", cc);
         printf("%s47 --testPgms            : load the test programs testPgms.bin if present; reset calculator with testPgms and create new backup.cfg when exit\n", cc);
         printf("%s47 --testData            : load the test data in Reg 10 to Reg 38\n", cc);
         printf("%s47 --help                : list all SIM switches\n", cc);
