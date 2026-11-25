@@ -552,3 +552,6 @@ undo_on_error
 config_cov
 stack_cov
 scaled_integer
+
+; the listing export of the longest literals: stages and clears its own programs.
+export_literal_cov
