@@ -885,6 +885,24 @@ void updateShortIntegerMasks(void) {
 }
 
 
+// The base of a short integer is 2 to 16, as in fnChangeBase and closeNIM. The digit conversions divide by the base and index baseDigits[] with the remainder.
+bool_t isShortIntegerBase(uint32_t base) {
+  return base >= 2 && base <= 16;
+}
+
+
+// Bound the base of a short integer whose value is stored without it: a register and a binary literal. 10 is the base shortIntegerToDisplayString shows for it.
+uint32_t boundShortIntegerBase(uint32_t base) {
+  return isShortIntegerBase(base) ? base : 10;
+}
+
+
+// Bound the base the integer entry continues with. 0 is no base: any other base makes the next number a short integer.
+uint32_t boundLastIntegerBase(uint32_t base) {
+  return isShortIntegerBase(base) ? base : 0;
+}
+
+
 void fnSetWordSize(uint16_t WS) {
   if(shortIntegerWordSize != WS) {
     setSystemFlagChanged(SETTING_SINT_WS);

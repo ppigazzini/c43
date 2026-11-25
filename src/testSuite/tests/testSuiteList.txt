@@ -535,6 +535,10 @@ load_ram_full
 
 serialize_cov
 
+; the base of a short integer a file supplies is bounded; saves and
+; reloads the state.
+restore_base_cov
+
 graphs_cov
 
 realtodouble_cov

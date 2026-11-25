@@ -1,0 +1,13 @@
+;*************************************************************
+;** The base of a short integer a file supplies: a register **
+;** in a state file, a literal in a program, the base of    **
+;** the integer entry in a state file and a config          **
+;** register. A base outside 2 to 16 is 10 for a register   **
+;** and a binary literal, no base for the integer entry,    **
+;** and a text literal of it is refused. A base inside it   **
+;** is unchanged. X is 1 when every base is as expected.    **
+;*************************************************************
+In: FL_SPCRES=0 FL_CPXRES=0 SD=0 RMODE=0 IM=2compl SS=4 WS=64
+
+Func: fnRestoreIntBaseCov
+Out: EC=0 RX=Real:"1"

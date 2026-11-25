@@ -126,6 +126,7 @@ void covEqSet(uint16_t which);
 void covEqClear(uint16_t unusedButMandatoryParameter);
 void covVecToEqnRoundTrip(uint16_t unusedButMandatoryParameter);
 void covLoadGraphPgms(uint16_t unusedButMandatoryParameter);
+void covRestoreShortIntBase(uint16_t unusedButMandatoryParameter);
 void covLoadUndoErrPgms(uint16_t unusedButMandatoryParameter);
 void covErrThenUndo(uint16_t unusedButMandatoryParameter);
 void covLoadNestedPgms(uint16_t unusedButMandatoryParameter);
@@ -315,6 +316,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnEqSetCov",                 covEqSet,                    1 },
   {"fnEqClearCov",               covEqClear,                  1 },
   {"fnLoadGraphPgmsCov",         covLoadGraphPgms,            1 },
+  {"fnRestoreIntBaseCov",        covRestoreShortIntBase,      1 },
   {"fnLoadNestedPgmsCov",        covLoadNestedPgms,           1 },
   {"fnBmpNameCov",               covBmpName,                  1 },
   {"fnHashBmpCov",               covHashBmp,                  1 },
@@ -4054,6 +4056,71 @@ void covErrThenUndo(uint16_t unusedButMandatoryParameter) {
     reallyRunFunction(ITM_XEQ, lbl);
     fnUndo(NOPARAM);
   }
+}
+
+void covRestoreShortIntBase(uint16_t unusedButMandatoryParameter) {
+  // A state file supplies the base of a short integer register, a program file the base of a short integer literal in binary and in text. A base outside 2 to 16, which
+  // fnChangeBase refuses, must come back as 10 for a register and for a binary literal, whose value is stored without the base, and the listing must decode the binary literal
+  // with the same base. The digits of a text literal have no value in such a base, so it must be refused. The base of the integer entry must come back from a state file
+  // and from a config register as 0, which is no base: any other base makes the next number a short integer. The base under test is written as it is.
+  const uint32_t base[] = {0, 1, 2, 16, 17, 200};
+  const uint32_t expected[] = {10, 10, 2, 16, 10, 10};
+  const uint32_t savedBase = lastIntegerBase;
+  bool_t correct = true;
+
+  for(uint16_t i = 0; i < nbrOfElements(base); i++) {
+    convertUInt64ToShortIntegerRegister(0, 255, base[i], 0);
+    fnSave(SM_STATE_SAVE);
+    fnLoad(LM_STATE_LOAD);
+    correct = correct && getRegisterDataType(0) == dtShortInteger && getRegisterShortIntegerBase(0) == expected[i];
+  }
+  for(uint16_t i = 0; i < nbrOfElements(base); i++) {
+    const uint8_t pgm[] = {
+      ITM_LBL, STRING_LABEL_VARIABLE, 3, 'S', 'I', (uint8_t)('A' + i),
+      ITM_LITERAL, BINARY_SHORT_INTEGER, (uint8_t)base[i], 255, 0, 0, 0, 0, 0, 0, 0,
+      (uint8_t)((ITM_END >> 8) | 0x80), (uint8_t)(ITM_END & 0xff),
+      ITM_LBL, STRING_LABEL_VARIABLE, 3, 'S', 'J', (uint8_t)('A' + i),
+      ITM_LITERAL, STRING_SHORT_INTEGER, (uint8_t)base[i], 1, '1',
+      (uint8_t)((ITM_END >> 8) | 0x80), (uint8_t)(ITM_END & 0xff),
+    };
+    const char binary[] = {'S', 'I', (char)('A' + i), 0}, text[] = {'S', 'J', (char)('A' + i), 0};
+
+    covWriteAndLoadPgm(pgm, sizeof(pgm));
+    fnExecute(findNamedLabel(binary, GLOBAL_LABELS));
+    correct = correct && getRegisterDataType(REGISTER_X) == dtShortInteger && getRegisterShortIntegerBase(REGISTER_X) == expected[i];
+    lastErrorCode = ERROR_NONE;
+    fnExecute(findNamedLabel(text, GLOBAL_LABELS));
+    if(base[i] == expected[i]) {
+      correct = correct && lastErrorCode == ERROR_NONE && getRegisterDataType(REGISTER_X) == dtShortInteger && getRegisterShortIntegerBase(REGISTER_X) == expected[i];
+    }
+    else {
+      correct = correct && lastErrorCode == ERROR_INVALID_INTEGER_INPUT;
+    }
+    lastErrorCode = ERROR_NONE;
+    decodeOneStep(labelList[findNamedLabel(binary, GLOBAL_LABELS) - FIRST_LABEL].instructionPointer);
+    correct = correct && getRegisterShortIntegerBase(TEMP_REGISTER_1) == expected[i];
+    decodeOneStep(labelList[findNamedLabel(text, GLOBAL_LABELS) - FIRST_LABEL].instructionPointer);
+    correct = correct && decodedIntegerBase == (base[i] == expected[i] ? base[i] : 0);
+  }
+  for(uint16_t i = 0; i < nbrOfElements(base); i++) {
+    const uint32_t entryBase = base[i] == expected[i] ? base[i] : 0;
+
+    lastIntegerBase = base[i];
+    fnSave(SM_STATE_SAVE);
+    fnLoad(LM_STATE_LOAD);
+    correct = correct && lastIntegerBase == entryBase;
+    lastIntegerBase = base[i];
+    fnStoreConfig(0);
+    lastIntegerBase = 0;
+    fnRecallConfig(0);
+    correct = correct && lastIntegerBase == entryBase;
+  }
+  lastIntegerBase = savedBase;
+  fnClPAll(CONFIRMED);
+  reallocateRegister(0, dtReal34, 0, amNone);
+  real34SetZero(REGISTER_REAL34_DATA(0));
+  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+  int32ToReal34(correct ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
 }
 
 void covLoadGraphPgms(uint16_t unusedButMandatoryParameter) {
