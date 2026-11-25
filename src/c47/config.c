@@ -891,12 +891,6 @@ bool_t isShortIntegerBase(uint32_t base) {
 }
 
 
-// Bound the base of a short integer whose value is stored without it: a register and a binary literal. 10 is the base shortIntegerToDisplayString shows for it.
-uint32_t boundShortIntegerBase(uint32_t base) {
-  return isShortIntegerBase(base) ? base : 10;
-}
-
-
 // Bound the base the integer entry continues with. 0 is no base: any other base makes the next number a short integer.
 uint32_t boundLastIntegerBase(uint32_t base) {
   return isShortIntegerBase(base) ? base : 0;

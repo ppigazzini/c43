@@ -131,14 +131,6 @@ void     fnSetWordSize                (uint16_t WS);
 bool_t   isShortIntegerBase           (uint32_t base);
 
 /********************************************//**
- * \brief Bounds the base of a register or binary literal supplied by a file
- *
- * \param[in] base uint32_t Base
- * \return uint32_t        The base, 10 outside 2 to 16
- ***********************************************/
-uint32_t boundShortIntegerBase        (uint32_t base);
-
-/********************************************//**
  * \brief Bounds the base of the integer entry supplied by a file
  *
  * \param[in] base uint32_t Base
