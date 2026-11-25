@@ -553,5 +553,10 @@ nested_cov
 undo_on_error
 
 config_cov
+
+; trunc follows config_cov, which leaves the pool reset. With a fragmented pool the
+; wrapped request of a matrix too large for a uint16_t fails by itself, and the case
+; passes whether the size is bounded or not.
+trunc
 stack_cov
 scaled_integer
