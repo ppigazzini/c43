@@ -22,3 +22,14 @@ function cglyphs_iffont()
     tex.sprint(iffalse)
   end
 end
+
+function cglyphs_ifTeXfont()
+  local iftrue = token.scan_argument(false)
+  local iffalse = token.scan_argument(false)
+  local font_filename = font.getfont(font.current()).filename
+  if not string.find(font_filename, [[C47__]], 1, true) then
+    tex.sprint(iftrue)
+  else
+    tex.sprint(iffalse)
+  end
+end

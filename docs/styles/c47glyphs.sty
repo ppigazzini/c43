@@ -182,6 +182,9 @@
       suptable = {["-"] = utf8.char(0x216b)}
     }
     % Redirect uppercase and lowercase letters and digits
+    %=== Replace a glyph in a TeX font with arbitrary tex code
+    \newcommand{\newTeXfontreplace}[2]{\newunicodechar{#1}{%
+      \begingroup\catcode`#1=12\ifTeXfont{#2}{#1}\endgroup}}
     %=== Build a glyph with arbitrary tex code
     \newcommand{\newfontalt}[2]{\newunicodechar{#1}{%
       \begingroup\catcode`#1=12\iffontchar\font`#1{#1}%
@@ -220,6 +223,8 @@
     \newcommand{\iffont}[3]{%
       {#1\directlua{cglyphs_getfontid()}}%
       \directlua{cglyphs_iffont()}{#2}{#3}}
+    \newcommand{\ifTeXfont}[2]{%
+      \directlua{cglyphs_ifTeXfont()}{#1}{#2}}
 
     %=== Kern computations
     % For center alignment
@@ -344,6 +349,7 @@
     \newfontalt{⇌}{{\cglyphs@rfontstd@x ⇌}}
     \newfontalt{∏}{{\cglyphs@rfont@prod@x ∏}}
     \newfontalt{∑}{{\cglyphs@rfont@sum@x ∑}}
+    \newTeXfontreplace{√}{\rfontman √}
     \newfontalt{∟}{{\cglyphs@rfontstd@x ∟}}
     \newfontsub{⊕}{⊕}
     \newfontsub{⊚}{⊙}

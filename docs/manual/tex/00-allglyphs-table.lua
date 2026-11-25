@@ -8,6 +8,7 @@
     local current_fontid = font.current()
     local current_font = font.getfont(current_fontid)
     local rfontpua_fontid = font.id("rfontpua") -- Private Use Area
+    local isTeXfont = not string.find(current_font.filename, [[C47__]], 1, true)
 
     local font_has_glyph = luaotfload.aux.font_has_glyph
 
@@ -41,12 +42,14 @@
           end
           insertspcs()
 
-          if font_has_glyph(current_fontid, i) then
+          local is_active = i > 0x7f and tex.catcode[i] == 13 -- active characters in the ASCII range (0-0x0f) are reserved to TeX
+                                                              -- \newunicodechar forbids their redefinition
+          if font_has_glyph(current_fontid, i)
+              and not(isTeXfont and is_active) then
             insertcell(latex) -- in font
           else
             local color = nil
-            if i > 0x7f and tex.catcode[i] == 13 then -- active characters in the ASCII range (0-0x0f) are reserved to TeX
-                                                      -- \newunicodechar forbids their redefinition
+            if is_active then 
               color = "darkgreen" -- redirected
             else
               local fallback_fontid = current_font.fallback_lookup and current_font.fallback_lookup[i]
@@ -103,7 +106,7 @@
       insert(i)
     end
 
-    if target_fontid ~= current_fontid then
+    if current_font.fallback_lookup then
       for i=0xe000, (0xe000 + linelen) do
         insert(i)
       end
