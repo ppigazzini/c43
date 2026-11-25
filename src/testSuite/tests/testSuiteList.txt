@@ -539,6 +539,9 @@ graphs_cov
 
 realtodouble_cov
 
+; SHOW of a short integer builds its digits inside tmpString.
+show_short_int_cov
+
 algdep_cov
 algfunc_gen
 algfunc_cub

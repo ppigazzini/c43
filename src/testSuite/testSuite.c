@@ -129,6 +129,7 @@ void covLoadGraphPgms(uint16_t unusedButMandatoryParameter);
 void covLoadUndoErrPgms(uint16_t unusedButMandatoryParameter);
 void covErrThenUndo(uint16_t unusedButMandatoryParameter);
 void covLoadNestedPgms(uint16_t unusedButMandatoryParameter);
+void covShowShortInteger(uint16_t unusedButMandatoryParameter);
 void covBmpName(uint16_t which);
 void covHashBmp(uint16_t which);
 void covRealToDouble(uint16_t unusedButMandatoryParameter);
@@ -316,6 +317,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnEqClearCov",               covEqClear,                  1 },
   {"fnLoadGraphPgmsCov",         covLoadGraphPgms,            1 },
   {"fnLoadNestedPgmsCov",        covLoadNestedPgms,           1 },
+  {"fnShowShortIntCov",          covShowShortInteger,         1 },
   {"fnBmpNameCov",               covBmpName,                  1 },
   {"fnHashBmpCov",               covHashBmp,                  1 },
   {"fnRealToDoubleCov",          covRealToDouble,             1 },
@@ -4343,6 +4345,25 @@ void covHashBmp(uint16_t which) {
 // Plot outers: PLTROOT plots RT over p (root locus), PLTINTG plots IG over p (linear), PLTINT3 plots IU over u (cubic; p stored 0 in-program so the
 // render is immune to the p SLVSLV or a PLTf sweep leaves behind), PLTDBL plots IY over y (cubic). All plots run from the no-formula state
 // fnEqClearCov sets, so they gate the PGMPLT no-formula path.
+void covShowShortInteger(uint16_t unusedButMandatoryParameter) {
+  // SHOW of a short integer builds its digits in tmpString. Bytes 2401 to 2559 are not part of any line it fills, and SHOW_reset() clears 2400 and 2520 as line
+  // starts, so a marker written there must be unchanged after SHOW has built the page for each base.
+  const uint8_t base[] = {2, 4, 8, 10, 16};
+  bool_t correct = true;
+
+  for(uint16_t i = 0; i < nbrOfElements(base); i++) {
+    convertUInt64ToShortIntegerRegister(0, UINT64_MAX, base[i], REGISTER_X);
+    memset(tmpString + 2400, 0x5A, 160);
+    fnC47Show(NOPARAM);
+    for(uint16_t k = 1; k < 160; k++) {
+      correct = correct && (k == 120 || (uint8_t)tmpString[2400 + k] == 0x5A);
+    }
+  }
+  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+  int32ToReal34(correct ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
+  temporaryInformation = TI_NO_INFO;
+}
+
 void covLoadNestedPgms(uint16_t unusedButMandatoryParameter) {
   static const uint8_t pgmFX[] = {
     ITM_LBL, STRING_LABEL_VARIABLE, 2, 'F', 'X',    // LBL "FX"
