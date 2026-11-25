@@ -82,6 +82,7 @@ void covLoadPgm(uint16_t unusedButMandatoryParameter);
 void covLoadPgmLongLabel(uint16_t unusedButMandatoryParameter);
 void covLoadStateLongLabel(uint16_t unusedButMandatoryParameter);
 void covIterationTi(uint16_t which);
+void covExportLongLiteral(uint16_t unusedButMandatoryParameter);
 void covComparisonTi(uint16_t which);
 void covCheckValueTi(uint16_t which);
 void covRealType(uint16_t which);
@@ -329,6 +330,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnLoadRamFullCov",           covLoadRamFull,              1 },
   {"fnConfigRoundingCov",        covConfigRounding,           1 },
   {"fnEqCalcCov",                covEqCalc,                   1 },
+  {"fnExportLongLiteralCov",     covExportLongLiteral,        1 },
   {"fnVecToEqnRtCov",            covVecToEqnRoundTrip,        1 },
   {"fnDerivEqCov",               covDerivEq,                  1 },
   {"fnSolveRootCov",             covSolveRoot,                1 },
@@ -2701,6 +2703,59 @@ void covNamedVariableCache(uint16_t unusedButMandatoryParameter) {
     abortTest();
     return;
   }
+}
+
+void covExportLongLiteral(uint16_t unusedButMandatoryParameter) {
+  // XPORTP decodes each step into tmpString and writes it to the listing as RTF. The steps are the longest a program can contain: an integer of 255 digits, 763 bytes with a
+  // 2 byte separator after every digit, a real with an exponent of 253 digits and a text of 127 superscript letters, 20 bytes each as RTF. The listing must be written
+  // without an error, and the bytes after the 2560 of tmpString must be unchanged.
+  static uint8_t pgm[8 + 3 + 255 + 2] = { ITM_LBL, STRING_LABEL_VARIABLE, 5, 'X', 'P', 'L', 'I', 'T', ITM_LITERAL };
+  const uint8_t type[] = {STRING_LONG_INTEGER, STRING_REAL34, STRING_LABEL_VARIABLE};
+  const uint8_t length[] = {255, 255, 254};
+  const uint16_t literalAt = 11, guardLength = 4096;
+  const uint8_t savedGrouping = grpGroupingLeft;
+  const uint16_t savedGap = gapItemLeft;
+  char *savedTmpString = tmpString;
+  bool_t correct = true;
+
+  tmpString = malloc(TMP_STR_LENGTH + guardLength);
+  memset(tmpString + TMP_STR_LENGTH, 0x5A, guardLength);
+  for(uint16_t i = 0; i < nbrOfElements(type); i++) {
+    pgm[literalAt - 2] = type[i];
+    pgm[literalAt - 1] = length[i];
+    memset(pgm + literalAt, i == 0 ? '7' : '5', length[i]);
+    if(type[i] == STRING_REAL34) {
+      pgm[literalAt]     = '1';
+      pgm[literalAt + 1] = 'e';
+    }
+    for(uint16_t k = 0; type[i] == STRING_LABEL_VARIABLE && k < length[i]; k += 2) {
+      xcopy(pgm + literalAt + k, STD_SUP_a, 2);
+    }
+    pgm[literalAt + length[i]]     = (uint8_t)((ITM_END >> 8) | 0x80);
+    pgm[literalAt + length[i] + 1] = (uint8_t)(ITM_END & 0xff);
+    covWriteAndLoadPgm(pgm, literalAt + length[i] + 2);
+    for(uint8_t width = 1; width <= 2; width++) {
+      const calcRegister_t label = findNamedLabel("XPLIT", GLOBAL_LABELS);
+
+      grpGroupingLeft = width;
+      gapItemLeft = ITM_SPACE_PUNCTUATION;
+      lastErrorCode = ERROR_NONE;
+      fnExportProgram(label);
+      correct = correct && label != INVALID_VARIABLE && lastErrorCode == ERROR_NONE;
+    }
+    fnClPAll(CONFIRMED);
+  }
+  for(uint16_t k = 0; k < guardLength; k++) {
+    correct = correct && (uint8_t)tmpString[TMP_STR_LENGTH + k] == 0x5A;
+  }
+  free(tmpString);
+  tmpString = savedTmpString;
+  grpGroupingLeft = savedGrouping;
+  gapItemLeft = savedGap;
+  lastErrorCode = ERROR_NONE;
+  temporaryInformation = TI_NO_INFO;
+  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+  int32ToReal34(correct ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
 }
 
 void covLoadPgmLongLabel(uint16_t unusedButMandatoryParameter) {
