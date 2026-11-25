@@ -2496,7 +2496,7 @@ int64_t stringToInt64(const char *str) {
             str = skip_space(str);
             // 37*6 is the ceiling userKeyLabel is allocated to above, and the one setUserKeyArgument indexes to; the key comes from the file.
             if((*str != '\n') && (*str != 0) && key < 37/*keys*/ * 6/*states*/) {
-              utf8ToStringWithLength((uint8_t *)str, tmpString + TMP_STR_LENGTH / 2, sizeof(userMenuItems[0].argumentName));
+              utf8ToStringWithLength((uint8_t *)str, tmpString + TMP_STR_LENGTH / 2, MAX_LABEL_NAME_LENGTH + 1);
               setUserKeyArgument(key, tmpString + TMP_STR_LENGTH / 2);
             }
           }

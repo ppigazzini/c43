@@ -562,6 +562,9 @@ nested_cov
 ; a program stopped by an error keeps the stack at the error point; stages its own programs, so it runs after serialize_cov's reset.
 undo_on_error
 
+; the UTF-8 text of a string; saves and reloads the state.
+utf8_encode_cov
+
 config_cov
 
 ; trunc follows config_cov, which leaves the pool reset. With a fragmented pool the

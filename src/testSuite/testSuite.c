@@ -29,7 +29,6 @@ extern const int16_t menu_REGIST[];
 extern const softmenu_t softmenu[];
 const char *_ioFileNameFromFilePath(ioFilePath_t path); // the suite's own HAL (hal/io.c); no public header declares it
 static uint32_t parseComplexLiteral(char *r, char *real, char *imag, char *angMod, bool_t *polarLiteral); // the In: and Out: Cplx literal, rectangular or polar
-#define UTF8_STRING_LENGTH   (MAX_STRING_BYTE_LENGTH * 3 / 2 + 1) // a string register as UTF-8: an internal two-byte glyph takes up to three bytes
 #define REGISTER_TEXT_LENGTH 3040                                 // printRegisterToString: the 3000-byte long integer text behind its prefix, the longest of the types
 #define EXPECTED_TEXT_LENGTH (REGISTER_TEXT_LENGTH + 4006 + 100)  // expectedAndShouldBeValueForElement: its prefixes, a 4006-byte expected element and the register text
 char line[100000], lastInParameters[10000], fileName[1000], *filePath, filePathName[2000], registerExpectedAndValue[EXPECTED_TEXT_LENGTH], realString[2400];
@@ -61,6 +60,8 @@ void covBackupRoundtrip(uint16_t which);
 void covBackupDecimalRoundtrip(uint16_t unusedButMandatoryParameter);
 void covBackupMim(uint16_t unusedButMandatoryParameter);
 void covBackupTextNul(uint16_t unusedButMandatoryParameter);
+void covUtf8Encode(uint16_t unusedButMandatoryParameter);
+void covKeyLabelRestore(uint16_t unusedButMandatoryParameter);
 void covBackupCorruptRegionCount(uint16_t which);
 void covDataDecimalRoundtrip(uint16_t unusedButMandatoryParameter);
 void covDataShortIntSign(uint16_t unusedButMandatoryParameter);
@@ -317,6 +318,8 @@ const funcTest_t funcTestNoParam[] = {
   {"fnBackupDecimalCov",         covBackupDecimalRoundtrip,   1 },
   {"fnBackupMimCov",             covBackupMim,                1 },
   {"fnBackupTextNulCov",         covBackupTextNul,            1 },
+  {"fnUtf8EncodeCov",            covUtf8Encode,               1 },
+  {"fnKeyLabelRestoreCov",       covKeyLabelRestore,          1 },
   {"fnBackupBadRegionCount",     covBackupCorruptRegionCount, 1 },
   {"fnDataDecimalRoundtripCov",  covDataDecimalRoundtrip,      1 },
   {"fnDataShortIntSignCov",      covDataShortIntSign,          1 },
@@ -1760,6 +1763,41 @@ static void covWriteAndLoadPgm(const uint8_t *pgm, size_t n) {
   }
   fclose(f);
   fnLoadProgram(NOPARAM);
+}
+
+void covUtf8Encode(uint16_t unusedButMandatoryParameter) {
+  // One code point of each encoded length, the largest of them 0x7FFF. The bytes after the terminator must be unchanged.
+  const uint32_t codePoint[] = {0x0041, 0x007F, 0x0080, 0x07FF, 0x0800, 0x7FFF};
+  const uint8_t length[] = {1, 1, 2, 2, 3, 3};
+  bool_t correct = true;
+
+  for(uint16_t i = 0; i < nbrOfElements(codePoint); i++) {
+    uint8_t utf8[8];
+
+    memset(utf8, 0x5A, sizeof(utf8));
+    codePointToUtf8(codePoint[i], utf8);
+    correct = correct && utf8[length[i] - 1] != 0 && utf8[length[i]] == 0;
+    for(uint16_t k = length[i] + 1; k < sizeof(utf8); k++) {
+      correct = correct && utf8[k] == 0x5A;
+    }
+  }
+  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+  int32ToReal34(correct ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
+}
+
+void covKeyLabelRestore(uint16_t unusedButMandatoryParameter) {
+  // A state file supplies the label on a user key. A label of 15 bytes, 7 glyphs of two bytes and one of one byte, must come back with the 14 bytes of the longest label
+  // the calculator accepts.
+  const char label[] = STD_RIGHT_ARROW STD_RIGHT_ARROW STD_RIGHT_ARROW STD_RIGHT_ARROW STD_RIGHT_ARROW STD_RIGHT_ARROW STD_RIGHT_ARROW "A";
+  bool_t correct;
+
+  setUserKeyArgument(0, label);
+  fnSave(SM_STATE_SAVE);
+  fnLoad(LM_STATE_LOAD);
+  correct = stringByteLength((char *)getUserKeyLabelString(0)) == MAX_LABEL_NAME_LENGTH;
+  setUserKeyArgument(0, "");
+  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+  int32ToReal34(correct ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
 }
 
 void covIterationTi(uint16_t which) {
