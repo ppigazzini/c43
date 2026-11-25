@@ -858,6 +858,15 @@ void fnGetWordSize(uint16_t unusedButMandatoryParameter) {
 
 
 
+// Bound a week rule day arriving from a file. Both days index nameOfWday_en[] when the rule is displayed, and a weekday is 1 (Monday) to 7 (Sunday).
+uint8_t boundWeekday(uint8_t day, uint8_t defaultDay) {
+  if(day < 1 || day > 7) {
+    return defaultDay;
+  }
+  return day;
+}
+
+
 // Bound a short integer word size arriving from a file. WSIZE's tamMinMax bounds the interactive path; the state file, backup.cfg and a config register supply it raw,
 // and every consumer shifts by it or by one less: config.c below, rotateBits.c:166, :223 and :313, mask.c:36. 0 already spells the widest word.
 uint8_t boundShortIntegerWordSize(uint8_t wordSize) {

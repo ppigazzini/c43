@@ -3066,8 +3066,8 @@ int64_t stringToInt64(const char *str) {
           else if(strcmp(aimBuffer, "roundedTicks"                ) == 0) { roundedTicks          = toUint8(tmpString) != 0; }
           else if(strcmp(aimBuffer, "PLOT_AXIS"                   ) == 0) { PLOT_AXIS             = toUint8(tmpString) != 0; }
           else if(strcmp(aimBuffer, "PLOT_ZMY"                    ) == 0) { PLOT_ZMY              = toUint8(tmpString); }
-          else if(strcmp(aimBuffer, "firstDayOfWeek"              ) == 0) { firstDayOfWeek        = toUint8(tmpString); }
-          else if(strcmp(aimBuffer, "firstWeekOfYearDay"          ) == 0) { firstWeekOfYearDay    = toUint8(tmpString); }
+          else if(strcmp(aimBuffer, "firstDayOfWeek"              ) == 0) { firstDayOfWeek        = boundWeekday(toUint8(tmpString), 1); }
+          else if(strcmp(aimBuffer, "firstWeekOfYearDay"          ) == 0) { firstWeekOfYearDay    = boundWeekday(toUint8(tmpString), 4); }
           else if(strcmp(aimBuffer, "retainedPageFirstItem"       ) == 0) {
             str = tmpString;
             for(int n = 0; n < NUMBER_OF_RETAINED_PAGE_MENUS; n++) {                                     // a line with fewer values than retainedPageMenu[] gives 0, the first page, for the others

@@ -122,6 +122,16 @@ void     fnGetWordSize                (uint16_t unusedButMandatoryParameter);
  ***********************************************/
 void     fnSetWordSize                (uint16_t WS);
 void     updateShortIntegerMasks      (void);
+
+/********************************************//**
+ * \brief Bounds a day of the week rule supplied by a file
+ *
+ * \param[in] day        uint8_t Day, 1 (Monday) to 7 (Sunday)
+ * \param[in] defaultDay uint8_t Day returned for any other value
+ * \return uint8_t               The day, or defaultDay
+ ***********************************************/
+uint8_t  boundWeekday                 (uint8_t day, uint8_t defaultDay);
+
 uint8_t  boundShortIntegerWordSize    (uint8_t wordSize);
 
 /********************************************//**
