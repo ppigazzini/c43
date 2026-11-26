@@ -329,7 +329,7 @@ static char *tmpRegisterString = NULL;
 static bool_t dataFileMode = false;
 
 // True when a short integer of the file has a base outside 2 to 16: the entry is skipped. The error is displayed at the end of the load, because a new named variable
-// clears lastErrorCode and the local registers are skipped while it is set.
+// clears lastErrorCode.
 static bool_t shortIntegerRefused = false;
 
 #if (EXTRA_INFO_ON_CALC_ERROR == 1)
