@@ -83,6 +83,7 @@ void covDerivErr(uint16_t which);
 void covSolveErr(uint16_t which);
 void covLoadPgm(uint16_t unusedButMandatoryParameter);
 void covLoadPgmLongLabel(uint16_t unusedButMandatoryParameter);
+void covRestoreWeekRule(uint16_t unusedButMandatoryParameter);
 void covLoadStateLongLabel(uint16_t unusedButMandatoryParameter);
 void covIterationTi(uint16_t which);
 void covExportLongLiteral(uint16_t unusedButMandatoryParameter);
@@ -355,6 +356,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnMvarPageNoPgmCov",         covMvarPageNoProgram,        1 },
   {"fnLoadPgmLongLabelCov",      covLoadPgmLongLabel,         1 },
   {"fnLoadStateLongLabelCov",    covLoadStateLongLabel,       1 },
+  {"fnRestoreWeekRuleCov",       covRestoreWeekRule,          1 },
   {"fnIterationTiCov",           covIterationTi,              1 },
   {"fnNamedVarFoldCov",          covNamedVariableFold,        1 },
   {"fnStatsRegisterCov",         covStatsRegister,            1 },
@@ -2659,6 +2661,27 @@ void covIndirectRegParam(uint16_t localCount) {
   reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
   int32ToReal34(result, REGISTER_REAL34_DATA(REGISTER_X));
   lastErrorCode = error;
+}
+
+void covRestoreWeekRule(uint16_t unusedButMandatoryParameter) {
+  // A state file supplies the two days of the week rule, which index nameOfWday_en[] when the rule is displayed. A day outside 1 to 7 must come back as the ISO day
+  // (1 or 4), a day inside it unchanged. Each pair is saved as it is in memory, so the file contains the value under test.
+  const uint8_t rule[][2] = { {7, 6}, {0, 0}, {8, 8}, {200, 9}, {255, 255} };
+  const uint8_t expected[][2] = { {7, 6}, {1, 4}, {1, 4}, {1, 4}, {1, 4} };
+  const uint8_t savedDay = firstDayOfWeek, savedYearDay = firstWeekOfYearDay;
+  bool_t correct = true;
+
+  for(uint16_t i = 0; i < nbrOfElements(rule); i++) {
+    firstDayOfWeek     = rule[i][0];
+    firstWeekOfYearDay = rule[i][1];
+    fnSave(SM_STATE_SAVE);
+    fnLoad(LM_STATE_LOAD);
+    correct = correct && firstDayOfWeek == expected[i][0] && firstWeekOfYearDay == expected[i][1];
+  }
+  firstDayOfWeek     = savedDay;
+  firstWeekOfYearDay = savedYearDay;
+  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+  int32ToReal34(correct ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
 }
 
 void covLoadPgm(uint16_t unusedButMandatoryParameter) {

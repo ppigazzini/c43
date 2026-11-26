@@ -1358,6 +1358,8 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     grpGroupingHexBinDefault();
     restoreStateValue(&firstDayOfWeek,                 sizeof(firstDayOfWeek),                                      "firstDayOfWeek",                 "uint8");
     restoreStateValue(&firstWeekOfYearDay,             sizeof(firstWeekOfYearDay),                                  "firstWeekOfYearDay",             "uint8");
+    firstDayOfWeek     = boundWeekday(firstDayOfWeek, 1);
+    firstWeekOfYearDay = boundWeekday(firstWeekOfYearDay, 4);
     dispBase = 0;
     restoreStateValue(&dispBase,                       sizeof(dispBase),                                            "dispBase",                       "uint8");   //JM
     calcModel = USER_C47;

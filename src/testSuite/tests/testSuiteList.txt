@@ -534,6 +534,10 @@ shortint_restore_cov
 load_ram_full
 load_locals_cov
 
+; the week rule days a state file supplies are bounded; saves and reloads the
+; state, so it runs with the other state tests and before serialize_cov.
+restore_week_cov
+
 serialize_cov
 
 ; the base of a short integer a file supplies is bounded; saves and
