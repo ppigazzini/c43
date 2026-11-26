@@ -121,6 +121,23 @@ void     fnGetWordSize                (uint16_t unusedButMandatoryParameter);
  * \param[in] unusedButMandatoryParameter uint16_t
  ***********************************************/
 void     fnSetWordSize                (uint16_t WS);
+
+/********************************************//**
+ * \brief Tests the base of a short integer
+ *
+ * \param[in] base uint32_t Base
+ * \return bool_t          true for 2 to 16
+ ***********************************************/
+bool_t   isShortIntegerBase           (uint32_t base);
+
+/********************************************//**
+ * \brief Bounds the base of the integer entry supplied by a file
+ *
+ * \param[in] base uint32_t Base
+ * \return uint32_t        The base, 0 for no base outside 2 to 16
+ ***********************************************/
+uint32_t boundLastIntegerBase         (uint32_t base);
+
 void     updateShortIntegerMasks      (void);
 uint8_t  boundShortIntegerWordSize    (uint8_t wordSize);
 

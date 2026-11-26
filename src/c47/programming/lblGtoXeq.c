@@ -598,10 +598,22 @@ static void _executeOp(uint8_t *paramAddress, uint16_t op, uint16_t paramMode) {
 static void _putLiteral(uint8_t *literalAddress) {
   switch(*(literalAddress++)) {
       case BINARY_SHORT_INTEGER: {
-      liftStack();
-      setSystemFlag(FLAG_ASLIFT);
-      reallocateRegister(REGISTER_X, dtShortInteger, 0, *(uint8_t *)(literalAddress++));
-      xcopy(getRegisterDataPointer(REGISTER_X), literalAddress, TO_BYTES(SHORT_INTEGER_SIZE_IN_BLOCKS));
+      uint8_t base = *(literalAddress++);
+
+      if(isShortIntegerBase(base)) {
+        liftStack();
+        setSystemFlag(FLAG_ASLIFT);
+        reallocateRegister(REGISTER_X, dtShortInteger, 0, base);
+        xcopy(getRegisterDataPointer(REGISTER_X), literalAddress, TO_BYTES(SHORT_INTEGER_SIZE_IN_BLOCKS));
+      }
+      else {
+        displayCalcErrorMessage(ERROR_INVALID_INTEGER_INPUT, ERR_REGISTER_LINE);
+        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+          sprintf(errorMessage, "base %" PRIu8 ", the base of the integer must be from 2 to 16!", base);
+          sprintf(errorMessage + ERROR_MESSAGE_LENGTH/2, "program %" PRIu16 ", step %" PRIu16 ":", currentProgramNumber, currentLocalStepNumber);
+          moreInfoOnError("In function _putLiteral:", errorMessage + ERROR_MESSAGE_LENGTH/2, errorMessage, NULL);
+        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+      }
       break;
       }
 
@@ -643,7 +655,8 @@ static void _putLiteral(uint8_t *literalAddress) {
         longIntegerInit(val);
 
         getStringLabelOrVariableName(literalAddress + 1);
-        if(stringToLongInteger(tmpStringLabelOrVariableName, base, val) == 0) {  // Valid short integer string
+        // The digits have no value in a base outside 2 to 16, so the literal is refused, as closeNIM refuses it: another base would give another number.
+        if(isShortIntegerBase(base) && stringToLongInteger(tmpStringLabelOrVariableName, base, val) == 0) {  // Valid short integer string
           liftStack();
           setSystemFlag(FLAG_ASLIFT);
           convertLongIntegerToShortIntegerRegister(val, (uint32_t)(*literalAddress), REGISTER_X);
@@ -652,7 +665,8 @@ static void _putLiteral(uint8_t *literalAddress) {
           displayCalcErrorMessage(ERROR_INVALID_INTEGER_INPUT, ERR_REGISTER_LINE);
           #if (EXTRA_INFO_ON_CALC_ERROR == 1)
             sprintf(errorMessage, "string %s contain a digit not allowed in base %d!", tmpStringLabelOrVariableName, base);
-            moreInfoOnError("In function _putLiteral:", errorMessage, NULL, NULL);
+            sprintf(errorMessage + ERROR_MESSAGE_LENGTH/2, "program %" PRIu16 ", step %" PRIu16 ":", currentProgramNumber, currentLocalStepNumber);
+            moreInfoOnError("In function _putLiteral:", errorMessage + ERROR_MESSAGE_LENGTH/2, errorMessage, NULL);
           #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
         }
         longIntegerFree(val);

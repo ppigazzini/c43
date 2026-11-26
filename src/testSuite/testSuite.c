@@ -130,6 +130,7 @@ void covEqSet(uint16_t which);
 void covEqClear(uint16_t unusedButMandatoryParameter);
 void covVecToEqnRoundTrip(uint16_t unusedButMandatoryParameter);
 void covLoadGraphPgms(uint16_t unusedButMandatoryParameter);
+void covRestoreShortIntBase(uint16_t which);
 void covLoadUndoErrPgms(uint16_t unusedButMandatoryParameter);
 void covErrThenUndo(uint16_t unusedButMandatoryParameter);
 void covLoadNestedPgms(uint16_t unusedButMandatoryParameter);
@@ -321,6 +322,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnEqSetCov",                 covEqSet,                    1 },
   {"fnEqClearCov",               covEqClear,                  1 },
   {"fnLoadGraphPgmsCov",         covLoadGraphPgms,            1 },
+  {"fnRestoreIntBaseCov",        covRestoreShortIntBase,      1 },
   {"fnLoadNestedPgmsCov",        covLoadNestedPgms,           1 },
   {"fnShowShortIntCov",          covShowShortInteger,         1 },
   {"fnBmpNameCov",               covBmpName,                  1 },
@@ -4252,6 +4254,140 @@ void covErrThenUndo(uint16_t unusedButMandatoryParameter) {
     reallyRunFunction(ITM_XEQ, lbl);
     fnUndo(NOPARAM);
   }
+}
+
+static void covSetRegisterReal(calcRegister_t regist, int32_t value) {
+  reallocateRegister(regist, dtReal34, 0, amNone);
+  int32ToReal34(value, REGISTER_REAL34_DATA(regist));
+}
+
+static bool_t covRegisterIsReal(calcRegister_t regist, int32_t value) {
+  real34_t expected;
+
+  int32ToReal34(value, &expected);
+  return getRegisterDataType(regist) == dtReal34 && real34CompareEqual(REGISTER_REAL34_DATA(regist), &expected);
+}
+
+static bool_t covRegisterIsShortInt(calcRegister_t regist, uint64_t value, uint32_t base) {
+  return getRegisterDataType(regist) == dtShortInteger && *(REGISTER_SHORT_INTEGER_DATA(regist)) == value && getRegisterShortIntegerBase(regist) == base;
+}
+
+static void covLoadDataFileShortInt(const char *regist, const char *base) {
+  // The named variable after the register is a new one, which clears lastErrorCode.
+  FILE *f = fopen("c47regsTest.txt", "wb");
+  if(f == NULL) {
+    printf("\nCannot open c47regsTest.txt for writing\n");
+    abortTest();
+    return;
+  }
+  fprintf(f, "DATA_FILE_REVISION\n0\nGLOBAL_REGISTERS\n1\n%s\nShoI\n+0xff%s\nNAMED_VARIABLES\n1\nSIBV\nReal\n3\n", regist, base);
+  fclose(f);
+  fnDeleteVariable(findNamedVariable("SIBV"));
+  lastErrorCode = ERROR_NONE;
+  fnLoadRegisters(NOPARAM);
+}
+
+void covRestoreShortIntBase(uint16_t which) {
+  // The base of a short integer a file supplies: a register in a state file (0) and in a data file (1), a binary and a text literal in a program file (2), the integer
+  // entry in a state file and in a config register (3), a register and the integer entry in backup.cfg (4). A number of a base outside 2 to 16, which fnChangeBase
+  // refuses, must be refused with the error of closeNIM: the register or X keeps its value, or is cleared where backup.cfg restores the registers as they are. What
+  // follows it in the file must be loaded, the program must stop on the literal, and the listing must show no base for it. The base of the integer entry must be 0, no
+  // base. X is 1 when all of it is as expected.
+  static const uint32_t base[]  = {0, 1, 2, 16, 17, 200};
+  static const bool_t   valid[] = {false, false, true, true, false, false};
+  static const char * const fileBase[] = {"", "#0", "#1", "#2", "#16", "#17", "#528", " 10", " 200"};
+  static const uint32_t fileBaseValue[] = {0, 0, 0, 2, 16, 0, 0, 10, 0};  // 0 where the base is refused; 528 is 16 in the 9 bits of the register tag
+  bool_t correct = true;
+
+  for(uint16_t i = 0; i < nbrOfElements(base) && which != 1; i++) {
+    const uint8_t expectedError = valid[i] ? ERROR_NONE : ERROR_INVALID_INTEGER_INPUT;
+    const uint32_t entryBase = valid[i] ? base[i] : 0;
+    const uint8_t pgm[] = {
+      ITM_LBL, STRING_LABEL_VARIABLE, 3, 'S', 'I', (uint8_t)('A' + i),
+      ITM_LITERAL, BINARY_SHORT_INTEGER, (uint8_t)base[i], 255, 0, 0, 0, 0, 0, 0, 0,
+      (uint8_t)((ITM_END >> 8) | 0x80), (uint8_t)(ITM_END & 0xff),
+      ITM_LBL, STRING_LABEL_VARIABLE, 3, 'S', 'J', (uint8_t)('A' + i),
+      ITM_LITERAL, STRING_SHORT_INTEGER, (uint8_t)base[i], 1, '1',
+      (uint8_t)((ITM_END >> 8) | 0x80), (uint8_t)(ITM_END & 0xff),
+    };
+    const char label[2][4] = {{'S', 'I', (char)('A' + i), 0}, {'S', 'J', (char)('A' + i), 0}};
+
+    lastErrorCode = ERROR_NONE;
+    switch(which) {
+      case 0: {
+        convertUInt64ToShortIntegerRegister(0, 255, base[i], 0);
+        allocateLocalRegisters(1);
+        covSetRegisterReal(FIRST_LOCAL_REGISTER, 3);
+        fnSave(SM_STATE_SAVE);
+        covSetRegisterReal(0, 7);
+        covSetRegisterReal(FIRST_LOCAL_REGISTER, 4);
+        fnLoad(LM_STATE_LOAD);
+        correct = correct && lastErrorCode == expectedError && temporaryInformation == (valid[i] ? TI_STATEFILE_RESTORED : TI_NO_INFO);
+        correct = correct && (valid[i] ? covRegisterIsShortInt(0, 255, base[i]) : covRegisterIsReal(0, 7)) && covRegisterIsReal(FIRST_LOCAL_REGISTER, 3);
+        break;
+      }
+
+      case 2: {
+        covWriteAndLoadPgm(pgm, sizeof(pgm));
+        for(uint16_t text = 0; text < 2; text++) {
+          const calcRegister_t lbl = findNamedLabel(label[text], GLOBAL_LABELS);
+
+          lastErrorCode = ERROR_NONE;
+          covSetRegisterReal(REGISTER_X, 7);
+          fnExecute(lbl);
+          correct = correct && lastErrorCode == expectedError && (valid[i] || *currentStep == ITM_LITERAL);
+          correct = correct && (valid[i] ? covRegisterIsShortInt(REGISTER_X, text ? 1 : 255, base[i]) : covRegisterIsReal(REGISTER_X, 7));
+          decodeOneStep(labelList[lbl - FIRST_LABEL].instructionPointer);
+          correct = correct && (strstr(tmpString, "??") == NULL) == valid[i];
+          correct = correct && (text ? decodedIntegerBase == entryBase : getRegisterShortIntegerBase(TEMP_REGISTER_1) == (valid[i] ? base[i] : 10));
+        }
+        break;
+      }
+
+      case 3: {
+        lastIntegerBase = base[i];
+        fnSave(SM_STATE_SAVE);
+        fnLoad(LM_STATE_LOAD);
+        correct = correct && lastIntegerBase == entryBase;
+        lastIntegerBase = base[i];
+        fnStoreConfig(0);
+        lastIntegerBase = 0;
+        fnRecallConfig(0);
+        correct = correct && lastIntegerBase == entryBase;
+        break;
+      }
+
+      default: {
+        convertUInt64ToShortIntegerRegister(0, 255, base[i], 0);
+        lastIntegerBase = base[i];
+        loadTestPrograms = false;
+        saveCalc();
+        covSetRegisterReal(0, 7);
+        restoreCalc();
+        correct = correct && lastErrorCode == expectedError && (valid[i] ? covRegisterIsShortInt(0, 255, base[i]) : covRegisterIsReal(0, 0));
+        correct = correct && lastIntegerBase == entryBase;
+      }
+    }
+  }
+
+  for(uint16_t i = 0; i < nbrOfElements(fileBase) && which == 1; i++) {
+    covSetRegisterReal(0, 7);
+    covLoadDataFileShortInt("R000", fileBase[i]);
+    correct = correct && lastErrorCode == (fileBaseValue[i] != 0 ? ERROR_NONE : ERROR_INVALID_INTEGER_INPUT) && temporaryInformation == (fileBaseValue[i] != 0 ? TI_DATA_LOADED : TI_NO_INFO);
+    correct = correct && (fileBaseValue[i] != 0 ? covRegisterIsShortInt(0, 255, fileBaseValue[i]) : covRegisterIsReal(0, 7)) && covRegisterIsReal(findNamedVariable("SIBV"), 3);
+
+    // X is lifted before the file is read, so a refused X must not show the bytes of the block it took
+    for(calcRegister_t regist = REGISTER_X; regist <= getStackTop(); regist++) {
+      covSetRegisterReal(regist, 5);
+    }
+    setSystemFlag(FLAG_ASLIFT);
+    covLoadDataFileShortInt("RX", fileBase[i]);
+    correct = correct && (fileBaseValue[i] != 0 ? covRegisterIsShortInt(REGISTER_X, 255, fileBaseValue[i]) : covRegisterIsReal(REGISTER_X, 0)) && covRegisterIsReal(REGISTER_Y, 5);
+  }
+
+  fnReset(CONFIRMED);
+  lastErrorCode = ERROR_NONE;
+  covSetRegisterReal(REGISTER_X, correct ? 1 : 0);
 }
 
 void covLoadGraphPgms(uint16_t unusedButMandatoryParameter) {

@@ -342,6 +342,7 @@ void fnRecallConfig(uint16_t regist) {
     recallFromDtConfigDescriptor(exponentLimit);
     recallFromDtConfigDescriptor(exponentHideLimit);
     recallFromDtConfigDescriptor(lastIntegerBase);
+    lastIntegerBase = boundLastIntegerBase(lastIntegerBase);
     recallFromDtConfigDescriptor(compatibility_byte27);
     recallFromDtConfigDescriptor(timeDisplayFormatDigits);
   }

@@ -328,12 +328,39 @@ static char *tmpRegisterString = NULL;
 // When false, the backward compatible "re im" form is used. Set/cleared by doSaveDataFile() and doLoadDataFile()
 static bool_t dataFileMode = false;
 
+// True when a short integer of the file has a base outside 2 to 16: the entry is skipped. The error is displayed at the end of the load, because a new named variable
+// clears lastErrorCode.
+static bool_t shortIntegerRefused = false;
+
+#if (EXTRA_INFO_ON_CALC_ERROR == 1)
+  static uint32_t restoredLine;  // the line of the file the last restored byte is on
+  static char     restoredByte;  // the last restored byte
+#endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+
 void save(const void *buffer, uint32_t size) {
   ioFileWrite(buffer, size);
 }
 
 static uint32_t restore(void *buffer, uint32_t size) {
-  return ioFileRead(buffer, size);
+  const uint32_t restoredBytes = ioFileRead(buffer, size);
+
+  #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+    if(restoredBytes != 0) {
+      if(restoredByte == '\n') {
+        restoredLine++;
+      }
+      restoredByte = *(char *)buffer;
+    }
+  #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+  return restoredBytes;
+}
+
+static void startRestore(void) {
+  shortIntegerRefused = false;
+  #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+    restoredLine = 1;
+    restoredByte = 0;
+  #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
 }
 
 
@@ -1849,6 +1876,15 @@ int64_t stringToInt64(const char *str) {
       value = strchr(value, '#') ? strchr(value, '#') + 1 : next_word(value);    // accept "+255#16" or the old "+255 16"
       uint32_t base = toUint32(value);
 
+      if(!isShortIntegerBase(base)) {
+        shortIntegerRefused = true;
+        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+          sprintf(errorMessage, "base %" PRIu32 " refused for register %d, the base of the integer must be from 2 to 16!", base, (int)regist);
+          sprintf(errorMessage + ERROR_MESSAGE_LENGTH/2, "line %" PRIu32 " of the file:", restoredLine);
+          moreInfoOnError("In function restoreRegister:", errorMessage + ERROR_MESSAGE_LENGTH/2, errorMessage, NULL);
+        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+        return false;
+      }
       convertUInt64ToShortIntegerRegister(sign, val, base, regist);
     }
 
@@ -3069,7 +3105,7 @@ int64_t stringToInt64(const char *str) {
           else if(strcmp(aimBuffer, "DM_Cycling"                  ) == 0) { DM_Cycling            = toUint8(tmpString); }
           else if(strcmp(aimBuffer, "LongPressM"                  ) == 0) { LongPressM            = convert001090400T001090500(toUint8(tmpString), RBX_M14); } //10000003
           else if(strcmp(aimBuffer, "LongPressF"                  ) == 0) { LongPressF            = convert001090400T001090500(toUint8(tmpString), RBX_F14); } //10000003
-          else if(strcmp(aimBuffer, "lastIntegerBase"             ) == 0) { lastIntegerBase       = toUint8(tmpString); }                                      //10000004
+          else if(strcmp(aimBuffer, "lastIntegerBase"             ) == 0) { lastIntegerBase       = boundLastIntegerBase(toUint8(tmpString)); }                //10000004
           else if(strcmp(aimBuffer, "amortP1"                     ) == 0) { amortP1               = toUint16(tmpString);}
           else if(strcmp(aimBuffer, "amortP2"                     ) == 0) { amortP2               = toUint16(tmpString);}
           else if(strcmp(aimBuffer, "lrChosen"                    ) == 0) { lrChosen              = toUint16(tmpString);}
@@ -3191,6 +3227,7 @@ static void doLoadDataFile(uint16_t loadMode, uint16_t s, uint16_t n, uint16_t d
   hourGlassIconEnabled = true;
   showHideHourGlass();
 
+  startRestore();
   dataFileMode = true;                                                           // accept compact complex form and free-form matrix whitespace while reading this file
 
   // Line 1 must be "DATA_FILE_REVISION" and line 2 must be exactly "0"
@@ -3212,6 +3249,7 @@ static void doLoadDataFile(uint16_t loadMode, uint16_t s, uint16_t n, uint16_t d
   }
 
   liftStack();
+  real34SetZero(REGISTER_REAL34_DATA(REGISTER_X));                               // the value of X when the file has no entry for it, or a refused one
 
   // A data file without a version line pair is treated as written by the current version; the C47/R47_data_file_00 branch in restoreOneSection
   // overrides this when the pair is present, so version-gated content (the Conf register descriptor) is judged on the writing firmware's version.
@@ -3233,6 +3271,9 @@ static void doLoadDataFile(uint16_t loadMode, uint16_t s, uint16_t n, uint16_t d
 
   dataFileMode = false;
   ioFileClose();
+  if(shortIntegerRefused) {
+    displayCalcErrorMessage(ERROR_INVALID_INTEGER_INPUT, ERR_REGISTER_LINE);
+  }
   temporaryInformation = (lastErrorCode == ERROR_NONE ? TI_DATA_LOADED : TI_NO_INFO);
 
   screenUpdatingMode = SCRUPD_AUTO;
@@ -3287,6 +3328,7 @@ void doLoad(uint16_t loadMode, uint16_t s, uint16_t n, uint16_t d, uint16_t load
     }
   }
 
+  startRestore();
   forClearLoops(); // a state file carries no running FOR structure
 
   if(loadMode == LM_ALL) {
@@ -3403,6 +3445,9 @@ void doLoad(uint16_t loadMode, uint16_t s, uint16_t n, uint16_t d, uint16_t load
   previousErrorCode = lastErrorCode;
   if(ramFull) {
     displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
+  }
+  else if(shortIntegerRefused) {
+    displayCalcErrorMessage(ERROR_INVALID_INTEGER_INPUT, ERR_REGISTER_LINE);
   }
 
   // The PROGRAMS section is applied in place, so a file claiming a label name longer than MAX_LABEL_NAME_LENGTH leaves nothing to roll back to.
