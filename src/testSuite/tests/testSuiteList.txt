@@ -532,6 +532,7 @@ readp_cov
 ; serialize_cov resets the calculator.
 shortint_restore_cov
 load_ram_full
+load_locals_cov
 
 serialize_cov
 
