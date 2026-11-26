@@ -67,6 +67,7 @@ void covConvFromSI(uint16_t itemNr);
 void covStateRoundtrip(uint16_t unusedButMandatoryParameter);
 void covShortIntWordSizeRestore(uint16_t unusedButMandatoryParameter);
 void covLoadRamFull(uint16_t which);
+void covLoadLocalsAfterRefusal(uint16_t which);
 void covConfigRounding(uint16_t which);
 void covEqCalc(uint16_t unusedButMandatoryParameter);
 void covDerivEq(uint16_t order);
@@ -328,6 +329,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnStateRoundtrip",           covStateRoundtrip,           1 },
   {"fnShortIntWSRestoreCov",     covShortIntWordSizeRestore,  1 },
   {"fnLoadRamFullCov",           covLoadRamFull,              1 },
+  {"fnLoadLocalsCov",            covLoadLocalsAfterRefusal,   1 },
   {"fnConfigRoundingCov",        covConfigRounding,           1 },
   {"fnEqCalcCov",                covEqCalc,                   1 },
   {"fnExportLongLiteralCov",     covExportLongLiteral,        1 },
@@ -1259,6 +1261,64 @@ void covLoadRamFull(uint16_t which) {
     poolAreas--;
     freeC47Blocks(pool[poolAreas], poolBlocks[poolAreas]);
   }
+  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+  int32ToReal34(correct ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
+}
+
+void covLoadLocalsAfterRefusal(uint16_t which) {
+  // Load R00, a long integer of more digits than a file takes, then R.00, from a data file (0), from a state file by LOADR (1) and by LOADST (2): R00 must keep its
+  // value and R.00 must come back. A data file of 100 local registers, more than LocR allocates (3), must leave R.00 as it was. The state file begins with the four
+  // header lines of one the calculator writes. X is 1 when all of it is true.
+  static const char * const path[] = {"c47regsTest.txt", "c47Test.sav", "c47stateTest.bin", "c47regsTest.txt"};
+  char header[4][32] = {"DATA_FILE_REVISION\n", "0\n", "", ""};
+  bool_t correct;
+  real34_t expected;
+  FILE *f;
+
+  if(which == 1 || which == 2) {
+    fnSave(which == 1 ? SM_MANUAL_SAVE : SM_STATE_SAVE);
+    f = fopen(path[which], "rb");
+    for(uint16_t i = 0; f != NULL && i < 4; i++) {
+      if(fgets(header[i], sizeof(header[i]), f) == NULL) {
+        header[i][0] = 0;
+      }
+    }
+    if(f != NULL) {
+      fclose(f);
+    }
+  }
+  f = fopen(path[which], "wb");
+  if(f == NULL) {
+    printf("\nCannot open %s for writing\n", path[which]);
+    abortTest();
+    return;
+  }
+  fprintf(f, "%s%s%s%sGLOBAL_REGISTERS\n1\nR000\nLonI\n", header[0], header[1], header[2], header[3]);
+  for(uint16_t i = 0; i < MAX_LONG_INTEGER_DIGITS + 99; i++) {
+    fputc('7', f);
+  }
+  fprintf(f, "\nLOCAL_REGISTERS\n%u\nR.00\nReal\n3\n", which == 3 ? 100u : 1u);
+  fclose(f);
+
+  reallocateRegister(0, dtReal34, 0, amNone);
+  int32ToReal34(7, REGISTER_REAL34_DATA(0));
+  allocateLocalRegisters(1);
+  reallocateRegister(FIRST_LOCAL_REGISTER, dtReal34, 0, amNone);
+  int32ToReal34(8, REGISTER_REAL34_DATA(FIRST_LOCAL_REGISTER));
+  lastErrorCode = ERROR_NONE;
+  if(which == 0 || which == 3) {
+    fnLoadRegisters(NOPARAM);
+  }
+  else {
+    fnLoad(which == 1 ? LM_REGISTERS : LM_STATE_LOAD);
+  }
+
+  int32ToReal34(7, &expected);
+  correct = getRegisterDataType(0) == dtReal34 && real34CompareEqual(REGISTER_REAL34_DATA(0), &expected) && currentNumberOfLocalRegisters == 1;
+  int32ToReal34(which == 3 ? 8 : 3, &expected);
+  correct = correct && getRegisterDataType(FIRST_LOCAL_REGISTER) == dtReal34 && real34CompareEqual(REGISTER_REAL34_DATA(FIRST_LOCAL_REGISTER), &expected);
+  allocateLocalRegisters(0);
+  lastErrorCode = ERROR_NONE;
   reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
   int32ToReal34(correct ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
 }

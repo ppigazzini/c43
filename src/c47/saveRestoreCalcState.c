@@ -2182,7 +2182,8 @@ int64_t stringToInt64(const char *str) {
         allocateLocalRegisters(numberOfRegs);
       }
 
-      if((loadMode != LM_ALL && loadMode != LM_REGISTERS) || lastErrorCode == ERROR_NONE) {
+      // allocateLocalRegisters() leaves the count as it was when it fails, and lastErrorCode can be the error of an entry before this section.
+      if((loadMode != LM_ALL && loadMode != LM_REGISTERS) || currentNumberOfLocalRegisters == numberOfRegs) {
         #if defined(LOADDEBUG)
           sprintf(line, ", loadMode:%d, %s\n", loadMode, tmpString);
           debugPrintf(3, "B", tmpString);
