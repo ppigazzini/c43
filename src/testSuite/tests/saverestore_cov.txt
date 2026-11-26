@@ -37,3 +37,8 @@ Out: EC=0
 Func: fnExportProgram
 In:  FARG=0
 Out: EC=0
+; a long integer of a hand-written data file, with and without its sign, and
+; values that are not a long integer
+Func: fnDataLongIntSignCov
+In:  FARG=0
+Out: EC=0 RX=Real:"1"

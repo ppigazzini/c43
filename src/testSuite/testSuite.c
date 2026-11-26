@@ -75,6 +75,7 @@ void covDerivEq(uint16_t order);
 void covSolveRoot(uint16_t which);
 void covCpxSolveRoot(uint16_t which);
 void covEqSolveDispatch(uint16_t which);
+void covDataLongIntSign(uint16_t unusedButMandatoryParameter);
 void covMimRowCol(uint16_t op);
 void covPolarNimClose(uint16_t returnZeroSigns);
 void covIndexedElement(uint16_t op);
@@ -340,6 +341,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnSolveRootCov",             covSolveRoot,                1 },
   {"fnCpxSolveRootCov",          covCpxSolveRoot,             1 },
   {"fnEqSolveDispatchCov",       covEqSolveDispatch,          1 },
+  {"fnDataLongIntSignCov",       covDataLongIntSign,          1 },
   {"fnMimRowColCov",             covMimRowCol,                1 },
   {"fnPolarNimCloseCov",         covPolarNimClose,            1 },
   {"fnIndexedElementCov",        covIndexedElement,           1 },
@@ -1194,6 +1196,54 @@ void covStateRoundtrip(uint16_t unusedButMandatoryParameter) {
   const bool_t roundingRestored = roundingMode == RM_HALF_UP && covMidpointRoundsTo("1.000000000000000000000000000000001");
   reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
   int32ToReal34(roundingRestored ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
+}
+
+void covDataLongIntSign(uint16_t unusedButMandatoryParameter) {
+  // A long integer of a hand-written data file, with and without its sign, and values that are not a long integer. +123, -123 and 123 must load as 123, -123 and
+  // 123. +-123, 12.5 and + must be refused with ERROR_INVALID_INTEGER_INPUT, their register keeping its value, and the entry after each must load. X is 1 when R00
+  // to R05 are as expected.
+  static const char * const value[] = {"+-123", "+123", "12.5", "-123", "+", "123"};
+  static const int32_t expected[] = {0, 123, 0, -123, 0, 123};                     // 0 where the value is refused
+  bool_t correct;
+  FILE *f = fopen("c47regsTest.txt", "wb");
+
+  if(f == NULL) {
+    printf("\nCannot open c47regsTest.txt for writing\n");
+    abortTest();
+    return;
+  }
+  fprintf(f, "DATA_FILE_REVISION\n0\nGLOBAL_REGISTERS\n%u\n", (unsigned)nbrOfElements(value));
+  for(uint16_t i = 0; i < nbrOfElements(value); i++) {
+    fprintf(f, "R%03u\nLonI\n%s\n", (unsigned)i, value[i]);
+    reallocateRegister(i, dtReal34, 0, amNone);                                     // a refused entry leaves the real
+    int32ToReal34(7, REGISTER_REAL34_DATA(i));
+  }
+  fclose(f);
+  lastErrorCode = ERROR_NONE;
+  fnLoadRegisters(NOPARAM);
+
+  correct = (lastErrorCode == ERROR_INVALID_INTEGER_INPUT);
+  for(uint16_t i = 0; i < nbrOfElements(value); i++) {
+    if(expected[i] == 0) {
+      real34_t seven;
+
+      int32ToReal34(7, &seven);
+      correct = correct && getRegisterDataType(i) == dtReal34 && real34CompareEqual(REGISTER_REAL34_DATA(i), &seven);
+    }
+    else if(getRegisterDataType(i) == dtLongInteger) {
+      longInteger_t lgInt;
+
+      convertLongIntegerRegisterToLongInteger(i, lgInt);
+      correct = correct && longIntegerCompareInt(lgInt, expected[i]) == 0;
+      longIntegerFree(lgInt);
+    }
+    else {
+      correct = false;
+    }
+  }
+  lastErrorCode = ERROR_NONE;
+  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+  int32ToReal34(correct ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
 }
 
 void covShortIntWordSizeRestore(uint16_t unusedButMandatoryParameter) {
