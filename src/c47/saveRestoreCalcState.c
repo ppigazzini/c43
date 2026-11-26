@@ -1835,7 +1835,7 @@ int64_t stringToInt64(const char *str) {
 
     else if(strcmp(type, "ShoI") == 0) {
       uint16_t sign = (value[0] == '-' ? 1 : 0);
-      uint64_t val  = stringToUint64(value + 1);
+      uint64_t val  = stringToUint64(value + sign);                              // only a - sign is skipped, sign keeps it: strtoull() takes a + sign or none
 
       value = strchr(value, '#') ? strchr(value, '#') + 1 : next_word(value);    // accept "+255#16" or the old "+255 16"
       uint32_t base = toUint32(value);

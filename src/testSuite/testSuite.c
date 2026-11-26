@@ -62,6 +62,7 @@ void covBackupDecimalRoundtrip(uint16_t unusedButMandatoryParameter);
 void covBackupMim(uint16_t unusedButMandatoryParameter);
 void covBackupCorruptRegionCount(uint16_t which);
 void covDataDecimalRoundtrip(uint16_t unusedButMandatoryParameter);
+void covDataShortIntSign(uint16_t unusedButMandatoryParameter);
 void covConvToSI(uint16_t itemNr);
 void covConvFromSI(uint16_t itemNr);
 void covStateRoundtrip(uint16_t unusedButMandatoryParameter);
@@ -311,6 +312,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnBackupMimCov",             covBackupMim,                1 },
   {"fnBackupBadRegionCount",     covBackupCorruptRegionCount, 1 },
   {"fnDataDecimalRoundtripCov",  covDataDecimalRoundtrip,      1 },
+  {"fnDataShortIntSignCov",      covDataShortIntSign,          1 },
   {"covConvToSI",                covConvToSI,                 1 },
   {"covConvFromSI",              covConvFromSI,               1 },
   {"fnPlotReset",                fnPlotReset                    },
@@ -1080,6 +1082,35 @@ void covDataDecimalRoundtrip(uint16_t unusedButMandatoryParameter) {
                                  real34IsNegative(REGISTER_IMAG34_DATA(REGISTER_X));
   reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
   int32ToReal34(restoredExactly ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
+}
+
+void covDataShortIntSign(uint16_t unusedButMandatoryParameter) {
+  // A short integer of a hand-written data file, with and without its sign. An export writes the sign, and a value without it, 255#10, 0xff#16 or the old form
+  // 0xff 16, must load whole, not without its first character. X is 1 when R00 to R04 are 255 in base 10, then 255, -255, 255 and 255 in base 16.
+  static const char * const value[] = {"255#10", "0xff#16", "-0xff#16", "+0xff#16", "0xff 16"};
+  static const uint64_t expected[] = {255, 255, (uint64_t)-255, 255, 255};       // -255 in 2's complement, word size 64
+  bool_t correct = true;
+  FILE *f = fopen("c47regsTest.txt", "wb");
+
+  if(f == NULL) {
+    printf("\nCannot open c47regsTest.txt for writing\n");
+    abortTest();
+    return;
+  }
+  fprintf(f, "DATA_FILE_REVISION\n0\nGLOBAL_REGISTERS\n%u\n", (unsigned)nbrOfElements(value));
+  for(uint16_t i = 0; i < nbrOfElements(value); i++) {
+    fprintf(f, "R%03u\nShoI\n%s\n", (unsigned)i, value[i]);
+    reallocateRegister(i, dtReal34, 0, amNone);                                     // a skipped entry leaves the real
+    int32ToReal34(7, REGISTER_REAL34_DATA(i));
+  }
+  fclose(f);
+  fnLoadRegisters(NOPARAM);
+
+  for(uint16_t i = 0; i < nbrOfElements(value); i++) {
+    correct = correct && getRegisterDataType(i) == dtShortInteger && *(REGISTER_SHORT_INTEGER_DATA(i)) == expected[i] && getRegisterShortIntegerBase(i) == (i == 0 ? 10u : 16u);
+  }
+  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+  int32ToReal34(correct ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
 }
 
 static void covStoTvm(int32_t value, uint16_t reg) {
