@@ -60,6 +60,7 @@ void runPgm(uint16_t unusedButMandatoryParameter);
 void covBackupRoundtrip(uint16_t which);
 void covBackupDecimalRoundtrip(uint16_t unusedButMandatoryParameter);
 void covBackupMim(uint16_t unusedButMandatoryParameter);
+void covBackupTextNul(uint16_t unusedButMandatoryParameter);
 void covBackupCorruptRegionCount(uint16_t which);
 void covDataDecimalRoundtrip(uint16_t unusedButMandatoryParameter);
 void covDataShortIntSign(uint16_t unusedButMandatoryParameter);
@@ -315,6 +316,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnBackupRoundtrip",          covBackupRoundtrip,          1 },
   {"fnBackupDecimalCov",         covBackupDecimalRoundtrip,   1 },
   {"fnBackupMimCov",             covBackupMim,                1 },
+  {"fnBackupTextNulCov",         covBackupTextNul,            1 },
   {"fnBackupBadRegionCount",     covBackupCorruptRegionCount, 1 },
   {"fnDataDecimalRoundtripCov",  covDataDecimalRoundtrip,      1 },
   {"fnDataShortIntSignCov",      covDataShortIntSign,          1 },
@@ -931,6 +933,24 @@ void covBackupMim(uint16_t unusedButMandatoryParameter) {
   calcMode = CM_NORMAL;
   reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
   int32ToReal34(kept ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
+}
+
+// The name of the last state file and the three folders of the file chooser with no NUL in their bytes, as a backup.cfg written by hand, or for the folders by a build
+// with a longer C47_PATH_MAX, gives them, are restored with a NUL. Reports 1 when each of the four has one.
+void covBackupTextNul(uint16_t unusedButMandatoryParameter) {
+  loadTestPrograms = false;
+  memset(lastStateFileOpened, 'A', sizeof(lastStateFileOpened));
+  memset(lastFolderData,      'A', C47_PATH_MAX);
+  memset(lastFolderState,     'A', C47_PATH_MAX);
+  memset(lastFolderPrograms,  'A', C47_PATH_MAX);
+  saveCalc();
+  restoreCalc();
+
+  const bool_t terminated = memchr(lastStateFileOpened, 0, sizeof(lastStateFileOpened)) && memchr(lastFolderData, 0, C47_PATH_MAX)
+                         && memchr(lastFolderState, 0, C47_PATH_MAX) && memchr(lastFolderPrograms, 0, C47_PATH_MAX);
+  lastStateFileOpened[0] = lastFolderData[0] = lastFolderState[0] = lastFolderPrograms[0] = 0;
+  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+  int32ToReal34(terminated ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
 }
 
 static void covShadowBackupLine(const char *shadowLine);

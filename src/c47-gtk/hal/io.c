@@ -68,13 +68,17 @@ static int _fileSelectionScreen(const char * title, const char * base_dir, const
   if(res == GTK_RESPONSE_ACCEPT) {
     char *filename;
     filename = gtk_file_chooser_get_filename (chooser);
+    int ll = strlen(filename);
+    const char * ee = ext+1;
+    const bool_t addExtension = disp_save && (ll < 4 || strcmp(filename+ll-4, ee) != 0);  //filename doesn't have the expected extension, or is too short to hold one
+    if(ll + (addExtension ? 4 : 0) >= C47_PATH_MAX) {  // data is the C47_PATH_MAX bytes of ioFileOpen()
+      g_free(filename);
+      g_object_unref (native);
+      return FILE_ERROR;
+    }
     strcpy(data, filename);
-    if(disp_save) {
-      int ll = strlen(filename);
-      const char * ee = ext+1;
-      if(ll < 4 || strcmp(data+ll-4, ee) != 0) {
-        strcat(data, ee);     //filename doesn't have the expected extension, or is too short to hold one
-      }
+    if(addExtension) {
+      strcat(data, ee);
     }
     g_free(filename);
     g_object_unref (native);
@@ -171,11 +175,10 @@ int _ioFileNameFromFilePath(ioFilePath_t path, char * filename) {
     case ioPathRegExport:
     case ioPathRegImport:
       current_dir = g_get_current_dir();
-      strcpy(base_dir, current_dir);
       if(create_dir("./" DATA_DIR) != 0) {
         return FILE_ERROR;
       }
-      strcat(base_dir, "/" DATA_DIR);
+      snprintf(base_dir, C47_PATH_MAX, "%s/" DATA_DIR, current_dir);
       if(lastFolderData[0] != 0) {
         strcpy(base_dir, lastFolderData);
       }
@@ -194,11 +197,10 @@ int _ioFileNameFromFilePath(ioFilePath_t path, char * filename) {
     case ioPathSaveStateFile:
     case ioPathLoadStateFile:
       current_dir = g_get_current_dir();
-      strcpy(base_dir, current_dir);
       if(create_dir("./" STATE_DIR) != 0) {
         return FILE_ERROR;
       }
-      strcat(base_dir, "/" STATE_DIR);
+      snprintf(base_dir, C47_PATH_MAX, "%s/" STATE_DIR, current_dir);
       if(lastFolderState[0] != 0) {
         strcpy(base_dir, lastFolderState);
       }
@@ -218,11 +220,10 @@ int _ioFileNameFromFilePath(ioFilePath_t path, char * filename) {
     case ioPathSaveProgram:
     case ioPathLoadProgram:
       current_dir = g_get_current_dir();
-      strcpy(base_dir, current_dir);
       if(create_dir("./" PROGRAMS_DIR) != 0) {
         return 0;
       }
-      strcat(base_dir, "/" PROGRAMS_DIR);
+      snprintf(base_dir, C47_PATH_MAX, "%s/" PROGRAMS_DIR, current_dir);
       if(lastFolderPrograms[0] != 0) {
         strcpy(base_dir, lastFolderPrograms);
       }
