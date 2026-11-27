@@ -112,6 +112,7 @@ void covIntegrateCheck(uint16_t which);
 void covRmIteration(uint16_t which);
 void covIntegrateErr(uint16_t which);
 void covMvarKey(uint16_t which);
+void covFigLabel(uint16_t which);
 void covMatrixEditorScroll(uint16_t which);
 void covIntegratePgm(uint16_t which);
 void covNamedVariableCache(uint16_t unusedButMandatoryParameter);
@@ -379,6 +380,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnRmIterationCov",           covRmIteration,              1 },
   {"fnIntegrateErrCov",          covIntegrateErr,             1 },
   {"fnMvarKeyCov",               covMvarKey,                  1 },
+  {"fnFigLabelCov",              covFigLabel,                 1 },
   {"fnMatEditScrollCov",         covMatrixEditorScroll,       1 },
   {"fnIntegratePgmCov",          covIntegratePgm,             1 },
   {"fnNamedVarCacheCov",         covNamedVariableCache,       1 },
@@ -3668,6 +3670,17 @@ void covMvarKey(uint16_t which) {
   currentSolverStatus = 0;
   reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
   int32ToReal34(keyClass, REGISTER_REAL34_DATA(REGISTER_X));
+}
+
+void covFigLabel(uint16_t which) {
+  // figlabel() on the inputs of its longest labels: I+ with an I of 10000 (1), a showText of 14 letters (2), a label of 8 bytes with a value of -9999 (3), a label of 15
+  // bytes with a negative value (4), and a label whose three 100k compressConversionName() writes as 7 bytes each (5). X is the byte length of the label.
+  static const char *const label[]    = {"I+", "", "ABCDEFGH", "ABCDEFGHIJKLMNO", "100k100k100k"};
+  static const char *const showText[] = {STD_SPACE_3_PER_EM STD_SPACE_3_PER_EM "10000", "ABCDEFGHIJKLMN", "", "", "AB"};
+  static const int16_t     value[]    = {NOVAL, NOVAL, -9999, -1, NOVAL};
+
+  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+  int32ToReal34(stringByteLength(figlabel(label[which - 1], showText[which - 1], value[which - 1])), REGISTER_REAL34_DATA(REGISTER_X));
 }
 
 extern uint16_t scrollColumn;
