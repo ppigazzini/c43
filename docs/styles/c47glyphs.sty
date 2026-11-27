@@ -432,7 +432,7 @@
 % The diverse \newunicodechar commands above then ensure
 % the characters missing in the normal font are chosen from the calculator fonts
 \newcommand{\unicodechar}[2]{
-  \expandafter\let\csname cglyphs@math\string#1\endcsname#1
+  \expandafter\NewCommandCopy\csname cglyphs@math\string#1\endcsname#1% copies a robust command (\neq) whole, which \let does not
   \DeclareRobustCommand{#1}{%
     \expandafter\ifmmode\csname cglyphs@math\string#1\endcsname\else#2\fi%
   }
@@ -445,18 +445,34 @@
   \unicodechar{\leftarrow}{←}
   \unicodechar{\uparrow}{↑}
   \unicodechar{\rightarrow}{→}
+  \unicodechar{\to}{→}
   \unicodechar{\downarrow}{↓}
+  \unicodechar{\leftrightarrow}{↔}
   \unicodechar{\rightleftarrows}{⇄}
   \unicodechar{\Rightarrow}{⇒}
 
   \unicodechar{\alpha}{α}
+  \unicodechar{\beta}{β}
   \unicodechar{\gamma}{γ}
   \unicodechar{\zeta}{ζ}
+  \unicodechar{\varepsilon}{ε}
   \unicodechar{\pi}{π}
+  \unicodechar{\sigma}{σ}
+  \unicodechar{\omega}{ω}
   \unicodechar{\Delta}{Δ}
+  \unicodechar{\Gamma}{Γ}
+  \unicodechar{\Pi}{Π}
   \unicodechar{\Sigma}{Σ}
+  \unicodechar{\Omega}{Ω}
 
+  \unicodechar{\approx}{≈}
+  \unicodechar{\div}{÷}
+  \unicodechar{\ge}{≥}
   \unicodechar{\infty}{∞}
+  \unicodechar{\le}{≤}
+  \unicodechar{\measuredangle}{∡}
+  \unicodechar{\neq}{≠}
+  \unicodechar{\parallel}{∥}
   \unicodechar{\pm}{±}
   \unicodechar{\sim}{\textasciitilde}
   \unicodechar{\times}{\texttimes}
