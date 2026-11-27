@@ -183,10 +183,12 @@
     }
     % Redirect uppercase and lowercase letters and digits
     %=== Replace a glyph in a TeX font with arbitrary tex code
-    \newcommand{\newTeXfontreplace}[2]{\newunicodechar{#1}{%
+    \newcommand{\newTeXfontreplace}[2]{\expandafter\newTeXfontreplace@\expandafter{\expanded{#1}}{#2}}
+    \newcommand{\newTeXfontreplace@}[2]{\newunicodechar{#1}{%
       \begingroup\catcode`#1=12\ifTeXfont{#2}{#1}\endgroup}}
     %=== Build a glyph with arbitrary tex code
-    \newcommand{\newfontalt}[2]{\newunicodechar{#1}{%
+    \newcommand{\newfontalt}[2]{\expandafter\newfontalt@\expandafter{\expanded{#1}}{#2}}
+    \newcommand{\newfontalt@}[2]{\newunicodechar{#1}{%
       \begingroup\catcode`#1=12\iffontchar\font`#1{#1}%
       \else{#2}\fi\endgroup}}
     %=== Build a subscript glyph
@@ -250,9 +252,11 @@
     \newdimen{\cglyphs@widthLeft}
     \newdimen{\cglyphs@widthRight}
     \newdimen{\cglyphs@slant}
-    \newcommand{\newfontsuperimpose}[6][]{
-      \newunicodechar{#2}{%
-        \begingroup\catcode`#2=12\iffontchar\font`#2{#2}%
+    \newcommand{\newfontsuperimpose}[6][]{\expandafter\newfontsuperimpose@\expandafter{\expanded{#2}}{#1}{#3}{#4}{#5}{#6}}
+    % Expanding the second argument is much more difficult, so switch first and second arguments
+    \newcommand{\newfontsuperimpose@}[6]{
+      \newunicodechar{#1}{%
+        \begingroup\catcode`#1=12\iffontchar\font`#1{#1}%
         \else%
           % The widths must be computed for the current font
           \let\widthBoth\cglyphs@widthBoth \settowidth{\widthBoth}{#3#4}%
@@ -273,7 +277,7 @@
             \if c\detokenize{#6}\relax{\kern0.5\widthLeft\kern-0.5\widthRight}%
             \else\if l\detokenize{#6}\relax{\kern\widthLeft\kern-\widthRight}%
             \fi\fi}\fi}%
-          \def\kernMore{\if\relax\detokenize{#1}\relax\else\kern#1\widthBoth\fi}%
+          \def\kernMore{\if\relax\detokenize{#2}\relax\else\kern#2\widthBoth\fi}%
           {\kernLeft {#3}\kernCenter\kernSlant\kernMore {#4}\kernRight}%
         \fi\endgroup}}
     %=== Build glyph with subscript and superscript, centered or left or right aligned, with optional kerning adjustment
