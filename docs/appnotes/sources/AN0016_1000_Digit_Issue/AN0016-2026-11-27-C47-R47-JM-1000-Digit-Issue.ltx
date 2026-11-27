@@ -154,7 +154,7 @@
     \screen{RAD 638195\,6970095103 ENTER 2 ENTER 797 y\textasciicircum x $\times$ COS}
     \end{prognarrow}
     \noindent which evaluates precisely (rounded, 34-digits) to:
-    \[ 4.687\,165\,924\,254\,627\,611\,122\,582\,801\,963\,884\;\mathrm{E}{-}19 \]
+    \[ -4.687\,165\,924\,254\,627\,611\,122\,582\,801\,963\,884\;\mathrm{E}{-}19 \]
 
     This method allows for accurate solutions of trig problems with extremely large integers, even when
     values lie very close to $\pi$ boundaries, such as the example in
@@ -351,8 +351,9 @@
     An \cmd{XSD} of 1000 or less keeps exactly that number of digits in the mantissa with no additional
     guard digits; an \cmd{XSD} over 1000 displays as is usually done, 1000 digits in the mantissa and the
     number of \cmd{XSD} digits exceeding 1000 are stored in the difference term in the \reg{Z} register.
-    \cmd{XSD} default is 1034, unchanged from the previous version meaning 1000 mantissa digits and 34 guard
-    digits.
+    The default \cmd{XSD} is 1034, 1000 mantissa digits and 34 guard digits, and 1034 is the largest setting
+    that has an effect: a larger value is held at 1034. The value after a reset is 0, which the calculator
+    reads as 1034.
 
     \subsection{XFN math menu p1 \& p2}
     \label{mathmenu}
@@ -425,7 +426,7 @@
         \key{$\times$}\,\key{+} & X=0.410781290502908695476009492018360\dr{6} & 34 digits \\
         \cmd{c X→XFN} & XY+Z=299\,792\,458.0 & 9 digits \\
         \cmd{XSQRT}   & XY+Z=17314.5158176600479837883397585479518804866489882885998\ldots & 1000+34 digits \\
-        \cmd{XRSD 04} & XY+Z=\dg{1731}0.0 = \dg{1.731} $\times 10^{-5}$ & 4 significant digits \\
+        \cmd{XRSD 04} & XY+Z=\dg{1731}0.0 = \dg{1.731} $\times 10^{4}$ & 4 significant digits \\
         \cmd{X1/X}    & XY+Z=0.00005777007510109763142692085499711149624494511842865\ldots & 1000+34 digits \\
         \cmd{XRDP 20} & XY+Z=0.00005777007510109763 & Radix + 20 digits \\
         \cmd{XRSD 10} & XY+Z=0.0000\dg{5777007510} = \dg{5.777007510} $\times 10^{-5}$ & 10 significant digits \\
@@ -566,7 +567,7 @@
         \step{\fmkey{XSIN}}{obtain the sine of $XYZ$ (composite value $\pi$)}
     \end{keying}
 
-    Result is $0.0 + 1.817\ldots \times 10^{36} \times -1.\times10^{-1070}$.
+    Result is $-1.\times10^{-2033} \times 1.817\ldots\times10^{999} + (-4.177\ldots\times10^{-2034})$.
 
     \keys{\key{$\times$}\,\key{+}\quad \screen{-1.817\ldots $\times$ 10\textsuperscript{-1034}}}
     \noindent as expected, almost 0.
@@ -618,10 +619,10 @@
         \gmkey{XATAN}\ \gmkey{XACOS}\ \gmkey{XASIN}}
 
     The result is 9, accurate to 1027 digits. It is displayed to 1000 digits using SHOW 9, rounded to
-    $9^{\circ} - 1.3\times10^{-1028}$.
+    $9^{\circ} - 3.46874\times10^{-1028}$.
 
     \shot[0.60\textwidth]{s-forensic-xfn}{The XFN forensics result: $9 \times 1^{\circ} -
-    1.3\times10^{-1028}$.}
+    3.46874\times10^{-1028}$.}
 
     \subsubsection{Programmed example, of the calculator forensics test}
 
@@ -633,7 +634,7 @@
     \end{prognarrow}
 
     \shot[0.55\textwidth]{s-forensic-prog}{The programmed forensics example, 9 subtracted from the result;
-    the remainder equals \reg{Z}: $-1.3\times10^{-1028}$.}
+    the remainder is $3.46874\times10^{-1028}$.}
 
     \subsection{Practical examples using and rounding 1000 digits}
 
