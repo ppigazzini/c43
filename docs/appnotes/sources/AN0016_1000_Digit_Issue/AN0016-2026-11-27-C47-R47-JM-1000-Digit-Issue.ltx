@@ -438,6 +438,8 @@
 \section{Composite FMA 1034-digit data type summary}
 \label{summary}
 
+    \subsection{The 1034-digit composite}
+
     The C47 on DM42n hardware and the R47 use the arbitrary precision
     \href{http://speleotrove.com/decimal/decnumber.html}{decNumber} library and the calculator employs the
     special storage system described above, to process and store large decimals with 1000 visible digits
@@ -481,6 +483,25 @@
     \shotpair{s-sqr-show}{s-sqr-view}{Left, $(\pi\times10^{-10})^{2}$ as a 1000-digit composite shown with
     SHOW. Right, the 34-digit rounded composites of $\pi$ and $(\pi\times10^{-10})^{2}$ in the viewer:
     \reg{Z} the 34-digit addition term, \reg{Y} the 1000-digit mantissa, \reg{X} the 34-digit multiplier.}
+
+    \subsection{A 159-digit result with \texorpdfstring{\cmd{XSD}}{XSD}}
+
+    \cmd{XSD} sets how many significant digits will be processed in the calculator, a.k.a. the width that the
+    computation runs at. The default is 0 meaning 1034, and smaller the setting is, the fewer digits will be 
+    processed and the faster the calculator would complete that function. Set 159 with
+    \cmd{XSD}\ \entry{159}, then obtain $\pi$ with \fmkey{X$\pi$}:
+    \[ \hha{1$\times$10\textsuperscript{-158}} \times \hhb{3.1415\ldots$\times$10\textsuperscript{158}}
+       + \hhc{0} = 3.14159\ldots \]
+
+    \reg{Z} is zero because \cmd{XSD} is 1000 or less, so there is no residual guard term:
+    \begin{itemize}
+        \item \reg{Z} the addition term, $0$;
+        \item \reg{Y} a 159-digit integer ($\mathbb{Z}$) mantissa, $31415\ldots745$ (159 digits total);
+        \item \reg{X} a multiplier, $1\times10^{-158}$.
+    \end{itemize}
+
+    Above a setting of 1000, the mantissa stops at 1000 digits and all further digits are guard digits in \reg{Z}. The
+    1034-digit default has 1000 mantissa digits with 34 guard digits.
 
 % ===================================================================================================
 \section{Examples}
