@@ -515,7 +515,7 @@ static void executeFunction(const char *data, int16_t item_);
       keyActionProcessed = true;
     }
 
-    else if(indexOfItems[item].func == addItemToBuffer) {
+    else if(item > 0 && indexOfItems[item].func == addItemToBuffer) {
       addItemToBuffer(item);
                     #if defined(PAIMDEBUG)
                       printf("---#A %d\n", keyActionProcessed);
