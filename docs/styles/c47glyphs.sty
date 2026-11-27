@@ -227,6 +227,8 @@
       \directlua{cglyphs_iffont()}{#2}{#3}}
     \newcommand{\ifTeXfont}[2]{%
       \directlua{cglyphs_ifTeXfont()}{#1}{#2}}
+    \newcommand{\cglyphs@char}{%
+      \directlua{cglyphs_char()}}
 
     %=== Kern computations
     % For center alignment

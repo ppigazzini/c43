@@ -33,3 +33,13 @@ function cglyphs_ifTeXfont()
     tex.sprint(iffalse)
   end
 end
+
+function cglyphs_char()
+  local arg = token.scan_string()
+  local hex = string.match(arg, '^"(%x+)$')
+  local number
+  if hex then number = tonumber(hex, 16)
+  else number = tonumber(arg)
+  end
+  tex.sprint(utf8.char(number))
+end
