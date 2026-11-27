@@ -1047,7 +1047,9 @@ void runProgram(bool_t singleStep, uint16_t menuLabel) {
         }
 
         default: { // Find the next step
-          fnSkip((uint16_t)(stepsToBeAdvanced - 1));
+          if(programRunStop != PGM_STOPPED) {
+            fnSkip((uint16_t)(stepsToBeAdvanced - 1));
+          }
           break;
         }
       }
