@@ -1102,13 +1102,13 @@ TO_QSPI const int16_t menu_KEYSETS[]     = {
 #if defined(OPTION_XFN_1000)
                                              ITM_USER_XFN_C47,
 #endif // OPTION_XFN_1000
-                                             ITM_NULL,                  ITM_NULL,                  ITM_NULL,                  ITM_NULL                      };
+                                             ITM_NULL,                  ITM_NULL,                  ITM_NULL,                  ITM_NULL,                     ITM_USER_KRESET };
 #else
 TO_QSPI const int16_t menu_KEYSETS[]     = {
 #if defined(OPTION_XFN_1000)
                                              ITM_USER_XFN_R47,
 #endif // OPTION_XFN_1000
-                                             ITM_NULL,                  ITM_NULL,                  ITM_NULL,                  ITM_NULL                      };
+                                             ITM_NULL,                  ITM_NULL,                  ITM_NULL,                  ITM_NULL,                     ITM_USER_KRESET };
 #endif
 #endif // OPTION_XFN_1000 || OPTION_FIN12C
 TO_QSPI const int16_t menu_CASHFL[]      = {  };
