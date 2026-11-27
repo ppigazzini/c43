@@ -1,0 +1,869 @@
+% SPDX-License-Identifier: GFDL-1.3-or-later
+% Copyright The WP43 and C47 Authors
+%
+% AN0016 -- The C47/R47 1000-digit issue. XFN extended-precision arithmetic.
+% Compiled with lualatex. Build from docs/appnotes with:
+%
+%   make AN0016 stdcrop
+%
+% Run it twice so the table of contents, the page count and the cross references settle.
+%
+% This source is the LaTeX port of the Word original
+% "AN0016 2026-02-06 C47 R47 The 1000 digit issue.docx". The prose is copied over verbatim; the only
+% additions are the XFN menu items coded after that version (XABS, XSD, XSD#, X.d and the triple-register
+% stack keys), and those additions are printed in \nn{...} orange as a TEMPORARY review marker. Remove the
+% \nn wrapper, or redefine it to \relax, once the new material has been read and settled.
+
+\documentclass[british]{article}
+\usepackage{c47appnote}
+
+\notenumber{016}
+\noteshorttitle{1000-Digit Issue}
+\notedate{2026-11-27}
+\notetitle{The C47/R47 1000-Digit Issue}
+
+% --- TEMPORARY review marker -------------------------------------------------------------------------
+% \nn{...} prints its argument in orange, marking every passage NEW to this LaTeX port against the Word
+% AN0016 of 2026-02-06. It is a review aid for Jaco, not a finished design element: the house palette
+% reserves true orange (fcol) for the f shift, so this marker is a slightly different orange and is to be
+% removed before the note publishes. Redefine to \newcommand{\nn}[1]{#1} to clear every mark at once.
+\definecolor{newink}{HTML}{E8740C}
+\newcommand{\nn}[1]{#1}
+
+% --- content inks, for the worked examples (not furniture) -------------------------------------------
+% rounddig marks a digit the worked example is pointing at as wrongly rounded, as the Word original does.
+% Its own red, roundink, not the warnink the callouts reserve.
+% hiA/hiB/hiC wash the three parts of a composite number in a breakdown, again as the original does.
+\definecolor{roundink}{HTML}{D21515}
+\newcommand{\rounddig}[1]{{\color{roundink}#1}}
+\definecolor{hiA}{HTML}{CFE8FF}
+\definecolor{hiB}{HTML}{CDEFC4}
+\definecolor{hiC}{HTML}{FFF2A8}
+\newcommand{\hha}[1]{\colorbox{hiA}{\ckeyfont #1}}
+\newcommand{\hhb}[1]{\colorbox{hiB}{\ckeyfont #1}}
+\newcommand{\hhc}[1]{\colorbox{hiC}{\ckeyfont #1}}
+
+% Coloured table rows (the WP43 mimic tables): blue for a WP43 operation, green for a C47/R47 one, the
+% same hiA/hiB wash as the composite breakdowns. colortbl fills the whole row, the number column included.
+\usepackage{colortbl}
+\newcommand{\rwp}{\rowcolor{hiA}}
+\newcommand{\rc}{\rowcolor{hiB}}
+
+% Digit inks for the worked comparisons: green marks the digits that agree between C47 and WP43, red marks
+% the leading sign and nines the eye tracks. A result with no split stays black.
+\definecolor{digreen}{HTML}{127F12}
+\newcommand{\dg}[1]{{\color{digreen}#1}}
+\newcommand{\dr}[1]{{\color{roundink}#1}}
+
+% A pass and a fail mark: the Twemoji check-mark-button (U+2705) and cross-mark (U+274C), bundled vector
+% images from the twemojis package, so the note builds the same on Linux, Windows and macOS with no system
+% emoji font. \texttwemoji sizes each to the surrounding text and raises it onto the baseline.
+\usepackage{twemojis}
+\newcommand{\goodtick}{\,\texttwemoji{2705}}
+\newcommand{\badcross}{\,\texttwemoji{274c}}
+
+% latexdiff no-op guard: a capture or listing added in a later revision is wrapped in \begin{xnomark},
+% a no-op here that the redline build can be told to treat as \DIFnomarkup.
+\newenvironment{xnomark}{}{}
+
+% prognarrow: a display-face line or block, indented, for a short keystroke string or a hand breakdown.
+\newenvironment{prognarrow}{\par\smallskip\noindent\hspace*{1.2em}%
+  \begin{minipage}{\dimexpr\linewidth-1.2em\relax}\raggedright}{\end{minipage}\par\smallskip}
+
+% xeqlist / xeqrow: the Word original's numbered derivation lines. Each row takes the running equation
+% number, so a row after Equation (1) is (2), matching the original numbering 2..13 exactly.
+\newenvironment{xeqlist}{\par\smallskip\begingroup\raggedright}{\endgroup\par\smallskip}
+\newcommand{\xeqrow}[3]{\refstepcounter{equation}\label{#3}%
+  \noindent\hspace*{1.2em}\makebox[0.42\textwidth][l]{#1}\,#2\hfill(\theequation)\par\smallskip}
+
+% keying: this note's XFN sequences run long, so the key column is widened here so a sequence does not
+% wrap one keycap onto its own line. The description column takes the remaining measure.
+\renewenvironment{keying}{%
+  \par\medskip\needspace{3\baselineskip}\noindent\hspace*{1.2em}%
+  \begin{minipage}{\dimexpr\linewidth-1.2em\relax}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}m{0.60\linewidth}@{\hspace{1em}}>{\raggedright\arraybackslash}m{0.34\linewidth}@{}}
+}{%
+  \end{tabular}\end{minipage}\par\medskip}
+
+\begin{document}
+
+\notehead
+
+    If you, the reader, are not into operations involving up to 1,000 digits (and some of us will happily
+    admit that we are not), then feel free to move past this appnote entirely, because what follows is
+    going to be exactly that.
+
+    This document quickly introduces the problem surrounding decimal numbers in calculators, discusses a
+    way to harness more digits, a discussion of how it is implemented in C47/R47, and provides a number of
+    detailed tutorial-style examples to work through to get used to the XFN special extended precision way
+    of working.
+
+\tableofcontents
+
+\vspace{1.5em}
+
+\begin{revisions}
+    \revision{0}{2025-10-28}{First issue of application note 16.}
+    \revision{1}{2026-02-01}{Major rework of the full document, including changes for R47.}
+    \revision{2}{2026-02-06}{Correction of the ULP in \enquote{The treacherous last digit}, fixed
+                             spelling, fixed formatting.}
+    \revision{3}{2026-11-27}{Conversion to LaTeX on the application-note template. XFN menu items added
+                             since revision 2 (XABS, XSD, XSD\#, X.d and the triple-register stack keys)
+                             are described.}
+\end{revisions}
+
+% ===================================================================================================
+\section{Theoretical Decimal Numbers}
+\label{theory}
+
+    \subsection{Decimal number background}
+
+    Floating-point numbers lose precision as soon as the digit limit is exceeded, whether by the user's
+    input or by internal intermediate operations or functions.
+
+    Take, for example, a 4-digit calculator: $9997 + 2 = 9.999 \times 10^{3}$, but $9999 + 2$ would be
+    $1.0001 \times 10^{4}$. With only 4 digits available, the least significant digit is lost. The most
+    significant digits are always kept, so $9999 + 2$ is stored as $1.000 \times 10^{4}$, or 10000, not
+    10001.
+
+    Furthermore, any 4-digit number of the form $n.nnn \times 10^{m}$ with $m > 3$ is both an integer and
+    a multiple of 10. For example, $1.234 \times 10^{4} = 12340$, which is divisible by 10.
+
+    In a floating-point system, once the exponent exceeds the number of stored digits, integers can no
+    longer be represented exactly. Integers that are exact multiples of powers of 10 are an exception,
+    because the trailing zeros fall outside the stored digits. This allows a small set of very large
+    integers with trailing zeros to be represented precisely.
+
+    \subsection{Large-integer solution for trig-functions}
+
+    Integer inputs are defined in C47/R47 to be plus or minus $9.99\ldots\mathrm{E}{+}999$. Although it
+    does make little sense to find sin or cos of integer numbers of radians, users can and routinely do
+    request that the calculator do examples for sine and cosine of large integers. Although finding
+    solutions for large integer inputs to trigonometry was not originally included in the C47, integer
+    input was later added to render correct 34-digit output for 1000-digit integer inputs.
+
+    The C47/R47 Long Integer input data type is suitable for this function, and the trigonometry functions
+    automatically work and extend to the maximum range for any integer input.
+
+    Internally, we implemented $2\pi$ modulus reduction with at least 2139-digit precision, enough to
+    maintain accuracy for 1000-digit inputs. The implementation accepts integers in either 1000-digit Long
+    Integer data type, or 34-digit floating-point Real type numbers with exponents between 33 and 999.
+    Internal modulo $2\pi$ reduction results in accurate trig function output of 34 digits.
+
+    \begin{prognarrow}
+    \screen{RAD 638195\,6970095103 ENTER 2 ENTER 797 y\textasciicircum x $\times$ COS}
+    \end{prognarrow}
+    \noindent which evaluates precisely (rounded, 34-digits) to:
+    \[ 4.687\,165\,924\,254\,627\,611\,122\,582\,801\,963\,884\;\mathrm{E}{-}19 \]
+
+    This method allows for accurate solutions of trig problems with extremely large integers, even when
+    values lie very close to $\pi$ boundaries, such as the example in
+    \href{https://www.hpmuseum.org/forum/thread-23955.html}{this thread} from @BigEd which was specifically
+    chosen for entertainment value as the integer value is extremely close to an integer multiple of
+    $2\pi$.
+
+    \subsection{Extending to 1000-digit precision floating point}
+
+    Since the domain of large integers and integers divisible by 10 is vanishingly small, it makes more
+    sense to extend precision to 1000-digit decimals rather than restrict it to integers.
+
+    \subsection{The treacherous last digit}
+
+    Floating point numbers aren't new. Slide rules used a 2- or 3-digit floating point system with
+    exponents in the user's imagination. That wasn't new either. Briggs\footnote{Henry Briggs,
+    \href{https://archive.org/details/bub_gb_NDUStYlFn4IC}{\emph{Arithmetica Logarithmica}}, 1624.} laid
+    the groundwork in 1624 but before that Napier\footnote{John Napier,
+    \href{https://archive.org/details/mirificilogarit00napi}{\emph{Mirifici Logarithmorum Canonis
+    Descriptio}}, 1614.} coined logarithms in 1614. That was not new, Stifel and B\"urgi separately started
+    it even before. Yet it wasn't until 1972, that HP arrived to this party with floating point in a shirt
+    pocket.
+
+    The advantages are obvious, but the problem is hidden: In your classic HP, consider an increment of the
+    rightmost red LED 7-segment, or the \emph{Unit in the Last Place} (ULP). This difference varies with
+    the exponent and on the same machine it is $1\mathrm{E}{-}9$ for $\pi$, and $1\mathrm{E}14$ /mol for
+    Avogadro's number. These are rather large differences that a single digit can make. ULP is literally
+    the smallest representable change that one digit can make.
+
+    The key point is that the linear \enquote{number line} of the mantissa is uniform only for a fixed
+    exponent and that tempts us to assume uniformity across all exponents, which it is not. Small numbers
+    are tightly packed, while large numbers are spaced far apart and this warped line distorts arithmetic,
+    causing issues like cancellation, loss of significance and more.
+
+    The only way we can improve the ULP to pack numbers tighter, is to increase the mantissa's digits.
+    Expanding precision from 10 to 1000 digits costs 990 more digits in calculations, while the ULP
+    improves from $1\mathrm{E}{-}9$ to $1\mathrm{E}{-}999$ for $\pi$, and from $1\mathrm{E}14$ to
+    $1\mathrm{E}{-}976$ /mol for Avogadro's number, neither of which are practical use cases.
+
+    \subsection{Floating point in our calculators}
+
+    Every calculator is limited by storage: a finite number of digits can be held or displayed.
+
+    In the C47/R47, we can see up to 20 digits out of the 34 stored internally. For most, arguably all,
+    day-to-day problems, this is fine. If you set the display to fewer digits, such as FIX 4 or SIG 5, the
+    remaining hidden digits act as a safety net, protecting against the gradual digit corruption that can
+    build up during long chains of operations.
+
+    To guard against digit corruption, we keep some extra digits internally which are not presented to the
+    user. These digits shield the lower-order visible digits from rounding errors, keeping the 34-digit
+    numbers more accurate. C47/R47 mostly works with 39 digits internally, but for specific functions more
+    are required, such as 51, 75, 1071, or even 2139 digits used for modulo $2\pi$ reduction.
+
+    Digit corruption would show up especially in chained operations, where successive calculations store
+    intermediate results at 34-digit precision, not 39. Because the 34th digit is rounded at every step,
+    the rounding error is cumulative, carried forward and can either progressively accumulate or partially
+    cancel.
+
+% ===================================================================================================
+\section{Introducing extended precision (XFN) to C47/R47}
+\label{xfnintro}
+
+    The 1034-digit extended-accuracy XFN functions were developed for fun, requiring two technical aspects
+    to be addressed: first, to raise the number of visible Real digits to 1000, and second, to add 34
+    guard digits in storage so that chained operations will better keep their accuracy.
+
+    In addition to the 1000 visible digits, 34 guard digits are stored and an additional 37 used to
+    increase accuracy. In chained calculations, these guard digits protect the visible digits against
+    precision loss and cumulative rounding errors.
+
+    XFN employs a composite register structure to achieve the 1034 stored digits detailed below.
+
+    \subsection{Composite data type for high precision numbers}
+
+    In C47/R47, the composite data type comprises three stack registers to contain a 1034-digit structure
+    using the Fused Multiplication and Addition
+    (\href{https://docs.nvidia.com/cuda/floating-point/index.html}{FMA}). The composite number comprises a
+    34-digit floating-point multiplier, a 1000-digit integer mantissa, and a 34-digit addition term (guard
+    digits).
+
+    Storage is constrained to 1034 digits (1000-digit product plus 34-digit addition term).
+
+    \subsubsection{Example losing accuracy using a 10-digit HP calculator}
+
+    To illustrate the FMA concept using manageable 10-digit registers: consider a simple problem like:
+
+    \begin{equation}
+        \left( \pi \times 10^{-10} \right)^{2}
+        \label{eq:sqr}
+    \end{equation}
+
+    Suppose we use an HP-67 to calculate this: \screen{SCI DSP 9 $\pi$ 1 EEX 10 CHS $\times$ ENTER
+    $\times$} which would result in $9.869604404 \times 10^{-20}$ rather than the otherwise correctly
+    rounded $9.86960440\rounddig{1} \times 10^{-20}$, with the digit \rounddig{4} indicating incorrect
+    rounding. This demonstrates lower order digit corruption due to the lack of guard digits.
+
+    Successive calculations allow small errors to accumulate (or cancel) and can gradually erode accuracy.
+    The underlying problem is that $\pi$ is not exactly 10 digits
+    $3.141592654$.\footnote{$\pi_{10}$ as determined by Madhava of Sangamagrama ca.\ 1400.} To improve
+    accuracy, we would need more digits, such as 20 instead of 10.
+
+    \subsubsection{Doubling registers to improve accuracy}
+
+    Doubling up on registers with an increase of $\pi$ to 20 digits\footnote{$\pi_{20}$ as determined by
+    Ludolph van Ceulen between 1596 and 1600.} as 2 groups of 10 digits per register, would round each
+    register separately so the number cannot be preserved as a true 20-digit value.
+
+    We cannot simply place the registers \enquote{head to tail,} because the midpoint being the 10th digit
+    of the first register, will already have been rounded. The effect of double registers can be seen below
+    where the red digit indicates rounding:
+
+    \begin{xeqlist}
+        \xeqrow{$\pi_{\text{1-20 rounded}}$}{{\ckeyfont = 3.141 592 653 589 793 238 5}}{eq:p1}
+        \xeqrow{$\pi_{\text{1-10 rounded}}$}{{\ckeyfont = 3.141 592 65\rounddig{4}}}{eq:p2}
+        \xeqrow{$\pi_{\text{11-20 rounded}}$}{{\ckeyfont = \hphantom{3.141 592 653\ }589 793 238 5}}{eq:p3}
+    \end{xeqlist}
+
+    \subsubsection{Storing the error of the first rounding, into the second register}
+
+    Instead of splitting 20 digits into 2 separate 10-digit groups, consider after creating and rounding
+    the first Reg1, determine the rounding error and store that in Reg2.
+
+    \begin{xeqlist}
+        \xeqrow{Reg1 $= \pi$ rounded to 10 digits}{}{eq:r1a}
+        \xeqrow{Reg1 $= \pi_{\text{1-10 rounded}}$}{= 3.141 592 65\rounddig{4}}{eq:r1b}
+        \xeqrow{Reg2 $= \delta = (\pi - \text{Reg1})$ rounded to 10 digits}{}{eq:r2a}
+        \xeqrow{Reg2 $= \delta$}{$= -4.102\,067\,615\;\mathrm{E}{-}10\;(\ldots615\,37)$}{eq:r2b}
+        \xeqrow{Recompose $= \text{Reg1} + \text{Reg2} = (\text{Reg1}) + (\pi_{20} - \text{Reg1})
+            \rightarrow \pi_{20}$}{}{eq:rc}
+        \xeqrow{$\pi_{20}$ reconstructed}{$= 3.141 592 65\rounddig{4} + (-4.102\,067\,615\;\mathrm{E}{-}10)$}{eq:rd}
+        \xeqrow{$\pi_{20}$ reconstructed}{$= 3.141 592 653 589 793 238 5$}{eq:re}
+    \end{xeqlist}
+
+    \subsubsection{Example NOT losing accuracy using a 2 x 10-digit registers}
+
+    Considering problem \eqref{eq:sqr}, with two 10-digit registers Reg1 and Reg2 with automatic rounding
+    applied to each. For example, for $\pi$, as above:
+
+    \begin{xeqlist}
+        \xeqrow{Reg1 $= 1\mathrm{E}{-}10\;\pi_{\text{1-10 rounded}}$}{$= 3.141 592 65\rounddig{4} \times
+            10^{-10}$}{eq:n1}
+    \end{xeqlist}
+
+    Because of this rounding, Reg1 slightly exceeds $\pi \times 10^{-10}$, and is approximately
+    0.000 000 000 000 000 000 041 020 676 15\ldots{} greater. If we would store the negative of
+    this difference,
+
+    \begin{xeqlist}
+        \xeqrow{Reg2 $= -4.102067615 \times 10^{-20}$}{}{eq:n2}
+    \end{xeqlist}
+
+    Reconstructing: \screen{RCL 1 RCL 2 +} provides $1\mathrm{E}{-}10\;\pi$ to 20 digits. The square
+    function calculation rounded to 10 display digits would now yield $9.86960440\rounddig{1} \times
+    10^{-20}$, restoring the correct last digit, due to the guard digits in Reg2 in place.
+
+    This method scales up to the 1000-digit solutions below.
+
+% ===================================================================================================
+\section{XFN functions in C47/R47}
+\label{xfnfns}
+
+    The following RPN functions are part of the XFN for C47 and
+    \href{https://47calc.com/documentation}{XFN for R47} calculators. They sit on the three pages of the
+    \cmd{XFCNS} menu: the math functions are on pages 1 and 2, and the utility functions on page 3.
+
+    \subsection{XFN utility menu p3}
+    \label{utilmenu}
+
+    The utility functions are on page 3 of the \cmd{XFCNS} menu: the triple-register stack operations, the
+    significant-digit cap, the composite viewer, the two display toggles and the user-key loader.
+
+    \shot[0.82\textwidth]{s-xfcns-p3}{The XFN utility functions, \cmd{XFCNS} page 3.}
+
+    \begin{ntable}{@{}>{\raggedright\arraybackslash}p{0.20\textwidth} >{\raggedright\arraybackslash}p{0.68\textwidth}@{}}%
+        {The utility functions on \cmd{XFCNS} page 3.}{tab:p3items}
+        \cmd{3STO} \entry{r}, \cmd{3RCL} \entry{r} & Store or recall a composite to or from registers
+            \entry{r}, \entry{r}+1 and \entry{r}+2. \\
+        \cmd{3DUP}, \cmd{3SWAP}, \cmd{3DROP} & Duplicate, swap or drop a whole composite in one step. \\
+        \cmd{XSD} \entry{n} & Keep \entry{n} significant digits of an XFN result. See below. \\
+        \cmd{XSD\#} & Recall the significant-digit setting to \reg{X}. \\
+        \cmd{XSHOW} & Show a composite to its full width, as SHOW does for a Real. \\
+        \cmd{dLrgLI} & Toggle a long integer wider than the large font between an abbreviated mantissa times a
+            power of ten, and the full digits in the small font. \\
+        \cmd{dℤ.0} & Toggle the \cmd{ℤ} tag shown in front of a long integer on the \reg{X} line. \\
+        \cmd{XFNKEYS} & Load the XFN user-key layout of Section \ref{usermode}. \\
+    \end{ntable}
+
+    \cmd{XSD} was introduced to cap the output of the \cmd{XFCNS} functions, for example to simulate
+    the arithmetic using the same digit count as a target calculator, set \cmd{XSD} to that number of
+    digits. It does not make sense setting it lower than 35 because the standard C47/R47 math will do that.
+    But a width of 159 set, would emulate the 159 internal digit count used in the cube root solver of the
+    C47/R47.
+
+    An \cmd{XSD} of 1000 or less keeps exactly that number of digits in the mantissa with no additional
+    guard digits; an \cmd{XSD} over 1000 displays as is usually done, 1000 digits in the mantissa and the
+    number of \cmd{XSD} digits exceeding 1000 are stored in the difference term in the \reg{Z} register.
+    \cmd{XSD} default is 1034, unchanged from the previous version meaning 1000 mantissa digits and 34 guard
+    digits.
+
+    \subsection{XFN math menu p1 \& p2}
+    \label{mathmenu}
+
+    The XFN math functions are on pages 1 and 2 of the \cmd{XFCNS} menu. Page 1 also has the \cmd{DEG}
+    and \cmd{RAD} angle-mode toggles.
+
+    \shotpair{s-xfcns-p1}{s-xfcns-p2}{Left, \cmd{XFCNS} page 1 with the entry, trigonometry and angle-mode
+    keys. Right, page 2 with the arithmetic, function and rounding keys.}
+
+    \begin{ntable}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth} >{\raggedright\arraybackslash}p{0.60\textwidth}@{}}%
+        {The XFN function set. A composite number is written $XY{+}Z$: multiplier $X$, 1000-digit mantissa
+         $Y$, 34-digit addition term $Z$.}{tab:xfnfns}
+        \hd{Entry} & \\ \midrule
+        \cmd{X→XFN}  & Convert Integer/Real\textsubscript{34} in \reg{X} to an $XY{+}Z$, Real\textsubscript{1034} \\
+        \cmd{X}\upi   & Constant $\pi_{1034}$ to $XY{+}Z$, Real\textsubscript{1034} \\
+        \addlinespace
+        \multicolumn{2}{@{}l}{\hd{Trigonometry}} \\ \midrule
+        \cmd{XSIN}, \cmd{XCOS}, \cmd{XTAN}, \cmd{XASIN}, \cmd{XACOS}, \cmd{XATAN}, \cmd{X⇒DEG},
+            \cmd{X⇒RAD}, \cmd{XDRG} & $\mathrm{Fn}(XY{+}Z) \rightarrow XY{+}Z$. Function from
+            Real\textsubscript{1034}, to Real\textsubscript{1034} \\
+        \cmd{XATAN2} & $\mathrm{Fn}(XY{+}Z,\, TA{+}B) \rightarrow XY{+}Z$. Function from
+            $2\times$Real\textsubscript{1034}, to Real\textsubscript{1034} \\
+        \addlinespace
+        \multicolumn{2}{@{}l}{\hd{Arithmetic}} \\ \midrule
+        \cmd{XCHS}, \cmd{XMOD}$\measuredangle$, \cmd{XABS} & $\mathrm{Fn}(XY{+}Z) \rightarrow XY{+}Z$. Function from
+            Real\textsubscript{1034}, to Real\textsubscript{1034} \\
+        \cmd{XADD}, \cmd{XSUB}, \cmd{XMULT}, \cmd{XDIV}, \cmd{XPOWER}, \cmd{XXRTY}, \cmd{XMOD} &
+            $\mathrm{Fn}(XY{+}Z,\, TA{+}B) \rightarrow XY{+}Z$. Function from
+            $2\times$Real\textsubscript{1034}, to Real\textsubscript{1034} \\
+        \addlinespace
+        \multicolumn{2}{@{}l}{\hd{Functions}} \\ \midrule
+        \cmd{XSQR}, \cmd{XSQRT}, \cmd{XLOG}, \cmd{XLN}, \cmd{Xⅇ\textasciicircum X}, \cmd{X10\textasciicircum X},
+            \cmd{X1/X} & $\mathrm{Fn}(XY{+}Z) \rightarrow XY{+}Z$. Function from Real\textsubscript{1034},
+            to Real\textsubscript{1034} \\
+        \addlinespace
+        \multicolumn{2}{@{}l}{\hd{Rounding}} \\ \midrule
+        \cmd{XRDP} \entry{n}, \cmd{XRSD} \entry{n} & $\mathrm{Fn}(XY{+}Z) \rightarrow XY{+}Z$. Round from
+            Real\textsubscript{1034}, to Real\textsubscript{1034} \\
+        \cmd{X.d}, \key{$\times$}\,\key{+} & $(XY{+}Z) \rightarrow X$. Collapse from Real\textsubscript{1034}, to
+            Real\textsubscript{34} \\
+    \end{ntable}
+
+    \subsection{Example: practical exercise}
+    \label{exercise}
+
+    Do the functions below in sequence and check the results:
+
+    \begin{tip}
+    In the simulator, to copy the mantissa in \reg{Y} to the clipboard: do \cmd{x⇄y}, then Ctrl+c.
+    \end{tip}
+
+    \begin{xnomark}
+    \begin{center}\small
+    \setlength{\tabcolsep}{5pt}
+    \begin{longtable}{@{}l >{\ckeyfont}p{0.60\textwidth} >{\raggedright\arraybackslash}p{0.18\textwidth}@{}}
+        \caption{The practical exercise: each function in sequence and the result it leaves.}\label{tab:exercise}\\
+        \toprule
+        \hd{Function} & \hd{Result in $XY{+}Z$ or $X$} & \hd{Real number scope} \\
+        \midrule \endhead
+        \cmd{2 X→XFN} & XY+Z=2.0 & 1 digit \\
+        \cmd{X}\upi   & XY+Z=3.14159265358979323846264338327950288419716939937510582\ldots & 1000+34 digits \\
+        \cmd{XMULT}   & XY+Z=6.28318530717958647692528676655900576839433879875021164\ldots & 1000+34 digits \\
+        \cmd{1 X→XFN} & XY+Z=1.0 & 1 digit \\
+        \cmd{Xⅇ\textasciicircum X} & XY+Z=2.71828182845904523536028747135266249775724709369995957\ldots & 1000+34 digits \\
+        \cmd{XADD}    & XY+Z=9.00146713563863171228557423791166826615158589245017122\ldots & 1000+34 digits \\
+        \cmd{X⇒RAD}  & XY+Z=9.00146713563863171228557423791166826615158589245017122\ldots r & 1000+34 digits \\
+        \cmd{XSIN}    & XY+Z=0.41078129050290869547600949201836059188830697039341535\ldots & 1000+34 digits \\
+        \cmd{XRDP 40} & XY+Z=0.4107812905029086954760094920183605918883 & Radix + 40 digits \\
+        \key{$\times$}\,\key{+} & X=0.410781290502908695476009492018360\dr{6} & 34 digits \\
+        \cmd{c X→XFN} & XY+Z=299\,792\,458.0 & 9 digits \\
+        \cmd{XSQRT}   & XY+Z=17314.5158176600479837883397585479518804866489882885998\ldots & 1000+34 digits \\
+        \cmd{XRSD 04} & XY+Z=\dg{1731}0.0 = \dg{1.731} $\times 10^{-5}$ & 4 significant digits \\
+        \cmd{X1/X}    & XY+Z=0.00005777007510109763142692085499711149624494511842865\ldots & 1000+34 digits \\
+        \cmd{XRDP 20} & XY+Z=0.00005777007510109763 & Radix + 20 digits \\
+        \cmd{XRSD 10} & XY+Z=0.0000\dg{5777007510} = \dg{5.777007510} $\times 10^{-5}$ & 10 significant digits \\
+        \bottomrule
+    \end{longtable}
+    \end{center}
+    \end{xnomark}
+
+% ===================================================================================================
+\section{Composite FMA 1034-digit data type summary}
+\label{summary}
+
+    The C47 on DM42n hardware and the R47 use the arbitrary precision
+    \href{http://speleotrove.com/decimal/decnumber.html}{decNumber} library and the calculator employs the
+    special storage system described above, to process and store large decimals with 1000 visible digits
+    using FMA. The composite number comprises (1) the mantissa, (2) the multiplication factor and (3) the
+    difference term. All Long Integer or Real types.
+
+    See prior 10-digit example in \eqref{eq:p3} above: Enter the constituent parts of a composite number.
+    To form $\pi \times 10^{-10}$ to 20 digits using 10-digit registers, three C47/R47 storage registers
+    build a large decimal using the FMA concept:
+    \[ [1\times10^{-19}] \times [3\,141\,592\,654] + [-4.102\,067\,615\times10^{-20}]
+       = 3.141\,592\,653\,589\,793\,238\,5 \times 10^{-10} \]
+    entered with
+    \begin{prognarrow}
+    \screen{4.102067615 CHS EEX 20 CHS ENTER 3141592654 ENTER EEX 19 CHS ENTER}
+    \end{prognarrow}
+
+    \shot[0.62\textwidth]{s-fma-entry}{The three constituent registers of $\pi\times10^{-10}$ entered
+    manually in the XFN viewer, the top three display lines.}
+
+    $X{\times}Y{+}Z$ is used in C47/R47 to store a number up to 1034-digits, displaying 1000 digits with a
+    built-in 34-digit addition register used for 34 stored guard digits in chain operations.
+
+    For the \enquote{square problem} in \eqref{eq:sqr} above, to use the C47/R47 to do
+    $(\pi \times 10^{-10})^{2}$, instead of the HP-67, use either keystroke sequence below:
+
+    \noindent\textbf{Alternative 1:}
+    \begin{keying}
+        \step{\gkey{X.FN}\ \mkey{XFCNS}\ \fmkey{X$\pi$}\ \entry{-10}\ \fmkey{10\textasciicircum X}\
+            \entry{0}\ \key{ENTER}\ \key{ENTER}}{the $\pi\times10^{-10}$ composite}
+        \step{\mkey{XMULT}\ \entry{2}\ \key{ENTER}\ \entry{0}\ \key{ENTER}\ \key{ENTER}\ \key{$\uparrow$}\
+            \fmkey{XPOWER}\ \fkey{SHOW}}{square it and show 1000 digits}
+    \end{keying}
+
+    \noindent\textbf{Alternative 2:}
+    \begin{keying}
+        \step{\gkey{X.FN}\ \mkey{XFCNS}\ \fmkey{X$\pi$}\ \entry{-10}\ \fmkey{10\textasciicircum X}\
+            \gkey{X→XFN}\ \mkey{XMULT}}{the $\pi\times10^{-10}$ composite}
+        \step{\entry{2}\ \gkey{X→XFN}\ \fmkey{XPOWER}\ \fkey{SHOW}}{square it and show 1000 digits}
+    \end{keying}
+
+    \shotpair{s-sqr-show}{s-sqr-view}{Left, $(\pi\times10^{-10})^{2}$ as a 1000-digit composite shown with
+    SHOW. Right, the 34-digit rounded composites of $\pi$ and $(\pi\times10^{-10})^{2}$ in the viewer:
+    \reg{Z} the 34-digit addition term, \reg{Y} the 1000-digit mantissa, \reg{X} the 34-digit multiplier.}
+
+% ===================================================================================================
+\section{Examples}
+\label{examples}
+
+    \subsection{Obtain \texorpdfstring{$\pi$}{pi}: 1000 digits the easy way with \texorpdfstring{X$\pi$}{Xpi}}
+
+    \fmkey{X$\pi$}
+    \[ \hha{1.0$\times$10\textsuperscript{-999}} \times \hhb{3.142\ldots$\times$10\textsuperscript{999}}
+       + \hhc{-6.190\ldots$\times$10\textsuperscript{-1001}} = 3.14159\ldots \]
+
+    The output $\pi$ is in $XYZ$, valued as $Z + Y \times X$ with
+    \begin{itemize}
+        \item \reg{Z} a 34-digit Real addition term, $-6.190\ldots \times 10^{-1001}$ (34 digits total);
+        \item \reg{Y} a 1000-digit integer ($\mathbb{Z}$) mantissa, $31415\ldots199$ (1000 digits total);
+        \item \reg{X} a 34-digit Real multiplier, $1.\times10^{-999}$.
+    \end{itemize}
+
+    For the 34-digit rounded equivalent, multiply and add $Z + Y \times X$:
+
+    \keys{\key{$\times$}\,\key{+}\quad \screen{3.141592653589793238462643383279503}}
+    \noindent rounded to 34 digits.
+
+    \shotpair{s-pi-view}{s-pi-show}{Left, $\pi$ as a composite in the viewer. Right, $\pi$ to 1000 digits
+    with SHOW.}
+
+    \subsection{Obtain \texorpdfstring{$\pi$}{pi}: 1000 digits with \texorpdfstring{XACOS(0)}{XACOS(0)}}
+
+    \begin{keying}
+        \step{\fmkey{RAD}}{set to radians ADM}
+        \step{\entry{0}\ \key{ENTER}\ \key{ENTER}\ \key{ENTER}}{get the 0 constant into $XYZ$}
+        \step{\gmkey{XACOS}}{obtain the arc cosine of $XYZ$}
+        \step{\entry{2}\ \key{ENTER}\ \entry{0}\ \key{ENTER}\ \key{ENTER}}{enter $2+0\times0$}
+        \step{\mkey{XMULT}}{multiply the expected $\pi/2$ by 2}
+    \end{keying}
+
+    Composite result $XY$ of 1000 digits, and \reg{Z} of 34 guard digits:
+    \[ \hha{1.$\times$10\textsuperscript{-999}} \times \hhb{3141592653589793\ldots216420199}
+       + \hhc{-6.190\ldots$\times$10\textsuperscript{-1001}} \]
+
+    To confirm the accuracy of the guard digits, let us do the $XY{+}Z$ calculation manually to compare
+    with WolframAlpha. The C47 result $\pi_{1034}$ is $X\times Y+Z$: multiply and add
+    $-6.190\times10^{-1001}$ below:
+
+    \begin{prognarrow}
+    \prog{XY:\ \ 3.141592653589793\textperiodcentered\textperiodcentered\textperiodcentered 216420199 0000000000000000000000000000000000\\Z:\ -\ 0.000000000000000\textperiodcentered\textperiodcentered\textperiodcentered 000000000 0619047427989345141367211340638466\\\hphantom{XY:\ \ 3.141592653589793\textperiodcentered\textperiodcentered\textperiodcentered }(Manually subtract)\\\hphantom{XY:\ \ }3.141592653589793\textperiodcentered\textperiodcentered\textperiodcentered 216420198 9380952572010654858632788659361534}
+    \end{prognarrow}
+
+    which is 100\% as per WolframAlpha; the first 1034 digits of $\pi$ are:
+    \begin{prognarrow}
+    \ctext{3.141592653589793\ldots216420198 9380952572010654858632788659361534}
+    \end{prognarrow}
+
+    \shotpair{s-acos-view}{s-acos-show}{Left, the constituent registers of $\mathrm{ACOS}(0)=\pi/2$. Right,
+    $2\cdot\mathrm{ACOS}(0)=\pi$ to 1000 digits with SHOW, paged with R/S.}
+
+    \subsection{\texorpdfstring{sin($\pi$)}{sin(pi)} to 1000 digits to verify the accuracy}
+
+    \begin{keying}
+        \step{\fmkey{RAD}}{set to radians ADM}
+        \step{\fmkey{X$\pi$}}{get the $\pi$ constant into $XYZ$}
+        \step{\fmkey{XSIN}}{obtain the sine of $XYZ$ (composite value $\pi$)}
+    \end{keying}
+
+    Result is $0.0 + 1.817\ldots \times 10^{36} \times -1.\times10^{-1070}$.
+
+    \keys{\key{$\times$}\,\key{+}\quad \screen{-1.817\ldots $\times$ 10\textsuperscript{-1034}}}
+    \noindent as expected, almost 0.
+
+    This composite result means that the result is $0.0\ldots$ for 1033 digits, then
+    $181\,720\,317\,696\,980\,5\ldots$, so in short, the result is: $0.$, 1033 0's, and the 1034th digit is
+    1.
+
+    \shot[0.62\textwidth]{s-sin-view}{sin($\pi$) in the viewer: the result is zero to 1033 digits and the
+    1034th digit is 1, kept in the guard digits.}
+
+    \subsection{The 9 calculator forensics of
+    \texorpdfstring{arcsin(arccos(arctan(tan(cos(sin(9))))))}{arcsin(arccos(arctan(tan(cos(sin(9))))))}}
+
+    This test is a precision \textbf{torture test}\footnote{Mike Sebastian's calculator forensics test, by
+    entering 9 through sin, cos, tan, and their inverses, reveals subtle floating-point errors and
+    algorithmic differences considering deviations from 9.
+    (\href{https://www.rskey.org/~mwsebastian/miscprj/models.htm}{Table},
+    \href{https://www.rskey.org/~mwsebastian/miscprj/forensics.htm}{Web site}).} that chains six trigonometric functions and their
+    inverses starting from 9 to expose accumulated rounding errors and algorithmic quality by measuring how
+    close the result gets back to 9.
+
+    \subsubsection{Using standard trigonometry}
+
+    \keys{\key{DEG}\ \entry{9}\ \key{ENTER}\ \key{SIN}\ \key{COS}\ \key{TAN}\ \fkey{ATAN}\ \fkey{ACOS}\
+        \fkey{ASIN}}
+
+    The result is 9, and with SHOW, exposing all 34 digits:
+    $8.999\,999\,999\,999\,999\,999\,999\,999\,999\,937\,535^{\circ}$, thus accurate to 28 digits to 9.0.
+
+    \shot[0.60\textwidth]{s-forensic-std}{The standard-trigonometry forensics result with SHOW:
+    $9^{\circ} - 6.247\times10^{-29}$.}
+
+    The reason for the inaccuracy of $-6.247\mathrm{E}{-}29$ above, is that C47/R47 stores each interim
+    result after each of the 6 trigonometric functions as a 34-digit real number where the 34th digit
+    after each calculation is rounded. Every successive function therefore receives a rounded number,
+    performs the function and rounds the output by max.\ one more rounded number. This result has 5-rounded
+    values in this case.
+
+    The XFN method improves on this by storing not only the guaranteed 1000 digits interim values, but also
+    34 guard digit remainders, essentially storing accurate buffer digits so that every 1000-digit trig
+    operation is stored accurate due to the 34 buffer digits.
+
+    \subsubsection{Using XFN trigonometry}
+
+    Operations using extended accuracy:
+
+    \keys{\fmkey{DEG}\ \entry{9}\ \gkey{X→XFN}\ \fmkey{XSIN}\ \fmkey{XCOS}\ \fmkey{XTAN}\
+        \gmkey{XATAN}\ \gmkey{XACOS}\ \gmkey{XASIN}}
+
+    The result is 9, accurate to 1027 digits. It is displayed to 1000 digits using SHOW 9, rounded to
+    $9^{\circ} - 1.3\times10^{-1028}$.
+
+    \shot[0.60\textwidth]{s-forensic-xfn}{The XFN forensics result: $9 \times 1^{\circ} -
+    1.3\times10^{-1028}$.}
+
+    \subsubsection{Programmed example, of the calculator forensics test}
+
+    The programmed operation below illustrates extended accuracy (XFN), with 9 subtracted from the result
+    9, on the right:
+
+    \begin{prognarrow}
+    \prog{0001:\ LBL 'FORENSI'\\0002:\ \ \ DEG\\0003:\ \ \ 9\\0004:\ \ \ X→XFN\ \ \ Convert 9 in X to a triple register\\0005:\ \ \ 3STO G\ \ \ STO X, Y \& Z to triple register G, H \& I\\0006:\ \ \ XSIN\ \ \ \ \ \ Extended accuracy sine\\0007:\ \ \ XCOS\ \ \ \ \ \ Extended accuracy cosine\\0008:\ \ \ XTAN\ \ \ \ \ \ Extended accuracy tangent\\0009:\ \ \ XATAN\ \ \ \ \ Extended accuracy arc tangent\\0010:\ \ \ XACOS\ \ \ \ \ Extended accuracy arc cosine\\0011:\ \ \ XASIN\ \ \ \ \ Extended accuracy arc sine\\0012:\ \ \ 3RCL G\ \ \ \ Recall triple register stored in G, H \& I\\0013:\ \ \ XSUB\ \ \ \ \ \ Extended accuracy subtract\\0014:\ END}
+    \end{prognarrow}
+
+    \shot[0.55\textwidth]{s-forensic-prog}{The programmed forensics example, 9 subtracted from the result;
+    the remainder equals \reg{Z}: $-1.3\times10^{-1028}$.}
+
+    \subsection{Practical examples using and rounding 1000 digits}
+
+    \subsubsection{Forum Example using XFN precision}
+
+    An extended accuracy problem was discussed in a
+    \href{https://www.hpmuseum.org/forum/thread-23955.html}{forum thread}, to mimic the WP43 v0.29
+    calculation mathematically, where it is known that this version of WP43 loses precision for large
+    integer inputs to the cosine function when the integers exceed the 34-digit floating point decimal
+    range.
+
+    In the forum thread above where the old version 0.29 was discussed, I solved the mimic operation using
+    WolframAlpha but in this appnote exercise I solve the same using the C47/R47 XFN extended accuracy. The
+    stated problem was to solve \screen{COS(638\,195\,697\,009\,510\,3 $\times$ 2\textsuperscript{797})},
+    confirm and explain the results obtained on WP43 by mimicking the math.
+
+    The first step is to confirm the standard 34-digit cos-output for the 256-digit integer input:
+
+    \begin{xnomark}
+    \begin{center}\footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.15\textwidth} >{\raggedright\arraybackslash}p{0.72\textwidth} c@{}}
+        \rwp \hd{WP43} & \ctext{638 195 697 009 510 3 ENTER 2 ENTER 797 EXP [y\textasciicircum x] [*]} & 1 \\
+        \rwp Result in \reg{X}: 256-digit Long Integer &
+            \ctext{X = 5319372648326541416707296656673541083813475031793921822105998164685326
+            343987747477646239125204069843392466931105720371047561653378447496736288905
+            533500277726150903890962697774418679535123008556835980236851047840822029788
+            166318932319835828816270258618761216} & 2 \\
+        \rwp & \ctext{[MODE] [RAD] TRI [cos]} & 3 \\
+        \rwp Std 34-digit & \ctext{X = -0.999 440 844 081 712 927 910 734 972 739 862} & 4 \\
+    \end{tabular}
+    \end{center}
+    \end{xnomark}
+
+    It was confirmed in multiple prior posts that WP43 v0.29 does not accurately calculate ridiculously
+    large inputs to cos and other trigonometric functions. Result (4) is due to the 256-digit input angle
+    rounded to 39 significant digits prior to the modulo $2\pi$ reduction. Compare the discrepancy of WP43
+    (4) with (17) being the accurate result.
+
+    For later correlation, we also determined the actual internal WP43 input range reduction:
+
+    \begin{xnomark}
+    \begin{center}\footnotesize
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.15\textwidth} >{\raggedright\arraybackslash}p{0.72\textwidth} c@{}}
+        \rwp Using debug: & Internal reduced angle handed from the angle range reduction:
+            \ctext{0.033 442 728 216 515 956 875 699 096 225 491 439 634 906 964 697 14} radians & 5 \\
+    \end{tabular}
+    \end{center}
+    \end{xnomark}
+
+    To mimic the WP43 numerical process, we follow the process to convert the 256-digit integer to a
+    39-digit decNumber Real. The first 39 digits of the Long Integer are retained in the Real type, with
+    the remaining 205 digits defaulted to zero:
+
+    \begin{xnomark}
+    \begin{center}\footnotesize
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.15\textwidth} >{\raggedright\arraybackslash}p{0.72\textwidth} c@{}}
+        \rc C47 XFN: & \ctext{638 195 697 009 510 3 ENTER 2 ENTER 797 [y\textasciicircum x] [$\times$] [X→XFN] [XRSD] 39} & 8 \\
+        \rc & Create the Long Integer input in \reg{X}, convert it to a composite in $XY{+}Z$. Round the result
+            to 39 digits, losing all digits after the 39th. & \\
+        \rc 39-digit rounded & \ctext{5.31937264832654141670729665667354108381 $\times$ 10\textsuperscript{255}} & 9 \\
+    \end{tabular}
+    \end{center}
+    \end{xnomark}
+
+    The 39-digit integer Real number (9) would internally in the WP43, be range reduced to the
+    $0\text{--}2\pi$ range using modulo $2\pi$, then to the $0\text{--}\pi/2$ range using trigonometric
+    identities:
+
+    \begin{xnomark}
+    \begin{center}\footnotesize
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.15\textwidth} >{\raggedright\arraybackslash}p{0.72\textwidth} c@{}}
+        \rc & \ctext{[XMOD}$\measuredangle$\ctext{] [XRSD] 51} & 10 \\
+        \rc Reduce & Do an accurate 2139+ digit modulo $2\pi$ reduction, and round the result to 51 significant
+            digits: & \\
+        \rc 51-digit rounded in $[0\text{-}2\pi)$ &
+            \ctext{3.17503538180630919533834247950499432383207636407225} & 11 \\
+        \rc & \ctext{[X$\pi$] [XSUB] [XRSD] 51} & 12 \\
+        \rc & Reduce the result to within $[0\text{-}\pi/2)$ using a quadrant reduction identity by subtracting
+            $\pi$ from the result and again round to 51 significant digits: & \\
+        \rc 51-digit rounded in $[0\text{-}\pi/2)$ & The 51-digit number, range reduced to $0\text{-}\pi/2 =
+            0.0\dg{33\,442\,728\,216\,515\,956\,875\,699\,096\,225\,491\,439\,634\,906\,964\,697\,144\,2}$\goodtick & 13 \\
+        \rc & Compare with (5) captured from WP43:
+            \ctext{0.0\dg{33 442 728 216 515 956 875 699 096 225 491 439 634 906 964 697 14}}\goodtick & (5) \\
+    \end{tabular}
+    \end{center}
+    \end{xnomark}
+
+    The WP43 internal reduced number agrees with our mimicked reduced angle.
+
+    To complete the mimic of what WP43 would produce, we need to take the cosine of the computed 51-digit
+    reduced angle and round that to a 34-digit number:
+
+    \begin{xnomark}
+    \begin{center}\footnotesize
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.15\textwidth} >{\raggedright\arraybackslash}p{0.72\textwidth} c@{}}
+        \rc Convert to 34-digit & \ctext{[XCOS] [XRSD] 34 [*] [+] [CHS]} & 14 \\
+        \rc & From (13) do a cosine, bearing in mind the sign change required for the quadrant reduction
+            identity: & \\
+        \rc 34-digit rounded & \ctext{X = -0.\dg{999 440 844 081 712 927 910 734 972 739 862 0}}\goodtick & 15 \\
+        \rc 34-digit & COMPARE WITH (4) FROM WP43:
+            \ctext{X = -0.\dg{999 440 844 081 712 927 910 734 972 739 862 0}}\goodtick & (4) \\
+    \end{tabular}
+    \end{center}
+    \end{xnomark}
+
+    \begin{itemize}
+        \item \textbf{Verdict:} The WP43 v0.29 cosine for large integers is fully explainable as mimicked
+            above.
+    \end{itemize}
+
+    \subsubsection{Numerical comparison using the XCOS function in XFN}
+
+    For comparison from the XCOS function, the answer accurate to 1000 digits, rounded to 34 digits is:
+
+    \begin{xnomark}
+    \begin{center}\footnotesize
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.15\textwidth} >{\raggedright\arraybackslash}p{0.72\textwidth} c@{}}
+        \rc C47 XFN: & \ctext{638 195 697 009 510 3 ENTER 2 ENTER 797 [y\textasciicircum x] [*] [X→XFN] [RAD] [XCOS] [*] [+]} & 16 \\
+        \rc & Create the Long Integer input in \reg{X}, convert it to a composite in $XY{+}Z$. Do the extended
+            precision cosine on it and convert the FMA number to a simple 34-digit Real number. & \\
+        \rc 34-digit rounded & \ctext{X = \dg{-4.687 165 924 254 627 611 122 582 801 963 884}E-19}\goodtick & 17 \\
+        \rc C47: & \ctext{638 195 697 009 510 3 ENTER 2 ENTER 797 [y\textasciicircum x] [*] [RAD] [COS]} & 18 \\
+        \rc 34-digit & \ctext{X = \dg{-4.687 165 924 254 627 611 122 582 801 963 884}E-19}\goodtick & 19 \\
+        \rc Wolfram Alpha & \ctext{Cos @ N[Mod[6381956970095103*2\textasciicircum 797, Floor[N[2 Pi, 2139],
+            10\textasciicircum-2138]], 54], WorkingPrecision} (Adjusted the mod output to 54 digits to
+            result in 34 digit result) & 20 \\
+        \rc WA & \ctext{\dg{-4.687 165 924 254 627 611 122 582 801 963 884}$\times$10\textasciicircum-19}\goodtick & 21 \\
+    \end{tabular}
+    \end{center}
+    \end{xnomark}
+
+    \subsubsection{Confirm that the WP43 integer range is based up to 39 integer digits}
+
+    To prove my theory in the discussion after (4) above, I set out below to prove that Long Integers up to
+    39 digits would have accurate cosine results, but once exceeding 39 digits, the cosine should fail due
+    to the rounding prior to internal range reduction:
+
+    To really stress test the modulo reduction, an integer that is extremely close to a multiple of $2\pi$
+    is needed, and I searched for and found integer numbers $N$, which exceed 34 digits, do not exceed 39
+    digits, and for which also $|\,mod(N, 2\pi) - \pi\,|$ is very small:
+
+    \begin{itemize}
+        \item 35 digits: \ctext{999 999 999 999 999 968 633 661 079 180 873 32}
+        \item 39 digits: \ctext{9E38 + 404084116}
+        \item 40 digits: \ctext{1E39 + 394950963}
+    \end{itemize}
+
+    \paragraph{Try a 35-digit number, which works\ \goodtick}
+    \begin{xnomark}
+    \begin{center}\footnotesize
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.15\textwidth} >{\raggedright\arraybackslash}p{0.72\textwidth} c@{}}
+        \rc C47 XFN: & \ctext{999 999 999 999 999 968 633 661 079 180 873 32 [X→XFN] [RAD] [XCOS] [XRSD] 50} & 22 \\
+        \rc & \ctext{XY = -0.\dg{999 999 999 999 963 911 393 057 383 617 706 2}79 396 776 994 850 99}\goodtick & 23 \\
+        \rwp WP43 & \ctext{999 999 999 999 999 968 633 661 079 180 873 32 [MODE] [RAD] TRI [cos]} & 24 \\
+        \rwp & \ctext{X = -0.\dg{999 999 999 999 963 911 393 057 383 617 706 3}}\goodtick & 25 \\
+    \end{tabular}
+    \end{center}
+    \end{xnomark}
+
+    \paragraph{A 39-digit number works\ \goodtick}
+    \begin{xnomark}
+    \begin{center}\footnotesize
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.15\textwidth} >{\raggedright\arraybackslash}p{0.72\textwidth} c@{}}
+        \rc C47 XFN: & \ctext{38 [10\textasciicircum x] 9 [$\times$] 404 084 116 [+] [X→XFN] [RAD] [XCOS] [XRSD] 50} & 26 \\
+        \rc & \ctext{XY = -0.\dg{999 999 999 999 999 999 901 881 313 205 654 8}50 245 305 803 729 09}\goodtick & 27 \\
+        \rwp WP43 & \ctext{38 [10\textasciicircum x] 9 [$\times$] 404 084 116 [+] [MODE] [RAD] TRI [cos]} & 28 \\
+        \rwp & \ctext{X = -0.\dg{999 999 999 999 999 999 901 881 313 205 654 9}}\goodtick & 29 \\
+    \end{tabular}
+    \end{center}
+    \end{xnomark}
+
+    \paragraph{A 40-digit number does not work\ \badcross}
+    \begin{xnomark}
+    \begin{center}\footnotesize
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.15\textwidth} >{\raggedright\arraybackslash}p{0.72\textwidth} c@{}}
+        \rc C47 XFN: & \ctext{39 [10\textasciicircum x] 394 950 963 [+] [X→XFN] [RAD] [XCOS] [XRSD] 50} & 30 \\
+        \rc & \ctext{XY = -0.\dg{999 999 999 999 999 986 934 445 338 684 711 1}91 236 409 343 456 12}\goodtick & 31 \\
+        \rwp WP43 & \ctext{39 [10\textasciicircum x] 394 950 963 [+] [MODE] [RAD] TRI [cos]} & 32 \\
+        \rwp & \ctext{X = 0.989 992 495 879 059 765 996 702 351 529 824 1}\badcross & 33 \\
+    \end{tabular}
+    \end{center}
+    \end{xnomark}
+
+    \begin{itemize}
+        \item \textbf{Verdict:} The WP43 V0.29 trigonometric functions (with internal modulo $2\pi$
+            reduction), are within the accuracy provided for integers not exceeding 39 digits.
+    \end{itemize}
+
+% ===================================================================================================
+\section{XFN in USER mode using the labelled calculator keys}
+\label{usermode}
+
+    \nn{The XFN user-key layout is loaded by \cmd{XFNKEYS}, on the \cmd{XFCNS} menu. It assigns the XFN
+    functions to the user keys in the layout shown below, overwriting the existing user key assignments.
+    Switch the calculator to USER mode to use.}
+
+    You can easily enter a single real or integer value into a triple register using \gkey{X→XFN}. Use
+    \cmd{3STO} or \cmd{3RCL} to store or recall an entire triple register set. For example,
+    entering \cmd{3STO} 50 saves the \reg{X}, \reg{Y}, and \reg{Z} values to registers 50, 51, and 52
+    respectively.
+
+    \shot[0.98\textwidth]{s-user-faceplates}{The XFN user-key layout in USER mode: the C47 on the left, the R47
+    on the right. The \reg{U} indicator is set, the XFN viewer is on each display, and the XFN functions are
+    on the labelled keys. The C47 here has \cmd{XSD} set to 159.}
+
+    \nn{\cmd{XSHOW} shows a composite to its full width, as SHOW does for an ordinary number. It is on the
+    \cmd{XFCNS} menu, on the SHOW user key, and in the catalogue, and it is programmable. Change to the
+    \cmd{XFCNS} menu first to enable the viewer.}
+
+    Usage: Calculate $3^{-4}$ in full precision:
+    \keys{\entry{3}\ \gkey{X→XFN}\ \entry{4}\ \gkey{X→XFN}\ \gmkey{XCHS}\
+        \fmkey{XPOWER}\ \fkey{SHOW}}
+
+    C47: press the following buttons in USER mode:
+    \keys{\entry{3}\ \key{$\Sigma$+}\ \entry{4}\ \key{$\Sigma$+}\ \key{CHS}\ \fkey{y\textasciicircum x}\
+        \fkey{SHOW}}
+
+    R47: press the following buttons in USER mode:
+    \keys{\entry{3}\ \gkey{R$\uparrow$}\ \entry{4}\ \gkey{R$\uparrow$}\ \key{CHS}\ \key{y\textasciicircum x}\
+        \fkey{SHOW}}
+
+    The C47/R47 reference pages with advice on all the available commands can be found on the documentation
+    section of the web site \href{https://47calc.com}{47calc.com}, specifically for
+    \href{https://47calc.com/documentation}{C47} and \href{https://47calc.com/documentation}{R47}.
+
+    \begin{note}
+    The C47/R47 reference pages with advice on all the available commands can be found on the documentation
+    section of the web site 47calc.com.
+    \end{note}
+
+% ===================================================================================================
+\clearpage
+\begingroup
+\small
+\begin{thebibliography}{99}
+\bibitem{AN0017} C47/R47 Application Note 017, \emph{Real Number Display Formats}.
+\bibitem{AN0025} C47/R47 Application Note 025, \emph{The d47 File Format}.
+\bibitem{decNumber} Mike Cowlishaw, \emph{The decNumber C library}, Version 3.68, 2010.
+    \url{http://speleotrove.com/decimal/decnumber.html}
+\bibitem{Ref47} C47/R47 function reference. \url{https://47calc.com/documentation}
+\bibitem{Forensics} Mike Sebastian, \emph{A Set of Test Suites for Hand-held Calculators}.
+    \url{http://www.rskey.org/~mwsebastian/miscprj/forensics.htm}
+\end{thebibliography}
+\endgroup
+
+\colophon{00.109.04.00}
+
+\authors{
+    \contributor{Jaco Mostert}{}{}{This note}
+    \contributor{Robbert Jan van Meenen}{}{}{Co-author}
+}
+
+\end{document}

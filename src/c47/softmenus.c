@@ -504,9 +504,9 @@ TO_QSPI const int16_t menu_XXFCNS[]    =   { ITM_DEG2_XFN,                  ITM_
                                              ITM_3STO,                      ITM_3RCL,                   ITM_3DROP,                ITM_3SWAP,             ITM_3DUP,                    ITM_XSDIGS,
                                              ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_GETXSDIGS,
 #if (CALCMODEL != USER_R47)
-                                             ITM_LARGELI,                   ITM_DREAL,                  ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_USER_XFN_C47           };
+                                             ITM_LARGELI,                   ITM_DREAL,                  ITM_XSHOW,                ITM_NULL,              ITM_NULL,                    ITM_USER_XFN_C47           };
 #else
-                                             ITM_LARGELI,                   ITM_DREAL,                  ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_USER_XFN_R47           };
+                                             ITM_LARGELI,                   ITM_DREAL,                  ITM_XSHOW,                ITM_NULL,              ITM_NULL,                    ITM_USER_XFN_R47           };
 #endif
 
 
