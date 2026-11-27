@@ -180,6 +180,7 @@ uint32_t getFreeFlash                 (void);
  * \param[in] unusedButMandatoryParameter uint16_t
  ***********************************************/
 void     fnGetSignificantDigits       (uint16_t unusedButMandatoryParameter);
+void     fnGetXSignificantDigits      (uint16_t unusedButMandatoryParameter);
 void     fnGetFractionDigits          (uint16_t unusedButMandatoryParameter);
 
 /********************************************//**
@@ -190,6 +191,7 @@ void     fnGetFractionDigits          (uint16_t unusedButMandatoryParameter);
  ***********************************************/
 void     fnSetBaseNr                  (uint16_t S);
 void     fnSetSignificantDigits       (uint16_t S);
+void     fnSetXSignificantDigits      (uint16_t S);
 void     fnSetFractionDigits          (uint16_t S);
 
 /********************************************//**
