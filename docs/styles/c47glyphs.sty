@@ -299,22 +299,27 @@
     \newfontalt{×}{{\cglyphs@rfontmath@x ×}}
     \newfontalt{÷}{{\cglyphs@rfontmath@x ÷}}
 
-    \newfontsubsupc[.025]{©}{c}{o} % overflow and carry
-    \newfontsubsupc[.025]{}{c}{\hphantom{o}} % carry
-    \newfontsubsupc[.025]{}{\hphantom{c}}{o} % overflow
+    % These need to be defined before their use, and with \cglyphs@char to be usable by \newunicodechar 
+    \newcommand{\carryoverflow}{\cglyphs@char"A9}
+    \newcommand{\carry}{\cglyphs@char"E800}
+    \newcommand{\overflow}{\cglyphs@char"E801}
+
+    \newfontsubsupc[.025]{\carryoverflow}{c}{o}
+    \newfontsubsupc[.025]{\carry}{c}{\hphantom{o}}
+    \newfontsubsupc[.025]{\overflow}{\hphantom{c}}{o}
     \newfontalt{ſ}{Ā}
-    \newfontaccent{Ȳ}{y}{} % y under root
-    \newfontaccent{ȳ}{y}{}
+    \newfontaccent{Ȳ}{y}{\underroot} % y under root
+    \newfontaccent{ȳ}{y}{\overbar}
     \newfontsup{ʰ}{\textbf{h}}
     \newfontsup{ʳ}{\textbf{r}}
     \newfontsup{ˣ}{\textbf{x}}
-    \newfontaccent{͸}{x}{}
+    \newfontaccent{͸}{x}{\overbar}
     \newfontalt{͹}{\^x}
-    \newfontaccent{Ϳ}{x}{} % x under root
-    \newfontaccent{΀}{u}{}
-    \newfontaccent{΁}{v}{}
-    \newfontaccent{΂}{w}{}
-    \newfontaccent{΃}{z}{}
+    \newfontaccent{Ϳ}{x}{\underroot}
+    \newfontaccent{΀}{u}{\overbar}
+    \newfontaccent{΁}{v}{\overbar}
+    \newfontaccent{΂}{w}{\overbar}
+    \newfontaccent{΃}{z}{\overbar}
     \newfontalt{΋}{\^v}
     \newfontalt{΍}{\^z}
     \newfontsubsupl{ѐ}{m}{\textscale{0.75}{(\textscale{1.333}{α})}}
@@ -345,10 +350,10 @@
     \newfontalt{ⅇ}{{\cglyphs@rfontmath@x 𝑒}}
     \newfontalt{ⅈ}{{\cglyphs@rfont@cpxij@x 𝒊}}
     \newfontalt{ⅉ}{{\cglyphs@rfont@cpxij@x 𝒋}}
-    \newfontalt{←}{\iffont\rfontkey{}{←}}
-    \newfontalt{↑}{\iffont\rfontkey{}{↑}}
-    \newfontalt{→}{\iffont\rfontkey{}{→}}
-    \newfontalt{↓}{\iffont\rfontkey{}{↓}}
+    \newfontalt{←}{\iffont\rfontkey{\keyleftarrow}{←}}
+    \newfontalt{↑}{\iffont\rfontkey{\keyuparrow}{↑}}
+    \newfontalt{→}{\iffont\rfontkey{\keyrightarrow}{→}}
+    \newfontalt{↓}{\iffont\rfontkey{\keydownarrow}{↓}}
     \newfontalt{⇉}{∆}
     \newfontalt{⇋}{∇}
     \newfontalt{⇀}{{\cglyphs@rfontstd@x ⇀}}
@@ -546,14 +551,19 @@
 \newcommand{\T}{\regs{T}}
 \newcommand{\LL}{\regs{L}}
 
-\newcommand{\bellwithlefthalfblack}{}
-\newcommand{\bellwithrighthalfblack}{}
-\newcommand{\menuArrows}{}
-\newcommand{\catArrows}{}
-\newcommand{\undefinedcb}{}
-\newcommand{\undefinedrb}{}
-\newcommand{\carry}{} % U+E800
-\newcommand{\overflow}{} % U+E801
+\newcommand{\bellwithlefthalfblack}{\char"E008\char"E009}
+\newcommand{\bellwithrighthalfblack}{\char"E00A\char"E00B}
+\newcommand{\menuArrows}{\char"E000\char"E001}
+\newcommand{\catArrows}{\char"E002\char"E003}
+\newcommand{\undefinedcb}{\char"E004}
+\newcommand{\undefinedrb}{\char"E005}
+\newcommand{\overbar}{\char"E006}
+\newcommand{\underroot}{\char"E007}
+\newcommand{\keyleftarrow}{\char"E00C}
+\newcommand{\keyuparrow}{\char"E00D}
+\newcommand{\keyrightarrow}{\char"E00E}
+\newcommand{\keydownarrow}{\char"E00F}
+
 
 \newcommand{\sumn}{∑\lsub{n}}
 \newcommand{\prodn}{∏\lsub{n}}
