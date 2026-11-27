@@ -1043,6 +1043,8 @@ bool_t isFunctionOldParam16(uint16_t func) {
   void fnWho                       (uint16_t unusedButMandatoryParameter) {}
   void fnGetSignificantDigits      (uint16_t unusedButMandatoryParameter) {}
   void fnSetSignificantDigits      (uint16_t unusedButMandatoryParameter) {}
+  void fnGetXSignificantDigits     (uint16_t unusedButMandatoryParameter) {}
+  void fnSetXSignificantDigits     (uint16_t unusedButMandatoryParameter) {}
   void fnSetBaseNr                 (uint16_t unusedButMandatoryParameter) {}
   void fnGetFractionDigits         (uint16_t unusedButMandatoryParameter) {}
   void fnSetFractionDigits         (uint16_t unusedButMandatoryParameter) {}
@@ -4591,8 +4593,8 @@ TO_QSPI const item_t indexOfItems[] = {
 /* 2607 */  { fnUniformL,                      1,                           "DisU" STD_TRI_LHB,                            "DisU" STD_TRI_LHB,                            (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         | RESULT_IN_X },
 /* 2608 */  { fnUniformU,                      1,                           "DisU" STD_TRI_RHB,                            "DisU" STD_TRI_RHB,                            (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         | RESULT_IN_X },
 /* 2609 */  { fnUniformI,                      1,                           "DisU" STD_SUP_MINUS STD_SUP_1,                "DisU" STD_SUP_MINUS STD_SUP_1,                (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         | RESULT_IN_X },
-/* 2610 */  { itemToBeCoded,                   NOPARAM,                     "2610",                                        "2610",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 2611 */  { itemToBeCoded,                   NOPARAM,                     "2611",                                        "2611",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
+/* 2610 */  { fnGetXSignificantDigits,         NOPARAM,                     "XSD#",                                        "XSD#",                                        (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         | RESULT_IN_X },
+/* 2611 */  { fnSetXSignificantDigits,         TM_VALUE,                    "XSD",                                         "XSD",                                         (0 << TAM_MAX_BITS) |  1034, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NUMBER_16    | HG_ENABLED         },
 /* 2612 */  { itemToBeCoded,                   NOPARAM,                     "2612",                                        "2612",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 2613 */  { itemToBeCoded,                   NOPARAM,                     "2613",                                        "2613",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 2614 */  { itemToBeCoded,                   NOPARAM,                     "2614",                                        "2614",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
