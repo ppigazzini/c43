@@ -42,19 +42,19 @@
     \directlua{luaotfload.add_fallback("rfontmanMN",
       {"name:Latin Modern Sans:mode=node",
        "name:Latin Modern Math:mode=node",
-       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node"})}
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2"})}
     \directlua{luaotfload.add_fallback("rfontmanBN",
       {"name:Latin Modern Sans:mode=node;embolden=3",
        "name:Latin Modern Math:mode=node;embolden=3",
-       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;embolden=3"})}
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2;embolden=3"})}
     \directlua{luaotfload.add_fallback("rfontmanMI",
       {"name:Latin Modern Sans:mode=node;slant=0.2",
        "name:Latin Modern Math:mode=node;slant=0.2",
-       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;slant=0.2"})}
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2;slant=0.2"})}
     \directlua{luaotfload.add_fallback("rfontmanBI",
       {"name:Latin Modern Sans:mode=node;embolden=3;slant=0.2",
        "name:Latin Modern Math:mode=node;embolden=3;slant=0.2",
-       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;embolden=3;slant=0.2"})}
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2;embolden=3;slant=0.2"})}
     \newfontface\rfontman{C47__ManualFont.ttf}[
       Path=\cglyphs@fontdir,
       UprightFeatures={RawFeature={fallback=rfontmanMN}},
@@ -65,27 +65,27 @@
       AutoFakeSlant=0.2
     ]
 
-    \newfontface\rfontstd{C47__StandardFont.ttf}[Path=\cglyphs@fontdir]
-    \newfontface\rfontnum{C47__NumericFont.ttf}[Path=\cglyphs@fontdir]
-    \newfontface\rfonttiny{C47__TinyFont.ttf}[Path=\cglyphs@fontdir]
+    \newfontface\rfontstd{C47__StandardFont.ttf}[Path=\cglyphs@fontdir, Scale=1.2] % 20 pixels
+    \newfontface\rfontnum{C47__NumericFont.ttf}[Path=\cglyphs@fontdir, Scale=0.9] % 32 pixels
+    \newfontface\rfonttiny{C47__TinyFont.ttf}[Path=\cglyphs@fontdir, Scale=0.5] % 8 pixels
     
     % Font for the soft menus
     \directlua{luaotfload.add_fallback("rfontmnuMN",
       {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5",
        "name:Latin Modern Math:mode=node;embolden=1.5",
-       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node"})}
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2"})}
     \directlua{luaotfload.add_fallback("rfontmnuBN",
       {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=5",
        "name:Latin Modern Math:mode=node;embolden=5",
-       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;embolden=3"})}
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2;embolden=3"})}
     \directlua{luaotfload.add_fallback("rfontmnuMI",
       {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5;slant=0.2",
        "name:Latin Modern Math:mode=node;embolden=1.5;slant=0.2",
-       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;slant=0.2"})}
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2;slant=0.2"})}
     \directlua{luaotfload.add_fallback("rfontmnuBI",
       {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=5;slant=0.2",
        "name:Latin Modern Math:mode=node;embolden=5;slant=0.2",
-       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;embolden=3;slant=0.2"})}
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2;embolden=3;slant=0.2"})}
     \newfontface\rfontmnu{C47__ManualFont.ttf}[
       Path=\cglyphs@fontdir,
       UprightFeatures={RawFeature={fallback=rfontmnuMN}},
@@ -101,22 +101,22 @@
       {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=1.5",
        "name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5",
        "name:Latin Modern Math:mode=node;embolden=1.5",
-       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node"})}
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2"})}
     \directlua{luaotfload.add_fallback("rfontkeyBN",
       {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=5",
        "name:Latin Modern Sans:mode=node;extend=0.9;embolden=5",
        "name:Latin Modern Math:mode=node;embolden=5",
-       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;embolden=3"})}
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2;embolden=3"})}
     \directlua{luaotfload.add_fallback("rfontkeyMI",
       {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=1.5;slant=0.2",
        "name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5;slant=0.2",
        "name:Latin Modern Math:mode=node;embolden=1.5;slant=0.2",
-       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;slant=0.2"})}
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2;slant=0.2"})}
     \directlua{luaotfload.add_fallback("rfontkeyBI",
       {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=5;slant=0.2",
        "name:Latin Modern Sans:mode=node;extend=0.9;embolden=5;slant=0.2",
        "name:Latin Modern Math:mode=node;embolden=5;slant=0.2",
-       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;embolden=3;slant=0.2"})}
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2;embolden=3;slant=0.2"})}
     \newfontface\rfontkey{C47__KeysFont.ttf}[
       Path=\cglyphs@fontdir,
       UprightFeatures={RawFeature={fallback=rfontkeyMN}},
@@ -132,7 +132,7 @@
     \newfontface\cglyphs@rfontmsbm@x{msbm10.tfm}[FakeBold=1.5, AutoFakeBold=5, AutoFakeSlant=0.2]
     \newfontface\cglyphs@rfontmath@x{Latin Modern Math}[AutoFakeBold=3, AutoFakeSlant=0.2]
     \newfontface\cglyphs@rfontstd@x{C47__StandardFont.ttf}[
-      Path=\cglyphs@fontdir,
+      Path=\cglyphs@fontdir, Scale=1.2,
       AutoFakeBold=3, AutoFakeSlant=0.2]
     
     % Adjusted math fonts for specific glyphs
@@ -151,7 +151,7 @@
     \directlua{luaotfload.add_fallback("c47fb",
       {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node",
        "name:Latin Modern Math:mode=node",
-       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node"})}
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2"})}
 
     % The opposite of c47fb: a codepoint as Unicode draws it, never the
     % calculator's glyph. For text that compares the two, such as the
