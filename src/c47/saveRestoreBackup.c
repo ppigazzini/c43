@@ -1062,6 +1062,11 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     restoreStateValue(lastFolderData,                  sizeof(lastFolderData),                                      "lastFolderData",                 "hexDump");
     restoreStateValue(lastFolderState,                 sizeof(lastFolderState),                                     "lastFolderState",                "hexDump");
     restoreStateValue(lastFolderPrograms,              sizeof(lastFolderPrograms),                                  "lastFolderPrograms",             "hexDump");
+    // The hexDump restore adds no NUL: a backup.cfg written by hand, or for the folders by a build with a longer C47_PATH_MAX, can fill these to the end.
+    lastStateFileOpened[sizeof(lastStateFileOpened) - 1] = 0;
+    lastFolderData[C47_PATH_MAX - 1]                     = 0;
+    lastFolderState[C47_PATH_MAX - 1]                    = 0;
+    lastFolderPrograms[C47_PATH_MAX - 1]                 = 0;
 
     lastI = 0;
     lastJ = 0;
