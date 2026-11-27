@@ -509,6 +509,7 @@ tag_expfixed_cov
 serialize_state_cov
 pgm_solve_cov
 mvarmenu_cov
+figlabel_cov
 
 ; deriv_mvar_cov loads a program and creates the named variables x and p, so it
 ; belongs with pgm_solve_cov after programs.txt and before the resetting serialize_cov.

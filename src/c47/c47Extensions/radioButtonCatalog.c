@@ -652,7 +652,7 @@ int16_t fnItemShowValue(int16_t item) {
 }
 
 
-char tmp[16];
+char tmp[29];  // figlabel() appends showText when the text before it and showText take 14 bytes or fewer, and writes each of its bytes as up to two: 28 bytes and the NUL
 void add_digitglyph_to_tmp2(char* tmp2, int16_t xx) {
   tmp2[0] = 0;
 
