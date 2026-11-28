@@ -186,7 +186,21 @@ int _ioFileNameFromFilePath(ioFilePath_t path, char * filename) {
         ret = file_selection_screen("Export Register/Flag Data File", base_dir, "*"DATA_EXT, 1, 1, filename);
       }
       else if(path == ioPathRegImport) {
-        ret = file_selection_screen("Import Register/Flag Data File", base_dir, "*"DATA_EXT, 0, 0, filename);
+        if(programRunStop == PGM_RUNNING) { // Get the program name to load from register X
+          if(getRegisterDataType(REGISTER_X) != dtString) {
+            ret = FILE_ERROR;
+          }
+          else {
+            strcpy(filename, base_dir);
+            strcat(filename, "/" );
+            strcat(filename, REGISTER_STRING_DATA(REGISTER_X));
+            strcat(filename, DATA_EXT );
+            ret = FILE_OK;
+          }
+        }
+        else{
+          ret = file_selection_screen("Import Register/Flag Data File", base_dir, "*"DATA_EXT, 0, 0, filename);
+        }
       }
       if(ret == FILE_OK) {
         rememberFolder(lastFolderData, filename);

@@ -82,8 +82,8 @@ static TO_QSPI const menuRenumber_t menuRenumberTable[185] = {
   { 1257, 2987 },   // MNU_POISS              Poiss:
   { 1262, 2989 },   // MNU_T                  t:
   { 1267, 2991 },   // MNU_WEIBL              Weibl:
-  { 1272, 2976 },   // MNU_CHI2               
-  { 1277, 2988 },   // MNU_STDNORML           
+  { 1272, 2976 },   // MNU_CHI2
+  { 1277, 2988 },   // MNU_STDNORML
   { 1286, 2986 },   // MNU_PARETO             Pareto:
   { 1313, 3000 },   // MNU_ADV                ADV
   { 1314, 3013 },   // MNU_ANGLES             ANGLES
@@ -121,7 +121,7 @@ static TO_QSPI const menuRenumber_t menuRenumberTable[185] = {
   { 1347, 3120 },   // MNU_SIMQ               M_SIMQ
   { 1348, 3079 },   // MNU_M_EDIT             M_EDIT
   { 1349, 3090 },   // MNU_MyMenu             MyM
-  { 1350, 3089 },   // MNU_MyAlpha            
+  { 1350, 3089 },   // MNU_MyAlpha
   { 1351, 3039 },   // MNU_CONVM              Mass:
   { 1352, 3093 },   // MNU_ORTHOG             Orthog
   { 1353, 3094 },   // MNU_PARTS              REAL
@@ -145,17 +145,17 @@ static TO_QSPI const menuRenumber_t menuRenumberTable[185] = {
   { 1371, 3043 },   // MNU_CONVV              Volume:
   { 1372, 3142 },   // MNU_XFN                X.FN
   { 1373, 3044 },   // MNU_CONVX              Length:
-  { 1374, 3007 },   // MNU_ALPHAINTL          
-  { 1375, 3009 },   // MNU_ALPHAMATH          
-  { 1376, 3006 },   // MNU_ALPHAFN            
-  { 1377, 3004 },   // MNU_ALPHA_OMEGA        
-  { 1378, 3010 },   // MNU_ALPHAMISC          
+  { 1374, 3007 },   // MNU_ALPHAINTL
+  { 1375, 3009 },   // MNU_ALPHAMATH
+  { 1376, 3006 },   // MNU_ALPHAFN
+  { 1377, 3004 },   // MNU_ALPHA_OMEGA
+  { 1378, 3010 },   // MNU_ALPHAMISC
   { 1379, 3128 },   // MNU_SYSFL              SYS.FL
-  { 1380, 3116 },   // MNU_Sf                 
-  { 1381, 3118 },   // MNU_Sfdx               
-  { 1382, 3012 },   // MNU_ANGLECONV_43S      
-  { 1383, 3005 },   // MNU_alpha_omega        
-  { 1384, 3008 },   // MNU_ALPHAintl          
+  { 1380, 3116 },   // MNU_Sf
+  { 1381, 3118 },   // MNU_Sfdx
+  { 1382, 3012 },   // MNU_ANGLECONV_43S
+  { 1383, 3005 },   // MNU_alpha_omega
+  { 1384, 3008 },   // MNU_ALPHAintl
   { 1385, 2945 },   // MNU_TAM                Tam
   { 1386, 2947 },   // MNU_TAMCMP             TamCmp
   { 1387, 2961 },   // MNU_TAMSTO             TamSto
@@ -183,7 +183,7 @@ static TO_QSPI const menuRenumber_t menuRenumberTable[185] = {
   { 1907, 3102 },   // MNU_PLOT_STAT          PLSTAT
   { 1912, 2958 },   // MNU_TAMRCL             TamRcl
   { 1913, 2946 },   // MNU_TAMALPHA           TamAlpha
-  { 1920, 3014 },   // MNU_ASN_N              
+  { 1920, 3014 },   // MNU_ASN_N
   { 1921, 3070 },   // MNU_HOME               HOME
   { 1922, 3003 },   // MNU_ALPHA              ALPHA
   { 1923, 3016 },   // MNU_BASE               BASE
@@ -201,7 +201,7 @@ static TO_QSPI const menuRenumber_t menuRenumberTable[185] = {
   { 2080, 3113 },   // MNU_REGR               REGR
   { 2081, 3086 },   // MNU_MODEL              MODEL
   { 2102, 3132 },   // MNU_TRG_C47            TRG
-  { 2103, 3133 },   // MNU_TRG_C47_MORE       
+  { 2103, 3133 },   // MNU_TRG_C47_MORE
   { 2106, 3141 },   // MNU_VECT               VECTOR
   { 2107, 3103 },   // MNU_PLOTTING           PLOT
   { 2108, 2949 },   // MNU_TAMINDIRECT        TamIndirect
@@ -225,7 +225,7 @@ static TO_QSPI const menuRenumber_t menuRenumberTable[185] = {
   { 2244, 3144 },   // MNU_YESNO              YESNO
   { 2315, 3119 },   // MNU_SHOW               SHOW
   { 2374, 3068 },   // MNU_GRAPHS             Graphs
-  { 2375, 3117 },   // MNU_Sf_TOOL            
+  { 2375, 3117 },   // MNU_Sf_TOOL
   { 2376, 3123 },   // MNU_Solver_TOOL        ToolS
   { 2381, 3021 },   // MNU_CASHFL             CASHFL
   { 2382, 3011 },   // MNU_AMORT              AMORT
@@ -234,8 +234,8 @@ static TO_QSPI const menuRenumber_t menuRenumberTable[185] = {
   { 2406, 2953 },   // MNU_TAMMENU            TamMenu
   { 2407, 3082 },   // MNU_MENU               MENU
   { 2414, 3092 },   // MNU_NUMTHEORY          NumTh
-  { 2499, 3140 },   // MNU_VECCONV            
-  { 2552, 3001 },   // MNU_AIMCATALOG         
+  { 2499, 3140 },   // MNU_VECCONV
+  { 2552, 3001 },   // MNU_AIMCATALOG
   { 2596, 3143 },   // MNU_XXFCNS             XFCNS
   { 2597, 3087 },   // MNU_MULTSTK            MULTSTK
   { 2600, 2990 },   // MNU_UNIFORM            Uniform:
@@ -243,7 +243,7 @@ static TO_QSPI const menuRenumber_t menuRenumberTable[185] = {
   { 2625, 3050 },   // MNU_DEV                DEV
   { 2638, 2962 },   // MNU_TAMSTO_TVM         TamStoTvm
   { 2639, 2959 },   // MNU_TAMRCL_TVM         TamStoTvm
-  { 2681, 3107 },   // MNU_PRINTER            
+  { 2681, 3107 },   // MNU_PRINTER
   { 2711, 2957 },   // MNU_TAMNORM            TamNorm
   { 2736, 3017 },   // MNU_BASE2              BASE2
   { 2738, 2999 },   // MNU_42                 42
@@ -2175,6 +2175,10 @@ int64_t stringToInt64(const char *str) {
           break;
         }
         regist = stringToRegisterNumber(tmpString);
+        if(dataFileMode && (numberOfRegs == 1) && (regist == REGISTER_X)) {  // Lift  stack only when importing the X register alone
+          liftStack();
+          real34SetZero(REGISTER_REAL34_DATA(REGISTER_X));   // the value of X when the file has no entry for it, or a refused one
+        }
         read2Lines(aimBuffer, AIM_BUFFER_LENGTH, tmpString, TMP_STR_LENGTH); // Register data type & Register value
 
         if((regist >= 0 && regist <= LAST_GLOBAL_REGISTER) &&  // reject an out-of-range register number from a malformed state file
@@ -3249,9 +3253,6 @@ static void doLoadDataFile(uint16_t loadMode, uint16_t s, uint16_t n, uint16_t d
     ioFileClose();
     return;
   }
-
-  liftStack();
-  real34SetZero(REGISTER_REAL34_DATA(REGISTER_X));                               // the value of X when the file has no entry for it, or a refused one
 
   // A data file without a version line pair is treated as written by the current version; the C47/R47_data_file_00 branch in restoreOneSection
   // overrides this when the pair is present, so version-gated content (the Conf register descriptor) is judged on the writing firmware's version.

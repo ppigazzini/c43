@@ -45,7 +45,21 @@ int _ioFileNameFromFilePath(ioFilePath_t path, char * filename) {
     case ioPathRegExport:
       return _file_selection_helper("Export Register/Flag Data File", DATA_DIR, DATA_EXT, save_datafile, 1, filename);
     case ioPathRegImport:
-      return _file_selection_helper("Import Register/Flag Data File", DATA_DIR, DATA_EXT, load_datafile, 0, filename);
+      if(programRunStop == PGM_RUNNING) { // Get the program name to load from register X
+        if(getRegisterDataType(REGISTER_X) != dtString) {
+          return FILE_ERROR;
+        }
+        else {
+          check_create_dir(DATA_DIR);
+          strcpy(filename, DATA_DIR "\\" );
+          strcat(filename, REGISTER_STRING_DATA(REGISTER_X));
+          strcat(filename, DATA_EXT );
+          return FILE_OK;
+        }
+      }
+      else{
+        return _file_selection_helper("Import Register/Flag Data File", DATA_DIR, DATA_EXT, load_datafile, 0, filename);
+      }
     case ioPathSaveStateFile:
       return _file_selection_helper("Save Calculator State", STATE_DIR, STATE_EXT, save_statefile, 1, filename);
     case ioPathLoadStateFile:
@@ -60,17 +74,16 @@ int _ioFileNameFromFilePath(ioFilePath_t path, char * filename) {
           return FILE_ERROR;
         }
         else {
-          check_create_dir(LIB_DIR);
+          check_create_dir(PROGRAMS_DIR);
           strcpy(filename, PROGRAMS_DIR "\\" );
           strcat(filename, REGISTER_STRING_DATA(REGISTER_X));
           strcat(filename, PRGM_EXT );
-          return  FILE_OK;
+          return FILE_OK;
         }
       }
       else{
         return _file_selection_helper("Load Program", PROGRAMS_DIR, PRGM_EXT, load_programfile, 0, filename);
       }
-      return _file_selection_helper("Load Program", PROGRAMS_DIR, PRGM_EXT, load_programfile, 0, filename);
     default:
       return FILE_ERROR;
   }
