@@ -42,7 +42,7 @@
           end
           insertspcs()
 
-          local is_active = i > 0x7f and tex.catcode[i] == 13 -- active characters in the ASCII range (0-0x0f) are reserved to TeX
+          local is_active = i > 0x7f and tex.catcode[i] == 13 -- active characters in the ASCII range (0-0x7f) are reserved to TeX
                                                               -- \newunicodechar forbids their redefinition
           if font_has_glyph(current_fontid, i)
               and not(isTeXfont and is_active) then
