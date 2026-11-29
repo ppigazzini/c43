@@ -88,29 +88,29 @@ The trace below is read as the ones in \autoref{sec:chained}, with
 several keys to a row. It starts from a clear stack: a long press on
 \key{\leftarrow} runs \cmd{CLSTK} before the first key.
 
-Work outwards from the innermost group. The pressure ratio first, since
-nothing else depends on it, then the airspeed term, then the shell:
+Work outwards from the innermost group. Compute the airspeed numerator, then
+the pressure denominator, and divide before evaluating the outer expression:
 
 \begin{rpntrace}[dense]{Mach number: $V_c = 350$ kn, $a_0 = 661.5$ kn, $h = 25500$ ft, result $M$: \screenNum{0.835725} (SIG 5, TRL0 clear)}
-1 ENTER 6.875 EEX CHS 6                  & 6.875×⑽\supc{-6} & 1 &   &  & \\
-ENTER 25500 ×                            & 0.175313  & 1        &          &  & $6.875{\times}10^{-6}\cdot h$ \\
--                                        & 0.824688 &          &          &  & $(1-6.875{\times}10^{-6}\cdot h)$ \\
-5.2656 CHS 𝑦ˣ                            & 2.75922  &          &          &  & $(\ldots)^{-5.2656}$ \\
-350 ENTER 661.5                          & 661.5    & 350      & 2.75922  &  & \\
-÷                                        & 0.529101 & 2.75922  &          &  & $V_c/a_0$ \\
-2 𝑦ˣ .2 × 1 +                            & 1.05599  & 2.75922  &          &  & $(1+0.2\,(V_c/a_0)^2)$ \\
-3.5 𝑦ˣ 1 -                               & 0.210065 & 2.75922  &          &  & $(\ldots)^{3.5}-1$ \\
-×                                        & 0.579615 &          &          &  & the fraction \\
-1 + .286 𝑦ˣ                              & 1.13969  &          &          &  & $(\ldots+1)^{0.286}$ \\
-1 -                                      & 0.139687 &          &          &  & $[(\ldots)^{0.286}-1]$ \\
-5 ×                                      & 0.698435 &          &          &  & $5\,[\ldots]=M^2$ \\
-√𝑥                                       & 0.835725 &          &          &  & $M$
+350 ENTER 661.5                          & 661.5    & 350       &    &  & \\
+÷                                        & 0.529101 &           &    &  & $V_c/a_0$ \\
+𝑥² .2 × 1 +                              & 1.05599  &            &   &  & $(1+0.2\,(V_c/a_0)^2)$ \\
+3.5 𝑦ˣ 1 -                               & 0.210065 &            &   &  & $(\ldots)^{3.5}-1$ \\
+1 ENTER 6.875 EEX CHS 6                  & 6.875×⑽\supc{-6} & 1 & 0.210065 &  & \\
+ENTER 25500 ×                            & 0.175313 & 1         & 0.210065 &  & $6.875{\times}10^{-6}\cdot h$ \\
+-                                        & 0.824688 & 0.210065  &          &  & $(1-6.875{\times}10^{-6}\cdot h)$ \\
+5.2656 𝑦ˣ                                & 0.362421  & 0.210065  &          &  & $(\ldots)^{5.2656}$ \\
+÷                                        & 0.579615 &            &          &  & the division \\
+1 + .286 𝑦ˣ                              & 1.13969  &           &           &  & $(\ldots+1)^{0.286}$ \\
+1 -                                      & 0.139687 &           &           &  & $[(\ldots)^{0.286}-1]$ \\
+5 ×                                      & 0.698435 &           &           &  & $5\,[\ldots]=M^2$ \\
+√𝑥                                       & 0.835725 &           &           &  & $M$
 \end{rpntrace}
 
 \noindent RPN shows every intermediate result, \emph{always}, and in
 plain view: each step leaves its value on the stack, as every row of
-the trace does. No parentheses to balance, and twelve keystrokes fewer:
-sixty-two against the algebraic seventy-four.
+the trace does. No parentheses to balance, and fourteen keystrokes fewer:
+sixty against the algebraic seventy-four.
 
 \begin{note}
 The best way to work in RPN is to
