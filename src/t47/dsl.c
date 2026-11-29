@@ -355,7 +355,7 @@ static int regCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
   }
 
   if(argc == 2) {
-    char buffer[1024];
+    char buffer[UTF8_STRING_LENGTH];
     convertRegisterToString(regist, buffer, sizeof(buffer));
     Jim_SetResultString(interp, buffer, -1);
     return JIM_OK;
@@ -377,7 +377,7 @@ static int regCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
   // Copy from temp to target register
   copySourceRegisterToDestRegister(TEMP_REGISTER_1, regist);
 
-  char buffer[1024];
+  char buffer[UTF8_STRING_LENGTH];
   convertRegisterToString(regist, buffer, sizeof(buffer));
   Jim_SetResultString(interp, buffer, -1);
   return JIM_OK;
@@ -407,7 +407,7 @@ static int varCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
   }
 
   if(argc == 2) {
-    char buffer[1024];
+    char buffer[UTF8_STRING_LENGTH];
     convertRegisterToString(regist, buffer, sizeof(buffer));
     Jim_SetResultString(interp, buffer, -1);
     return JIM_OK;
@@ -429,7 +429,7 @@ static int varCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
   // Copy from temp to target register
   copySourceRegisterToDestRegister(TEMP_REGISTER_1, regist);
 
-  char buffer[1024];
+  char buffer[UTF8_STRING_LENGTH];
   convertRegisterToString(regist, buffer, sizeof(buffer));
   Jim_SetResultString(interp, buffer, -1);
   return JIM_OK;

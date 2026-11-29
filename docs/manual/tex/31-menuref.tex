@@ -48,11 +48,11 @@ The exhaustive list (over 100 menus) is in
 \bottomrule
 \end{tabularx}
 
-\section{Sub-menus of \lmenu{DISP}}
+\section{Sub-menus and commands of \lmenu{DISP}}
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
-\textbf{Menu} & \textbf{Purpose} \\
+\textbf{Menu or command} & \textbf{Purpose} \\
 \midrule
 \lmenu{IPART}    & integer-part separator and grouping \\
 \lmenu{FPART}    & fractional-part separator \\
@@ -109,7 +109,7 @@ transforms, \cmd{∥} parallel impedance) is accessible via \lmenu{CAT.FCNS}.
 \textbf{Menu} & \textbf{Purpose} \\
 \midrule
 \lmenu{BITS}    & bit-level operations (AND, OR, XOR, NOT, shifts, rotates) \\
-\lmenu{BITSET}  & signedness and base modes (1COMPL, 2COMPL, UNSIGN, SIGNMT, WSIZE, 9CMPL, 10CMPL, BCD) \\
+\lmenu{BITSET}  & signedness and base modes (1COMPL, 2COMPL, UNSIGN, SIGNMT, WSIZE, 9CMPL, 10CMPL, BCDUNS, BCD, BASEⓗⓟ) \\
 \lmenu{L.INTS}  & long-integer-only operations \\
 \lmenu{S.INTS}  & short-integer-only operations \\
 \bottomrule
@@ -157,11 +157,11 @@ rows.
 \bottomrule
 \end{tabularx}
 
-\section{Sub-menus of \lmenu{KEYS}}
+\section{Sub-menus and commands of \lmenu{KEYS}}
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
-\textbf{Menu} & \textbf{Purpose} \\
+\textbf{Menu or command} & \textbf{Purpose} \\
 \midrule
 \lmenu{RIBBONS} & ten preset MyMenu ribbons (M.CPX, M.ENG, M.FIN, M.SAV, M.C47, M.R47, and four \texttt{+} extended variants) \\
 \lmenu{▢Σ+KEY} & normal-mode assignment for the $\Sigma$+ key (⇢Σ+, ⇢USER, ⇢α, ⇢SNAP, ⇢STPW, \dots) \\
@@ -170,22 +170,30 @@ rows.
 \bottomrule
 \end{tabularx}
 
-\section{Sub-menus of \lmenu{CLR}}
+\section{The \lmenu{CLR} menu}
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
-\textbf{Menu} & \textbf{Purpose} \\
+\textbf{Menu or command} & \textbf{Purpose} \\
 \midrule
-\lmenu{DELETE}    & delete user items (programs, variables, menus) \\
-\cmd{CLREGS}    & clear all numbered registers \\
-\cmd{CLSTK}     & clear stack \\
-\cmd{CLRMOD}    & exit modes \\
-\cmd{CLLCD}     & clear LCD \\
-\cmd{CLMENU}    & clear menus \\
-\cmd{CL$\Sigma$} & clear statistics \\
+\cmd{CL{\Sigma}}  & clear the statistics data \\
+\cmd{CLMENU}    & clear the programmable menu \\
+\cmd{CLCVAR}    & clear the variables of the current program \\
+\cmd{CLα}       & set a register or variable to an empty text \\
+\cmd{CLX}       & clear \X \\
+\cmd{CLSTK}     & clear the stack \\
+\cmd{CLFALL}    & clear all user flags \\
+\cmd{CLMall}    & clear the assignments of all user menus \\
+\cmd{CLVall}    & clear all user variables \\
+\cmd{CLD}       & clear a message from the display \\
+\cmd{CLLCD}     & clear the whole display \\
+\cmd{CLREGS}    & clear the registers \\
+\cmd{RESET}     & full reset (use with care) \\
+\cmd{CLRMOD}    & leave menus, entry, fraction and base modes \\
 \cmd{CLFIN}     & clear the financial registers \\
-\cmd{RESET}     & full RESET (use with care) \\
-\cmd{DELBkup}   & delete backup files \\
+\cmd{CLGRF}     & clear the plot area \\
+\cmd{CLSTRUC}   & leave the open structures of a run (\autoref{ch:programming}) \\
+\lmenu{DELETE}  & delete user items (programs, variables, menus) and \cmd{DELBkup}, the backup files \\
 \bottomrule
 \end{tabularx}
 
@@ -213,11 +221,11 @@ rows.
 \bottomrule
 \end{tabularx}
 
-\section{Sub-menus of \lmenu{ADV} (programming tools)}
+\section{Sub-menus and commands of \lmenu{ADV} (programming tools)}
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
-\textbf{Menu} & \textbf{Purpose} \\
+\textbf{Menu or command} & \textbf{Purpose} \\
 \midrule
 \lmenu{Tool∫} & integrator helpers (limits, precision selection) \\
 \lmenu{ToolS}     & solver helpers (initial guess, range, root selection) \\

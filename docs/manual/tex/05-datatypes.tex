@@ -236,9 +236,10 @@ Open the \fmenu{BASE} menu (\gcmd{\#}, the cycle
 command). When you are in \texttt{\#BASE} mode the screen shows the
 active base (\ann{HEX}, \ann{DEC}, \ann{OCT}, \ann{BIN}, \ldots) and
 word size (\ann{8-BIT}, \ann{16-BIT}, \ann{32-BIT}, \ann{64-BIT}) in
-the status bar. Word size is set by \scmd{WSIZE} (8\dots64) and
-signedness by \rbcmd{1COMPL}, \rbcmd[s]{2COMPL}, \rbcmd{UNSIGN}, or
-\rbcmd{SIGNMT} (sign and mantissa).
+the status bar. Word size and signedness are set in the \mmenu{BITSET} menu, on g \key{F6}
+of \fmenu{BASE}: \scmd{WSIZE} (8\dots64) for the word size, and \rbcmd{1COMPL},
+\rbcmd[s]{2COMPL}, \rbcmd{UNSIGN} or \rbcmd{SIGNMT} (sign and mantissa) for the
+signedness. Its g row has the BCD display modes, see \autoref{ch:base}.
 
 The flag \cbflag[s]{KEYⓐ₋ⓕ} (default \set) makes the
 top row of letter keys enter hex digits \texttt{A}--\texttt{F} while in
