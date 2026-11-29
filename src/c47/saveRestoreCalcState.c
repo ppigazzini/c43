@@ -2175,7 +2175,7 @@ int64_t stringToInt64(const char *str) {
           break;
         }
         regist = stringToRegisterNumber(tmpString);
-        if(dataFileMode && (numberOfRegs == 1) && (regist == REGISTER_X)) {  // Lift  stack only when importing the X register alone
+        if(dataFileMode && (programRunStop != PGM_RUNNING) && (numberOfRegs == 1) && (regist == REGISTER_X)) {  // Lift  stack only when importing the X register alone
           liftStack();
           real34SetZero(REGISTER_REAL34_DATA(REGISTER_X));   // the value of X when the file has no entry for it, or a refused one
         }
