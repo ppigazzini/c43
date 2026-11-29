@@ -80,6 +80,25 @@ file. Your state files, programs, and customisations survive a
 firmware update; if you are nervous, \cmd{SAVEAUT} or \cmd{SAVEST}
 first.
 
+\subsection{DM42n and R47: the \texttt{.pg5} file and the combined file}
+
+On DMCP5 hardware the firmware file is \texttt{R47.pg5}, loaded with \texttt{3.~Load Program} as
+above. A release can also come as one combined file, \texttt{DMCP5\_flash\_X.XX\_R47-\dots.bin},
+which updates DMCP5 and the R47 firmware in one step:
+
+\begin{enumerate}[leftmargin=*,nosep]
+\item Back up: \cmd{SAVE} or \cmd{SAVEAUT}, then copy the folders of the drive to the computer.
+\item Activate the USB disk: \cmd{ActUSB} in \mmenu{PREF}, or \cmd{DMCP}, \texttt{6.~Activate USB Disk}.
+\item Copy the \texttt{.bin} file into the root of the drive.
+\item Eject the drive on the computer. The calculator finds the file and asks for \pcmd{ENTER}
+to start the update.
+\item Restore the state with \cmd{LOAD}, unless it was saved with \cmd{SAVEAUT}.
+\end{enumerate}
+
+A DMCP5 file on its own, such as \texttt{DMCP5\_flash\_3.58.bin}, is installed the same way.
+\cmd{DMCP}, \texttt{8.~About} shows the DMCP version. None of this applies to the original
+DM42, which runs DMCP.
+
 \section{Reverting a C47 back to a DM42}
 
 If you decide C47 is not for you and want Free42 back:
