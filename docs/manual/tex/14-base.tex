@@ -37,7 +37,7 @@ size. The status bar shows the current setting (\ann{8-BIT},
 
 \subsection{Choosing a sign mode}
 
-The \mmenu{BITSET} menu (via \texttt{->BITSET} in the \fmenu{BASE} menu) offers four signedness models:
+The sign mode is chosen in the \mmenu{BITSET} menu, on g \key{F6} of \fmenu{BASE}. Its f row has four models:
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
@@ -127,10 +127,13 @@ x: 4\,209\,094\,656
 
 \noindent The upper line is $X$ in the active base; the lower is $X$ in
 decimal. \cmdi{dSI}{dSI\,n} sets how many lines this split-display occupies
-(default 2). \cmd{BCDUNS} controls whether unsigned BCD encoding is
-displayed (default on). \cmd{BCD} is the binary-coded-decimal display
-mode itself: when on, $X$ shows as a packed BCD with the subscript
-\ann{bcd}.
+(default 2).
+
+The g row of \mmenu{BITSET} has the binary-coded-decimal display. \cbflag{BCD} switches it
+on: a short integer in base 10 then shows as packed BCD, four bits per decimal digit, with
+the subscript \ann{bcd}, and the base changes to 10 if none is set. \rbcmd{9CMPL},
+\rbcmd{10CMPL} and \rbcmd[s]{BCDUNS} choose the encoding of the digits: nine's complement,
+ten's complement or plain BCD, the default.
 
 \section{Common bit-manipulation idioms}
 
