@@ -186,7 +186,21 @@ int _ioFileNameFromFilePath(ioFilePath_t path, char * filename) {
         ret = file_selection_screen("Export Register/Flag Data File", base_dir, "*"DATA_EXT, 1, 1, filename);
       }
       else if(path == ioPathRegImport) {
-        ret = file_selection_screen("Import Register/Flag Data File", base_dir, "*"DATA_EXT, 0, 0, filename);
+        if(programRunStop == PGM_RUNNING) { // Get the program name to load from register X
+          if(getRegisterDataType(REGISTER_X) != dtString) {
+            ret = FILE_ERROR;
+          }
+          else {
+            strcpy(filename, base_dir);
+            strcat(filename, "/" );
+            strcat(filename, REGISTER_STRING_DATA(REGISTER_X));
+            strcat(filename, DATA_EXT );
+            ret = FILE_OK;
+          }
+        }
+        else{
+          ret = file_selection_screen("Import Register/Flag Data File", base_dir, "*"DATA_EXT, 0, 0, filename);
+        }
       }
       if(ret == FILE_OK) {
         rememberFolder(lastFolderData, filename);
@@ -224,7 +238,7 @@ int _ioFileNameFromFilePath(ioFilePath_t path, char * filename) {
         return 0;
       }
       snprintf(base_dir, C47_PATH_MAX, "%s/" PROGRAMS_DIR, current_dir);
-      if(lastFolderPrograms[0] != 0) {
+      if((lastFolderPrograms[0] != 0) && (programRunStop != PGM_RUNNING)) {
         strcpy(base_dir, lastFolderPrograms);
       }
       if(path == ioPathSaveProgram) {
@@ -240,9 +254,24 @@ int _ioFileNameFromFilePath(ioFilePath_t path, char * filename) {
         ret = file_selection_screen("Export Program File RTF", base_dir, "*"RTF_EXT, 1, 1, filename);
       }
       else if(path == ioPathLoadProgram) {
-        ret = file_selection_screen("Load Program File", base_dir, "*"PRGM_EXT, 0, 0, filename);
+        if(programRunStop == PGM_RUNNING) { // Get the program name to load from register X
+          if(getRegisterDataType(REGISTER_X) != dtString) {
+            ret = FILE_ERROR;
+          }
+          else {
+            strcpy(filename, base_dir);
+            strcat(filename, "/" );
+            strcat(filename, REGISTER_STRING_DATA(REGISTER_X));
+            strcat(filename, PRGM_EXT );
+            ret = FILE_OK;
+          }
+        }
+        else{
+          ret = file_selection_screen("Load Program File", base_dir, "*"PRGM_EXT, 0, 0, filename);
+        }
+
       }
-      if(ret == FILE_OK) {
+      if((ret == FILE_OK) && (programRunStop != PGM_RUNNING)) {
         rememberFolder(lastFolderPrograms, filename);
       }
       g_free(current_dir);
