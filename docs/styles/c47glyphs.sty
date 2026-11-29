@@ -40,15 +40,21 @@
     \edef\cglyphs@fontdir{\directlua{tex.sprint(os.getenv("C47_FONT_DIR")
         or "../../../res/fonts/")}}
     \directlua{luaotfload.add_fallback("rfontmanMN",
-      {"name:Latin Modern Sans:mode=node;",
-       "name:Latin Modern Math:mode=node;",
-       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;"})}
+      {"name:Latin Modern Sans:mode=node",
+       "name:Latin Modern Math:mode=node",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2"})}
     \directlua{luaotfload.add_fallback("rfontmanBN",
-      {"name:Latin Modern Sans:mode=node;embolden=3;"})}
+      {"name:Latin Modern Sans:mode=node;embolden=3",
+       "name:Latin Modern Math:mode=node;embolden=3",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2;embolden=3"})}
     \directlua{luaotfload.add_fallback("rfontmanMI",
-      {"name:Latin Modern Sans:mode=node;slant=0.2;"})}
+      {"name:Latin Modern Sans:mode=node;slant=0.2",
+       "name:Latin Modern Math:mode=node;slant=0.2",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2;slant=0.2"})}
     \directlua{luaotfload.add_fallback("rfontmanBI",
-      {"name:Latin Modern Sans:mode=node;embolden=3;slant=0.2;"})}
+      {"name:Latin Modern Sans:mode=node;embolden=3;slant=0.2",
+       "name:Latin Modern Math:mode=node;embolden=3;slant=0.2",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2;embolden=3;slant=0.2"})}
     \newfontface\rfontman{C47__ManualFont.ttf}[
       Path=\cglyphs@fontdir,
       UprightFeatures={RawFeature={fallback=rfontmanMN}},
@@ -59,47 +65,58 @@
       AutoFakeSlant=0.2
     ]
 
-    \newfontface\rfontstd{C47__StandardFont.ttf}[Path=\cglyphs@fontdir]
-    \newfontface\rfontnum{C47__NumericFont.ttf}[Path=\cglyphs@fontdir]
-    \newfontface\rfonttiny{C47__TinyFont.ttf}[Path=\cglyphs@fontdir]
+    \newfontface\rfontstd{C47__StandardFont.ttf}[Path=\cglyphs@fontdir, Scale=1.2] % 20 pixels
+    \newfontface\rfontnum{C47__NumericFont.ttf}[Path=\cglyphs@fontdir, Scale=0.9] % 32 pixels
+    \newfontface\rfonttiny{C47__TinyFont.ttf}[Path=\cglyphs@fontdir, Scale=0.5] % 8 pixels
     
     % Font for the soft menus
     \directlua{luaotfload.add_fallback("rfontmnuMN",
-      {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5;",
-       "name:Latin Modern Math:mode=node;embolden=1.5;",
-       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;"})}
+      {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5",
+       "name:Latin Modern Math:mode=node;embolden=1.5",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2"})}
     \directlua{luaotfload.add_fallback("rfontmnuBN",
-      {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=5;"})}
+      {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=5",
+       "name:Latin Modern Math:mode=node;embolden=5",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2;embolden=3"})}
     \directlua{luaotfload.add_fallback("rfontmnuMI",
-      {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5;slant=0.2;"})}
+      {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5;slant=0.2",
+       "name:Latin Modern Math:mode=node;embolden=1.5;slant=0.2",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2;slant=0.2"})}
     \directlua{luaotfload.add_fallback("rfontmnuBI",
-      {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=5;slant=0.2;"})}
+      {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=5;slant=0.2",
+       "name:Latin Modern Math:mode=node;embolden=5;slant=0.2",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2;embolden=3;slant=0.2"})}
     \newfontface\rfontmnu{C47__ManualFont.ttf}[
       Path=\cglyphs@fontdir,
       UprightFeatures={RawFeature={fallback=rfontmnuMN}},
       BoldFeatures={RawFeature={fallback=rfontmnuBN}},
       ItalicFeatures={RawFeature={fallback=rfontmnuMI}},
       BoldItalicFeatures={RawFeature={fallback=rfontmnuBI}},
-      FakeBold=1.5,
-      AutoFakeBold=5,
+      AutoFakeBold=3,
       AutoFakeSlant=0.2
     ]
     
     % Font for the hardware part, keys and faceplate
     \directlua{luaotfload.add_fallback("rfontkeyMN",
-      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=1.5;",
-       "name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5;",
-       "name:Latin Modern Math:mode=node;embolden=1.5;",
-       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;"})}
+      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=1.5",
+       "name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5",
+       "name:Latin Modern Math:mode=node;embolden=1.5",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2"})}
     \directlua{luaotfload.add_fallback("rfontkeyBN",
-      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=5;",
-       "name:Latin Modern Sans:mode=node;extend=0.9;embolden=5;"})}
+      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=5",
+       "name:Latin Modern Sans:mode=node;extend=0.9;embolden=5",
+       "name:Latin Modern Math:mode=node;embolden=5",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2;embolden=3"})}
     \directlua{luaotfload.add_fallback("rfontkeyMI",
-      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=1.5;slant=0.2;",
-       "name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5;slant=0.2;"})}
+      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=1.5;slant=0.2",
+       "name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5;slant=0.2",
+       "name:Latin Modern Math:mode=node;embolden=1.5;slant=0.2",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2;slant=0.2"})}
     \directlua{luaotfload.add_fallback("rfontkeyBI",
-      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=5;slant=0.2;",
-       "name:Latin Modern Sans:mode=node;extend=0.9;embolden=5;slant=0.2;"})}
+      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=5;slant=0.2",
+       "name:Latin Modern Sans:mode=node;extend=0.9;embolden=5;slant=0.2",
+       "name:Latin Modern Math:mode=node;embolden=5;slant=0.2",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2;embolden=3;slant=0.2"})}
     \newfontface\rfontkey{C47__KeysFont.ttf}[
       Path=\cglyphs@fontdir,
       UprightFeatures={RawFeature={fallback=rfontkeyMN}},
@@ -111,14 +128,32 @@
       AutoFakeSlant=0.2
     ]
 
+    % Several math fonts
+    \newfontface\cglyphs@rfontmsbm@x{msbm10.tfm}[FakeBold=1.5, AutoFakeBold=5, AutoFakeSlant=0.2]
+    \newfontface\cglyphs@rfontmath@x{Latin Modern Math}[AutoFakeBold=3, AutoFakeSlant=0.2]
+    \newfontface\cglyphs@rfontstd@x{C47__StandardFont.ttf}[
+      Path=\cglyphs@fontdir, Scale=1.2,
+      AutoFakeBold=3, AutoFakeSlant=0.2]
+  
+    % Adjusted math/sans fonts for specific glyphs
+    \newfontface\cglyphs@rfont@cpxij@x{Latin Modern Math}[AutoFakeBold=3, AutoFakeSlant=0.2,
+      Scale=1.15, FakeStretch=0.87] % 0.87 = 1 / 1.15
+    \newfontface\cglyphs@rfont@prod@x{Latin Modern Math}[FakeBold=1.5, AutoFakeBold=5, AutoFakeSlant=0.2,
+      Scale=0.89, FakeStretch=0.91]
+    \newfontface\cglyphs@rfont@sum@x{Latin Modern Math}[FakeBold=1.5, AutoFakeBold=5, AutoFakeSlant=0.2,
+      Scale=0.89, FakeStretch=0.70]
+    \newfontface\cglyphs@rfont@ukus@x{lmsans10-bold.otf}[FakeBold=4, AutoFakeBold=10, AutoFakeSlant=0.2,
+      Scale=0.8, FakeStretch=0.8]
+
+
     % A named fallback, the route the application notes take and the same mechanism
     % C47_R47_calc.tex uses for listings: a codepoint the text face lacks is drawn from
     % the calculator's own font. A document face declared with RawFeature={fallback=c47fb}
     % picks it up, so a glyph with no \newunicodechar entry below still renders.
     \directlua{luaotfload.add_fallback("c47fb",
-      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;",
-       "name:Latin Modern Math:mode=node;",
-       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;"})}
+      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node",
+       "name:Latin Modern Math:mode=node",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;scale=1.2"})}
 
     % The opposite of c47fb: a codepoint as Unicode draws it, never the
     % calculator's glyph. For text that compares the two, such as the
@@ -128,8 +163,8 @@
     % only, and a face without Ⓩ would get a raised Z in its place. The
     % maths face comes last, as its radicals hang below the baseline.
     \directlua{luaotfload.add_fallback("unifb",
-      {"file:DejaVuSansMono.ttf:mode=node;",
-       "file:NewCMMath-Regular.otf:mode=node;"})}
+      {"file:DejaVuSansMono.ttf:mode=node",
+       "file:NewCMMath-Regular.otf:mode=node"})}
     \newfontface\cglyphs@uni{NewCM10-Book.otf}[RawFeature={fallback=unifb}]
     \newcommand{\uglyph}[1]{{\cglyphs@uni #1}}
 \fi
@@ -142,7 +177,6 @@
 \ifPDFTeX\else
     \usepackage{newunicodechar}
     \usepackage{relsize}
-    \newunicodechar{⒏}{\rfontman ⒏} % rpnmathfb is missing this single one
 
     % tables for \subc and \supc
     \directlua{ 
@@ -150,15 +184,20 @@
       suptable = {["-"] = utf8.char(0x216b)}
     }
     % Redirect uppercase and lowercase letters and digits
-    \newcommand{\newfontsub}[2]{\newunicodechar{#1}{%
-      \iffontchar\font`#1\begingroup\catcode`#1=12{#1}\endgroup%
-      \else\lsub{#2}\fi}}
-    \newcommand{\newfontsup}[2]{\newunicodechar{#1}{%
-      \iffontchar\font`#1\begingroup\catcode`#1=12{#1}\endgroup%
-      \else\lsup{#2}\fi}}
-    \newcommand{\newfontalt}[2]{\newunicodechar{#1}{%
-      \iffontchar\font`#1\begingroup\catcode`#1=12{#1}\endgroup%
-      \else{#2}\fi}}
+    %=== Replace a glyph in a TeX font with arbitrary tex code
+    \newcommand{\newTeXfontreplace}[2]{\expandafter\newTeXfontreplace@\expandafter{\expanded{#1}}{#2}}
+    \newcommand{\newTeXfontreplace@}[2]{\newunicodechar{#1}{%
+      \begingroup\catcode`#1=12\ifTeXfont{#2}{#1}\endgroup}}
+    %=== Build a glyph with arbitrary tex code
+    \newcommand{\newfontalt}[2]{\expandafter\newfontalt@\expandafter{\expanded{#1}}{#2}}
+    \newcommand{\newfontalt@}[2]{\newunicodechar{#1}{%
+      \begingroup\catcode`#1=12\iffontchar\font`#1{#1}%
+      \else{#2}\fi\endgroup}}
+    %=== Build a subscript glyph
+    \newcommand{\newfontsub}[2]{\newfontalt{#1}{\lsub{#2}}}
+    %=== Build a superscript glyph
+    \newcommand{\newfontsup}[2]{\newfontalt{#1}{\lsup{#2}}}
+    %=== Build a range of characters from unicode values
     \newcommand{\newfontchars}[4]{
       \directlua{
         for i=0, (#3) - 1 do
@@ -175,11 +214,173 @@
     \newfontchars{0x2160}{0x0030}{10}{sup} % superscript digits
     \newfontchars{0x216a}{0x002b}{1}{sup} % superscript +
     \newfontchars{0x216b}{0x2212}{1}{sup} % superscript -
+    \newfontchars{0x2430}{0xe008}{4}{sub} % bell halves
     \newfontchars{0x2482}{0x0061}{26}{sup} % superscript a-z
     \newfontchars{0x249c}{0x0061}{26}{sub} % subscript a-z
     \newfontchars{0x24b6}{0x0041}{26}{sup} % superscript A-Z
     \newfontchars{0x24d0}{0x0041}{26}{sub} % subscript A-Z
-    \newfontalt{⑽}{\textscale{0.75}{10}} % 10 for x10
+    \newfontalt{⑽}{\ifmmode\mathsmaller{10}\else\textscale{0.75}{10}\fi} % 10 for x10
+    \newfontalt{−}{-} % replace minus with hyphen for StandardFont/NumericFont
+
+    \directlua{ dofile('../../styles/c47glyphs.lua') }
+    \DeclareRobustCommand{\settoslant}[1]{\directlua{cglyphs_settoslant()}{#1}}
+    \newcommand{\iffont}[3]{%
+      {#1\directlua{cglyphs_getfontid()}}%
+      \directlua{cglyphs_iffont()}{#2}{#3}}
+    \newcommand{\ifTeXfont}[2]{%
+      \directlua{cglyphs_ifTeXfont()}{#1}{#2}}
+    \newcommand{\cglyphs@char}{%
+      \directlua{cglyphs_char()}}
+
+    %=== Kern computations
+    % For center alignment
+    %   center kern: move back the width of the left string, then adjust for the Δwidth
+    %   => -width(#3) + (width(#3) - width(#4))/2 = -width(#3) - width(#4) = -width(#3#4)
+    %   left kern: if the right string is wider than the left, must forward half the |Δwidth| to avoid overlapping the previous character
+    %   => if (width(#4) > width(#3)) then (width(#4) - width(#3))/2
+    %   right kern: if the left string is wider than the right, must forward half the |Δwidth| to avoid the next character overlapping
+    %   => if (width(#3) > width(#4)) then (width(#3) - width(#4))/2
+    % if left alignment
+    %   left kern: none
+    %   center kern: move back the width of the left string
+    %   right kern: twice as above
+    % if right alignment
+    %   left kern: twice as above
+    %   center kern: move back the width of the right string
+    %   right kern: none
+
+    %=== Build glyph with superimposed strings, centered or left or right aligned, with optional kerning adjustment
+    % [optional adjustment]{target char}{left string}{right string}{alignment:l/c/r}
+
+    \newdimen{\cglyphs@widthBoth}
+    \newdimen{\cglyphs@widthLeft}
+    \newdimen{\cglyphs@widthRight}
+    \newdimen{\cglyphs@slant}
+    \newcommand{\newfontsuperimpose}[6][]{\expandafter\newfontsuperimpose@\expandafter{\expanded{#2}}{#1}{#3}{#4}{#5}{#6}}
+    % Expanding the second argument is much more difficult, so switch first and second arguments
+    \newcommand{\newfontsuperimpose@}[6]{
+      \newunicodechar{#1}{%
+        \begingroup\catcode`#1=12\iffontchar\font`#1{#1}%
+        \else%
+          % The widths must be computed for the current font
+          \let\widthBoth\cglyphs@widthBoth \settowidth{\widthBoth}{#3#4}%
+          \let\widthLeft\cglyphs@widthLeft \settowidth{\widthLeft}{#3}%
+          \let\widthRight\cglyphs@widthRight \settowidth{\widthRight}{#4}%
+          \let\slant\cglyphs@slant \settoslant{\slant}%
+          \def\kernSlant{\kern#5\slant}%
+          \def\kernLeft{\ifdim\widthRight>\widthLeft{%
+            \if c\detokenize{#6}\relax{\kern0.5\widthRight\kern-0.5\widthLeft}%
+            \else\if r\detokenize{#6}\relax{\kern\widthRight\kern-\widthLeft}%
+            \fi\fi}\fi}%
+          \def\kernCenter{%
+            \if c\detokenize{#6}\relax{\kern-0.5\widthBoth}%
+            \else\if l\detokenize{#6}\relax{\kern-\widthLeft}%
+            \else\if r\detokenize{#6}\relax{\kern-\widthRight}%
+            \fi\fi\fi}%
+          \def\kernRight{\ifdim\widthLeft>\widthRight{%
+            \if c\detokenize{#6}\relax{\kern0.5\widthLeft\kern-0.5\widthRight}%
+            \else\if l\detokenize{#6}\relax{\kern\widthLeft\kern-\widthRight}%
+            \fi\fi}\fi}%
+          \def\kernMore{\if\relax\detokenize{#2}\relax\else\kern#2\widthBoth\fi}%
+          {\kernLeft {#3}\kernCenter\kernSlant\kernMore {#4}\kernRight}%
+        \fi\endgroup}}
+    %=== Build glyph with subscript and superscript, centered or left or right aligned, with optional kerning adjustment
+    \newcommand{\newfontsubsup}[5][]{\newfontsuperimpose[#1]{#2}%
+      {\raisebox{-0.333ex}{\textscale{0.75}{#3}}}% -0.333 = -150/450; 0.75 = 450/600
+      {\raisebox{0.777ex}{\textscale{0.75}{#4}}}% 0.777 = 350/450
+      {1}{#5}} % 1 = 0.333 + 0.777
+    %=== Build glyph with subscript and superscript centered, with optional kerning adjustment
+    \newcommand{\newfontsubsupc}[4][]{\newfontsubsup[#1]{#2}{#3}{#4}{c}}
+    %=== Build glyph with subscript and superscript left aligned, with optional kerning adjustment
+    \newcommand{\newfontsubsupl}[4][]{\newfontsubsup[#1]{#2}{#3}{#4}{l}}
+    %=== Build glyph with character and accent centered, with optional kerning adjustment
+    \newcommand{\newfontaccent}[4][]{\newfontsuperimpose[#1]{#2}{#3}{#4}{0}{c}}
+    
+    % Math operators from Latin Modern Math, to avoid a condensed version
+    % + and − (minus) remain in C47__ManualFont
+    \newfontalt{×}{{\cglyphs@rfontmath@x ×}}
+    \newfontalt{÷}{{\cglyphs@rfontmath@x ÷}}
+
+    % These need to be defined before their use, and with \cglyphs@char to be usable by \newunicodechar 
+    \newcommand{\carryoverflow}{\cglyphs@char"A9}
+    \newcommand{\carry}{\cglyphs@char"E800}
+    \newcommand{\overflow}{\cglyphs@char"E801}
+
+    \newfontsubsupc[.025]{\carryoverflow}{c}{o}
+    \newfontsubsupc[.025]{\carry}{c}{\hphantom{o}}
+    \newfontsubsupc[.025]{\overflow}{\hphantom{c}}{o}
+    \newfontalt{ſ}{Ā}
+    \newfontaccent{Ȳ}{y}{\underroot} % y under root
+    \newfontaccent{ȳ}{y}{\overbar}
+    \newfontsup{ʰ}{\textbf{h}}
+    \newfontsup{ʳ}{\textbf{r}}
+    \newfontsup{ˣ}{\textbf{x}}
+    \newfontaccent{͸}{x}{\overbar}
+    \newfontalt{͹}{\^x}
+    \newfontaccent{Ϳ}{x}{\underroot}
+    \newfontaccent{΀}{u}{\overbar}
+    \newfontaccent{΁}{v}{\overbar}
+    \newfontaccent{΂}{w}{\overbar}
+    \newfontaccent{΃}{z}{\overbar}
+    \newfontalt{΋}{\^v}
+    \newfontalt{΍}{\^z}
+    \newfontsubsupl{ѐ}{m}{\textscale{0.75}{(\textscale{1.333}{α})}}
+    \newfontsubsupc{ё}{n}{∗} % Asteriskmath
+    \newfontsubsupl{ђ}{d}{\textscale{0.75}{−1}}
+    \newfontsubsupc{ѓ}{k}{∗}
+    \newfontsubsupc{є}{1}{∗}
+    \newfontsubsupl{і}{\;p}{\textscale{0.75}{2}\;}
+    \newfontsubsupl{ї}{\;\bellwithlefthalfblack}{\textscale{0.75}{2}\;}
+    \newfontsubsupl{ј}{\;\bellwithrighthalfblack}{\textscale{0.75}{2}\;}
+    \newfontsup{ᵀ}{\textbf{T}}
+    \newfontsup{ᵍ}{\textbf{g}}
+    \newfontsup{ᶠ}{\textbf{f}}
+    \newfontalt{ẝ}{\raisebox{-0.444ex}{\textscale{1.538}{\textbf{f}}}} % -0.444 = -200/450; 1.538 = 1000/650
+    \newfontalt{ẟ}{\raisebox{0.239ex}{\textscale{1.538}{\textbf{g}}}} % 0.239 = (1000-650)/650 * 200/450
+    \newfontsup{₏}{∗}
+    \newfontsup{₞}{∞}
+    \newfontsub{₟}{∞}
+    \newfontalt{ℂ}{{\cglyphs@rfontmsbm@x C}}
+    \newfontalt{ⅅ}{{\cglyphs@rfontmsbm@x D}}
+    \newfontalt{ℐ}{{\cglyphs@rfontmsbm@x I}}
+    \newfontalt{ℕ}{{\cglyphs@rfontmsbm@x N}}
+    \newfontalt{ℚ}{{\cglyphs@rfontmsbm@x Q}}
+    \newfontalt{ℝ}{{\cglyphs@rfontmsbm@x R}}
+    \newfontalt{ℸ}{{\cglyphs@rfontmsbm@x T}}
+    \newfontalt{ℤ}{{\cglyphs@rfontmsbm@x Z}}
+    \newfontalt{℥}{\textscale{0.75}{\cglyphs@rfontmsbm@x Z}}
+    \newfontalt{ⅇ}{{\cglyphs@rfontmath@x 𝑒}}
+    \newfontalt{ⅈ}{{\cglyphs@rfont@cpxij@x 𝒊}}
+    \newfontalt{ⅉ}{{\cglyphs@rfont@cpxij@x 𝒋}}
+    \newfontalt{←}{\iffont\rfontkey{\keyleftarrow}{←}}
+    \newfontalt{↑}{\iffont\rfontkey{\keyuparrow}{↑}}
+    \newfontalt{→}{\iffont\rfontkey{\keyrightarrow}{→}}
+    \newfontalt{↓}{\iffont\rfontkey{\keydownarrow}{↓}}
+    \newfontalt{⇉}{∆}
+    \newfontalt{⇋}{∇}
+    \newfontalt{⇌}{{\cglyphs@rfontstd@x ⇌}}
+    \newfontalt{∏}{{\cglyphs@rfont@prod@x ∏}}
+    \newfontalt{∑}{{\cglyphs@rfont@sum@x ∑}}
+    \newTeXfontreplace{√}{\rfontman √}
+    \newfontalt{∟}{{\cglyphs@rfontstd@x ∟}}
+    \newfontsub{⊕}{⊕}
+    \newfontsub{⊚}{⊙}
+    \newfontsub{⊖}{α}
+    \newfontsub{⊗}{δ}
+    \newfontsub{⊘}{μ}
+    \newfontsub{␭}{{\cglyphs@rfont@ukus@x UK}}
+    \newfontsub{␮}{{\cglyphs@rfont@ukus@x US}}
+    \newfontsub{◭}{\bellwithlefthalfblack}
+    \newfontsub{◮}{\bellwithrighthalfblack}
+    \newfontsubsupc{⧰}{y}{x}
+    \newfontsubsupc{⧱}{f\ }{\ g}
+    \newfontalt{⭠}{\iffont\rfontkey{\keyleftarrow}{⭠}}
+    \newfontalt{⭡}{\iffont\rfontkey{\keyuparrow}{⭡}}
+    \newfontalt{⭢}{\iffont\rfontkey{\keyrightarrow}{⭢}}
+    \newfontalt{⭣}{\iffont\rfontkey{\keydownarrow}{⭣}}
+    \newfontsub{Ɽ}{π}
+    \newfontsup{ⱥ}{π}
+    \newfontsup{ⱦ}{πr}
 
     \newcommand{\supc}[1]{%
       \directlua{
@@ -215,24 +416,14 @@
     \catcode`\%=12
     \newcommand{\eex}[2][\;]{\directlua{
       local exps = string.gsub("#2", "%s*E(-?%d+)%s*", "×⑽"..[[\string\supc]].."{%1}")
+      local minus = string.gsub(exps, "-(%d+)", utf8.char(0x2212).."%1")
       local spc = [[\noexpand#1]]
-      local spcs = string.gsub(exps, "([%s%d]+)", function(mant)
+      local spcs = string.gsub(minus, "([%s%d]+)", function(mant)
         return string.gsub(mant, "%s+", spc)
       end)
       tex.sprint(spcs)
     }}
     \catcode`\%=14
-
-    \newcommand{\cglyphs@mathchar}[2]{
-      \directlua{
-        local code = string.match([[#2]], "[a-fA-Z0-9]+$")
-        if code then
-          local backslash = utf8.char(0x5c)
-          local mathchardef = string.gsub([[|expandafter|mathchardef|csname cglyphs@math|string#1|endcsname="]]..code, "|", backslash)
-          tex.print(mathchardef)
-        end
-      }
-    }
 \fi
 
 % New environment into which the math commands used to create
@@ -241,8 +432,7 @@
 % The diverse \newunicodechar commands above then ensure
 % the characters missing in the normal font are chosen from the calculator fonts
 \newcommand{\unicodechar}[2]{
-  \expandafter\let\csname cglyphs@math\string#1\endcsname#1
-  \cglyphs@mathchar{#1}{\meaning#1} % redefine if it's a \mathchar
+  \expandafter\NewCommandCopy\csname cglyphs@math\string#1\endcsname#1% copies a robust command (\neq) whole, which \let does not
   \DeclareRobustCommand{#1}{%
     \expandafter\ifmmode\csname cglyphs@math\string#1\endcsname\else#2\fi%
   }
@@ -255,18 +445,34 @@
   \unicodechar{\leftarrow}{←}
   \unicodechar{\uparrow}{↑}
   \unicodechar{\rightarrow}{→}
+  \unicodechar{\to}{→}
   \unicodechar{\downarrow}{↓}
+  \unicodechar{\leftrightarrow}{↔}
   \unicodechar{\rightleftarrows}{⇄}
   \unicodechar{\Rightarrow}{⇒}
 
   \unicodechar{\alpha}{α}
+  \unicodechar{\beta}{β}
   \unicodechar{\gamma}{γ}
   \unicodechar{\zeta}{ζ}
+  \unicodechar{\varepsilon}{ε}
   \unicodechar{\pi}{π}
+  \unicodechar{\sigma}{σ}
+  \unicodechar{\omega}{ω}
   \unicodechar{\Delta}{Δ}
+  \unicodechar{\Gamma}{Γ}
+  \unicodechar{\Pi}{Π}
   \unicodechar{\Sigma}{Σ}
+  \unicodechar{\Omega}{Ω}
 
+  \unicodechar{\approx}{≈}
+  \unicodechar{\div}{÷}
+  \unicodechar{\ge}{≥}
   \unicodechar{\infty}{∞}
+  \unicodechar{\le}{≤}
+  \unicodechar{\measuredangle}{∡}
+  \unicodechar{\neq}{≠}
+  \unicodechar{\parallel}{∥}
   \unicodechar{\pm}{±}
   \unicodechar{\sim}{\textasciitilde}
   \unicodechar{\times}{\texttimes}
@@ -275,8 +481,20 @@
   \keysfont{std}
 }
 
-\newcommand{\lsub}[1]{{\raisebox{-0.25ex}{\textscale{0.75}{#1}}}}
-\newcommand{\lsup}[1]{{\raisebox{0.6ex}{\textscale{0.75}{#1}}}}
+%=== About font scaling and raising
+% In C47__StandardFont
+% - full range goes from -200 to 800, 1000 in total (TrueType standard is 1024 or 2048)
+% - small letters go from 0 (baseline) to 450
+% - ascenders and descenders are 200, so f goes from 0 to 650, g goes from -200 to 450, 650 in total
+% - superscript and subscript small letters go from 300 to 650, respectively -100 to 250, 350 in total
+%   => scale by 0.777 = 350/450, and then raise / lower by 300/450ex / -100/450ex
+% - capital letters go from 0 to 600
+% - superscript and subscript capital letters go from 300 to 750, respectively -100 to 350, 450 in total
+%   => scale by 0.75 = 450/600
+% => choose global scale 0.75
+
+\newcommand{\lsub}[1]{{\raisebox{-0.222ex}{\textscale{0.75}{#1}}}} % -0.222 = -100/450; 0.75 = 450/600
+\newcommand{\lsup}[1]{{\raisebox{0.666ex}{\textscale{0.75}{#1}}}} % 0.666 = 300/450
 \newcommand{\tamsub}[1][n]{%
   \if n\detokenize{#1}\relax{\lsub{\textit{#1}}}%
   \else\lsub{#1}\fi}
@@ -290,7 +508,7 @@
 \def\glyphs@tamcb@c{\,☐}
 \def\glyphs@tamcb@s{\,☒}
 \newcommand{\cb}[1][c]{%
-  \if?\detokenize{#1}\relax{\,⚀}%
+  \if?\detokenize{#1}\relax{\,\undefinedcb}%
   \expandafter\else\csname glyphs@tamcb@#1\endcsname%
   \fi}
 \newcommand{\cbflag}[2][c]{\mflagi{#2@\texttt{#2\cb[?]}}{#2\cb[#1]}}
@@ -306,7 +524,7 @@
 \def\glyphs@tamrb@c{\,◯}
 \def\glyphs@tamrb@s{\,⦿}
 \newcommand{\rb}[1][c]{%
-  \if?\detokenize{#1}\relax{\,⚁}%
+  \if?\detokenize{#1}\relax{\,\undefinedrb}%
   \expandafter\else\csname glyphs@tamrb@#1\endcsname%
   \fi}
 \newcommand{\rbcmd}[2][c]{\mcmdi{#2@#2\rb[?]}{#2\rb[#1]}}
@@ -356,8 +574,19 @@
 \newcommand{\T}{\regs{T}}
 \newcommand{\LL}{\regs{L}}
 
-\newcommand{\menuArrows}{▴▾}
-\newcommand{\catArrows}{▵▿}
+\newcommand{\bellwithlefthalfblack}{\char"E008\char"E009}
+\newcommand{\bellwithrighthalfblack}{\char"E00A\char"E00B}
+\newcommand{\menuArrows}{\char"E000\char"E001}
+\newcommand{\catArrows}{\char"E002\char"E003}
+\newcommand{\undefinedcb}{\char"E004}
+\newcommand{\undefinedrb}{\char"E005}
+\newcommand{\overbar}{\char"E006}
+\newcommand{\underroot}{\char"E007}
+\newcommand{\keyleftarrow}{\char"E00C}
+\newcommand{\keyuparrow}{\char"E00D}
+\newcommand{\keyrightarrow}{\char"E00E}
+\newcommand{\keydownarrow}{\char"E00F}
+
 
 \newcommand{\sumn}{∑\lsub{n}}
 \newcommand{\prodn}{∏\lsub{n}}

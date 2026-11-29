@@ -20,6 +20,15 @@ checker follows both:
   on purpose and is left alone, as are the codepoints inside \\uglyph.
 * A `\\newunicodechar` route: it fails unless it ends in a calculator
   face.
+* A `\\newfontalt{c}{replacement}` route, and `\\newfontsub` and
+  `\\newfontsup`, which are built on it: the face in use prints c when it
+  has it, otherwise the replacement. `\\iffontchar` asks the face itself,
+  not its fallback chain, so for such a codepoint the replacement wins
+  over the chain, and the chain is not checked for it. The route passes:
+  it either prints from a calculator face or builds the glyph on purpose
+  for this slot (ℸ as a blackboard T, the subscript α from an α). What it
+  builds is a design decision of that file, not something this checker
+  can measure; it only counts them.
 
 `otfinfo` (LCDF typetools) and `luaotfload-tool` come with TeX Live;
 the second resolves a `name:` entry to the file LuaLaTeX would load.
@@ -48,6 +57,8 @@ _FACE_RE = re.compile(
 _FEATURE_RE = re.compile(
     r"(?:(Upright|Bold|Italic|BoldItalic)Features=\{)?RawFeature=\{fallback=(\w+)\}")
 _UGLYPH_RE = re.compile(r"\\uglyph\{[^{}]*\}")
+_ALT_RE = re.compile(r"\\newfont(alt|sub|sup)\{(.)\}\{")
+_MACRO_RE = re.compile(r"\\[A-Za-z@]+")
 
 
 def glyph_facts(tsv: Path) -> dict[int, tuple[str, str]]:
@@ -75,6 +86,23 @@ def routes(sty: Path) -> list[tuple[int, str, int]]:
             continue
         for m in _ROUTE_RE.finditer(line):
             found.append((ord(m.group(1)), m.group(2), n))
+    return found
+
+
+def alt_routes(sty: Path) -> list[tuple[int, str, list[str], int]]:
+    """(codepoint, kind, the macros its replacement uses, line number) per \\newfontalt route."""
+    text = sty.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    found = []
+    for m in _ALT_RE.finditer(text):
+        line = text.count("\n", 0, m.start()) + 1
+        if lines[line - 1].lstrip().startswith("%"):
+            continue
+        depth, i = 1, m.end()
+        while i < len(text) and depth:            # the replacement, braces balanced
+            depth += {"{": 1, "}": -1}.get(text[i], 0)
+            i += 1
+        found.append((ord(m.group(2)), m.group(1), _MACRO_RE.findall(text[m.end():i - 1]), line))
     return found
 
 
@@ -191,8 +219,17 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             bad.append((cp, f"c47glyphs.sty:{line}", macro, facts[cp]))
 
+    alt_routed, built = set(), 0
+    for cp, kind, macros, line in alt_routes(Path(args.sty)):
+        checked += 1
+        alt_routed.add(cp)
+        if kind == "alt" and any(mc in calc_faces for mc in macros):
+            device += 1
+        elif cp in facts:
+            built += 1                     # built on purpose for this slot, not a stray Unicode shape
+
     used = used_codepoints([Path(t) for t in args.tex])
-    want = sorted(cp for cp in facts if cp in used)
+    want = sorted(cp for cp in facts if cp in used and cp not in alt_routed)
     fb_checked = 0
     substitutes: dict[int, list[str]] = {}
     for label, files in chains(sty_text):
@@ -223,7 +260,7 @@ def main(argv: list[str] | None = None) -> int:
                   f" {names!r}; only the calculator font is right here")
         print()
     print(f"STATS  checked {checked} routed codepoints, {device} to the "
-          f"calculator font; {len(want)} codepoints the sources use, "
+          f"calculator font, {built} built in c47glyphs.sty; {len(want)} codepoints the sources use, "
           f"{fb_checked} times through a fallback chain; {waived} waived, "
           f"{len(found)} substituted where no substitute exists")
     return 1 if found else 0
